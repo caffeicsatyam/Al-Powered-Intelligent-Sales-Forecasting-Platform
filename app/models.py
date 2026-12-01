@@ -6,7 +6,9 @@ from sqlalchemy import (
     DateTime,
     Text,
     ForeignKey,
-    Float
+    Float,
+    JSON,
+    Boolean
 )
 
 from sqlalchemy.orm import Mapped, mapped_column
@@ -266,4 +268,75 @@ class CompanyAnalysis(Base):
     generated_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow
+    )
+
+
+class CRMSyncLog(Base):
+
+    __tablename__ = "crm_sync_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    lead_id: Mapped[int] = mapped_column(
+        ForeignKey("leads.id"), index=True, nullable=False
+    )
+    crm_platform: Mapped[str] = mapped_column(String(30), index=True)
+    sync_status: Mapped[str] = mapped_column(String(30), index=True)
+    message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    previous_stage: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    current_stage: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    timestamp: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow
+    )
+
+
+class SalesInteraction(Base):
+
+    __tablename__ = "sales_interactions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    lead_id: Mapped[int] = mapped_column(
+        ForeignKey("leads.id"), index=True, nullable=False
+    )
+    interaction_type: Mapped[str] = mapped_column(String(30), index=True)
+    contact_name: Mapped[str] = mapped_column(String(150))
+    contact_role: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    company_name: Mapped[str] = mapped_column(String(200))
+    duration_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    summary: Mapped[str] = mapped_column(Text)
+    key_discussion_points: Mapped[list[str]] = mapped_column(JSON, default=list)
+    timestamp: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow
+    )
+
+
+class InteractionActionItem(Base):
+
+    __tablename__ = "interaction_action_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    interaction_id: Mapped[int] = mapped_column(
+        ForeignKey("sales_interactions.id"), index=True, nullable=False
+    )
+    description: Mapped[str] = mapped_column(Text)
+    assigned_to: Mapped[str] = mapped_column(String(150), default="Sales team")
+    due_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    completed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow
+    )
+
+
+class RecentActivity(Base):
+
+    __tablename__ = "recent_activities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    lead_id: Mapped[int] = mapped_column(
+        ForeignKey("leads.id"), index=True, nullable=False
+    )
+    activity_type: Mapped[str] = mapped_column(String(50), index=True)
+    title: Mapped[str] = mapped_column(String(255))
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    timestamp: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow
     )

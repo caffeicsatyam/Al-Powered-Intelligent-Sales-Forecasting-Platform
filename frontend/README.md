@@ -1,6 +1,6 @@
 # SalesGenie AI frontend
 
-React 18, TypeScript, Vite, and Tailwind CSS frontend for authenticated lead management and Milestone 3 conversation intelligence.
+React 18, TypeScript, Vite, and Tailwind CSS frontend for authenticated lead management, outreach generation, conversation intelligence, and sales dashboards.
 
 ## Run locally
 
@@ -13,19 +13,44 @@ npm run dev
 
 Set `VITE_API_BASE_URL` to the FastAPI server origin if it is not `http://localhost:8000`. Authentication uses the backend's `/api/auth/login`, `/api/auth/register`, and `/api/auth/me` endpoints. The Axios client adds the stored JWT as a Bearer token and routes are protected by `ProtectedRoute`.
 
-The conversations view is available at `/conversations` and `/leads/:id/conversations`.
+The authenticated workspace has Leads (`/leads`), Outreach (`/outreach`),
+Conversations (`/conversations`), and Dashboard (`/dashboard`) tabs. The
+legacy `/leads/:id/conversations` route remains available. The selected lead
+is shared across workspace tabs.
 
-## Milestone 3 API contract
+## Backend JWT configuration
 
-The frontend expects these authenticated endpoints:
+The backend signs bearer access tokens with PyJWT and HS256. Copy the
+repository-root `.env.example` to `.env`, then set `JWT_SECRET_KEY` to a
+cryptographically random value. Generate one from the repository root with:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+`JWT_ACCESS_TOKEN_EXPIRE_MINUTES` defaults to 15 and accepts values from 1 to
+30. Tokens include `sub`, `iat`, and `exp`; decoding restricts the algorithm
+to HS256 and requires `sub` and `exp`. The current frontend continues to use
+Bearer tokens in `localStorage`; HttpOnly cookies and refresh-token rotation
+are not part of this implementation.
+
+## API contract
+
+The frontend expects these authenticated FastAPI endpoints:
 
 | Method | Path | Expected response |
 |---|---|---|
-| `GET` | `/crm/sync/{lead_id}` | `CRMSyncLog[]` |
-| `POST` | `/crm/sync/{lead_id}` | A `CRMSyncLog` |
-| `GET` | `/interactions/{lead_id}` | `SalesInteraction[]` |
-| `POST` | `/conversations/summarize` | A structured summary, `interaction_id`, discussion points, and action items |
-| `PATCH` | `/interactions/{interaction_id}/action-items` | Updated `ActionItem`; request includes `action_item_id` and `completed` |
-| `GET` | `/activity/{lead_id}` | `RecentActivity[]` |
+| `GET`, `POST` | `/api/leads/` | Lead list / created lead |
+| `GET` | `/api/leads/{lead_id}` | Lead detail |
+| `POST` | `/api/analysis/{lead_id}` | Company analysis and qualification score |
+| `POST` | `/api/scoring/predict/{lead_id}` | Lead score and conversion probability |
+| `POST` | `/api/outreach/generate/{lead_id}` | Generated email draft |
+| `POST` | `/api/outreach/recommend/{lead_id}` | Outreach strategy recommendation |
+| `GET`, `POST` | `/api/crm/sync/{lead_id}` | CRM sync log list / new sync log |
+| `GET` | `/api/interactions/{lead_id}` | `SalesInteraction[]` |
+| `POST` | `/api/conversations/summarize` | Structured summary, discussion points, and action items |
+| `PATCH` | `/api/interactions/{interaction_id}/action-items` | Updated action item |
+| `GET` | `/api/activity/{lead_id}` | `RecentActivity[]` |
 
-These CRM, interaction, and activity routes are not present in the current FastAPI backend. Their failures are shown to the user; the frontend does not substitute mock records.
+Dashboard metrics are derived from lead records. Conversion and outreach
+performance aggregates are not currently exposed by the backend.

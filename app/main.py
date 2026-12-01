@@ -13,7 +13,9 @@ from .routers import (
     leads,
     analysis,
     outreach,
-    scoring
+    scoring,
+    crm,
+    conversations,
 )
 
 frontend_origins = [
@@ -58,6 +60,8 @@ app.include_router(analysis.router)
 # MILESTONE 2
 app.include_router(outreach.router)
 app.include_router(scoring.router)
+app.include_router(crm.router)
+app.include_router(conversations.router)
 
 
 @app.get("/")

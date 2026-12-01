@@ -140,3 +140,46 @@ def generate_recommendation(
         raise ValueError("Invalid recommendation response")
 
     return result
+
+
+def summarize_conversation(transcript: str):
+
+    prompt = f"""
+    You are a sales conversation intelligence assistant.
+
+    Summarize the following transcript and extract useful sales intelligence.
+
+    TRANSCRIPT:
+    {transcript}
+
+    Return ONLY valid JSON:
+    {{
+        "summary": "Concise 2-3 sentence summary",
+        "key_discussion_points": ["Point 1", "Point 2"],
+        "action_items": [
+            {{
+                "description": "Specific follow-up action",
+                "assigned_to": "Person or team",
+                "due_date": null
+            }}
+        ]
+    }}
+    """
+
+    try:
+        result = generate_ai_response(prompt)
+    except RuntimeError:
+        cleaned = " ".join(transcript.split())
+        summary = cleaned[:500] + ("..." if len(cleaned) > 500 else "")
+        return {
+            "summary": summary or "No conversation summary available.",
+            "key_discussion_points": [],
+            "action_items": [],
+        }
+
+    if not isinstance(result, dict) or not result.get("summary"):
+        raise ValueError("Invalid conversation summary response")
+
+    result.setdefault("key_discussion_points", [])
+    result.setdefault("action_items", [])
+    return result
