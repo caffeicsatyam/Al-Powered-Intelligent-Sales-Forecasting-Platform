@@ -1,15 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import {
   AnalysisPulseIcon,
   ArrowRightIcon,
   BrandEmblem,
   CheckIcon,
-  CloseIcon,
   DirectoryIcon,
   ForecastIcon,
   LockIcon,
   MailIcon,
-  ModelIcon,
   ShieldCheckIcon,
   SlidersIcon,
   WorkbenchIcon,
@@ -23,6 +21,7 @@ interface LandingPageProps {
   analyzedCount: number;
   operatorEmail: string | null;
   onEnterWorkspace: (view?: WorkspaceView, operatorEmail?: string | null) => void;
+  onOpenLogin: () => void;
 }
 
 interface WorkflowStageSpec {
@@ -417,27 +416,12 @@ export function LandingPage({
   analyzedCount,
   operatorEmail,
   onEnterWorkspace,
+  onOpenLogin,
 }: LandingPageProps) {
   const [activeStageId, setActiveStageId] = useState<string>("ingest");
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [emailInput, setEmailInput] = useState(operatorEmail ?? "");
-  const [passcodeInput, setPasscodeInput] = useState("");
-  const [authError, setAuthError] = useState<string | null>(null);
 
   const activeStage =
     WORKFLOW_STAGES.find((s) => s.id === activeStageId) ?? WORKFLOW_STAGES[0];
-
-  const handleSignInSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = emailInput.trim();
-    if (!trimmed || !trimmed.includes("@")) {
-      setAuthError("Enter a valid work email address to sign in.");
-      return;
-    }
-    setAuthError(null);
-    setAuthModalOpen(false);
-    onEnterWorkspace("forecast", trimmed);
-  };
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -516,10 +500,7 @@ export function LandingPage({
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => {
-                setAuthError(null);
-                setAuthModalOpen(true);
-              }}
+              onClick={onOpenLogin}
             >
               <LockIcon size={14} />
               {operatorEmail ? "Switch Account" : "Sign In"}
@@ -571,10 +552,7 @@ export function LandingPage({
                 <button
                   type="button"
                   className="btn btn-secondary landing-btn-lg"
-                  onClick={() => {
-                    setAuthError(null);
-                    setAuthModalOpen(true);
-                  }}
+                  onClick={onOpenLogin}
                 >
                   <LockIcon size={15} />
                   Operator Sign In
@@ -804,14 +782,6 @@ export function LandingPage({
                       No black-box magic numbers — inspect every feature dimension and threshold
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => onEnterWorkspace("model")}
-                  >
-                    <ModelIcon size={14} />
-                    Inspect Model
-                  </button>
                 </div>
 
                 <div className="table-scroll">
@@ -914,10 +884,7 @@ export function LandingPage({
                 <button
                   type="button"
                   className="btn btn-secondary landing-btn-lg"
-                  onClick={() => {
-                    setAuthError(null);
-                    setAuthModalOpen(true);
-                  }}
+                  onClick={onOpenLogin}
                 >
                   <LockIcon size={15} />
                   Sign In
@@ -959,110 +926,10 @@ export function LandingPage({
             <button type="button" className="landing-footer-link" onClick={() => onEnterWorkspace("workbench")}>
               Account Workbench
             </button>
-            <button type="button" className="landing-footer-link" onClick={() => onEnterWorkspace("model")}>
-              ML Architecture
-            </button>
           </div>
         </div>
       </footer>
 
-      {/* Operator Sign-In Modal */}
-      {authModalOpen && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setAuthModalOpen(false);
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setAuthModalOpen(false);
-          }}
-        >
-          <div
-            className="modal-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="operator-signin-title"
-          >
-            <div className="modal-header">
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <BrandEmblem size={26} />
-                <div>
-                  <h2 id="operator-signin-title" className="panel-title">
-                    Operator Workspace Access
-                  </h2>
-                  <p className="panel-subtitle" style={{ fontSize: "var(--text-xs)" }}>
-                    Sign in to label your session or continue directly as guest
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                aria-label="Close sign in dialog"
-                onClick={() => setAuthModalOpen(false)}
-              >
-                <CloseIcon size={16} />
-              </button>
-            </div>
-
-            <form className="modal-body" onSubmit={handleSignInSubmit}>
-              {authError && (
-                <div className="alert-banner alert-error" style={{ marginBottom: 14 }}>
-                  {authError}
-                </div>
-              )}
-
-              <div className="form-field" style={{ marginBottom: 12 }}>
-                <label className="form-label" htmlFor="operator-email">
-                  Work Email
-                </label>
-                <input
-                  id="operator-email"
-                  type="email"
-                  className="form-input"
-                  placeholder="revops@company.com"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  autoFocus
-                />
-              </div>
-
-              <div className="form-field" style={{ marginBottom: 18 }}>
-                <label className="form-label" htmlFor="operator-passcode">
-                  Workspace Passcode <span style={{ color: "var(--ink-muted)", fontWeight: 400 }}>(optional local session)</span>
-                </label>
-                <input
-                  id="operator-passcode"
-                  type="password"
-                  className="form-input"
-                  placeholder="••••••••"
-                  value={passcodeInput}
-                  onChange={(e) => setPasscodeInput(e.target.value)}
-                />
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
-                  Sign In &amp; Enter Workspace
-                  <ArrowRightIcon size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  style={{ width: "100%" }}
-                  onClick={() => {
-                    setAuthModalOpen(false);
-                    onEnterWorkspace("forecast", null);
-                  }}
-                >
-                  Continue Without Sign In
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

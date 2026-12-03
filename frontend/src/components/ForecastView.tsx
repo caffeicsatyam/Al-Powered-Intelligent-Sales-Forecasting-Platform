@@ -234,7 +234,7 @@ export function ForecastView({
           <div className="panel-header">
             <div>
               <h2 className="panel-title">Forecast Ledger</h2>
-              <p className="panel-subtitle">Real-time database &amp; ML model coverage</p>
+              <p className="panel-subtitle">Real-time database coverage</p>
             </div>
           </div>
           <div className="ledger-rows">

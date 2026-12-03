@@ -1,5 +1,10 @@
 import type {
   CompanyAnalysis,
+  ConversationTranscribeResponse,
+  ConversationUploadResponse,
+  CRMConnectResponse,
+  CRMStatusResponse,
+  CRMSyncResponse,
   EmailGenerationRequest,
   Lead,
   LeadCreatePayload,
@@ -164,6 +169,69 @@ export const api = {
       {
         method: "POST",
       }
+    );
+  },
+
+  /* ── Conversation Upload & Transcription ── */
+
+  async uploadConversation(
+    leadId: number,
+    meetingTitle: string,
+    audio: File
+  ): Promise<ConversationUploadResponse> {
+    const form = new FormData();
+    form.append("lead_id", String(leadId));
+    form.append("meeting_title", meetingTitle);
+    form.append("audio", audio);
+
+    const response = await fetch("/api/conversations/upload", {
+      method: "POST",
+      body: form,
+    });
+
+    if (!response.ok) {
+      const detail = await parseErrorDetail(response);
+      throw new ApiError(response.status, detail);
+    }
+
+    return (await response.json()) as ConversationUploadResponse;
+  },
+
+  async transcribeConversation(
+    conversationId: number
+  ): Promise<ConversationTranscribeResponse> {
+    return requestJson<ConversationTranscribeResponse>(
+      `/api/conversations/${conversationId}/transcribe`,
+      { method: "POST" }
+    );
+  },
+
+  /* ── CRM Integration (HubSpot) ── */
+
+  async connectCRM(provider: string): Promise<CRMConnectResponse> {
+    const query = new URLSearchParams();
+    query.set("provider", provider);
+
+    return requestJson<CRMConnectResponse>(
+      `/api/crm/connect?${query.toString()}`,
+      { method: "POST" }
+    );
+  },
+
+  async getCRMStatus(provider: string): Promise<CRMStatusResponse | null> {
+    const query = new URLSearchParams();
+    query.set("provider", provider);
+    return requestOptionalJson<CRMStatusResponse>(
+      `/api/crm/status?${query.toString()}`
+    );
+  },
+
+  async syncCRM(provider: string): Promise<CRMSyncResponse> {
+    const query = new URLSearchParams();
+    query.set("provider", provider);
+    return requestJson<CRMSyncResponse>(
+      `/api/crm/sync?${query.toString()}`,
+      { method: "POST" }
     );
   },
 };

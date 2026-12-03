@@ -5,11 +5,12 @@ import { ForecastView } from "./components/ForecastView";
 import {
   AlertIcon,
   BrandEmblem,
+  CloudIcon,
+  DatabaseIcon,
   DirectoryIcon,
   ForecastIcon,
   LogOutIcon,
   MenuIcon,
-  ModelIcon,
   PlusIcon,
   RefreshIcon,
   SearchIcon,
@@ -17,7 +18,9 @@ import {
 } from "./components/Icons";
 import { LandingPage } from "./components/LandingPage";
 import { LeadFormDrawer } from "./components/LeadFormDrawer";
-import { ModelArchitectureView } from "./components/ModelArchitectureView";
+import { LoginPage } from "./components/LoginPage";
+import { ConversationUpload } from "./components/ConversationUpload";
+import { CRMIntegration } from "./components/CRMIntegration";
 import { WorkbenchView } from "./components/WorkbenchView";
 import { SAMPLE_PROSPECTS } from "./data/sampleProspects";
 import type {
@@ -38,14 +41,16 @@ const VIEW_TITLES: Record<WorkspaceView, string> = {
   forecast: "Forecast & Pipeline",
   directory: "Prospect Directory",
   workbench: "Account Workbench",
-  model: "ML Model & Architecture",
+  conversations: "Conversation Intelligence",
+  crm: "CRM Integration",
 };
 
 const VALID_VIEWS: readonly WorkspaceView[] = [
   "forecast",
   "directory",
   "workbench",
-  "model",
+  "conversations",
+  "crm",
 ];
 
 function parseHashState(): { entered: boolean; view: WorkspaceView } {
@@ -66,7 +71,6 @@ export function App() {
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   const initialRoute = useMemo(() => parseHashState(), []);
-  const [isEntered, setIsEntered] = useState<boolean>(initialRoute.entered);
   const [operatorEmail, setOperatorEmail] = useState<string | null>(() => {
     try {
       return window.sessionStorage.getItem("salesgenie_operator_email");
@@ -74,6 +78,12 @@ export function App() {
       return null;
     }
   });
+  const [isEntered, setIsEntered] = useState<boolean>(
+    initialRoute.entered && Boolean(operatorEmail)
+  );
+  const [loginDestination, setLoginDestination] = useState<WorkspaceView | null>(
+    initialRoute.entered && !operatorEmail ? initialRoute.view : null
+  );
   const [activeView, setActiveView] = useState<WorkspaceView>(initialRoute.view);
   const [selectedLeadId, setSelectedLeadId] = useState<number | null>(null);
   const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>("intelligence");
@@ -423,6 +433,7 @@ export function App() {
           // Ignore storage errors in restricted environments
         }
       }
+      setLoginDestination(null);
       setIsEntered(true);
       setActiveView(view);
       setMobileRailOpen(false);
@@ -432,8 +443,27 @@ export function App() {
     []
   );
 
+  const openLogin = useCallback((view: WorkspaceView = "forecast") => {
+    setLoginDestination(view);
+    setIsEntered(false);
+    setMobileRailOpen(false);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const requestWorkspace = useCallback(
+    (view: WorkspaceView = "forecast") => {
+      if (operatorEmail) {
+        enterWorkspace(view);
+      } else {
+        openLogin(view);
+      }
+    },
+    [enterWorkspace, openLogin, operatorEmail]
+  );
+
   const exitToLanding = useCallback(() => {
     setIsEntered(false);
+    setLoginDestination(null);
     setMobileRailOpen(false);
     window.location.hash = "#/";
     window.scrollTo({ top: 0 });
@@ -451,14 +481,18 @@ export function App() {
   useEffect(() => {
     const onHashChange = () => {
       const next = parseHashState();
-      setIsEntered(next.entered);
-      if (next.entered) {
+      if (next.entered && operatorEmail) {
+        setIsEntered(true);
+        setLoginDestination(null);
         setActiveView(next.view);
+      } else if (next.entered) {
+        setIsEntered(false);
+        setLoginDestination(next.view);
       }
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
+  }, [operatorEmail]);
 
   const landingStats = useMemo(() => {
     const analyzedCount = leads.filter((l) => Boolean(intelligence[l.id]?.analysis)).length;
@@ -472,6 +506,16 @@ export function App() {
     };
   }, [leads, intelligence]);
 
+  if (loginDestination) {
+    return (
+      <LoginPage
+        initialEmail={operatorEmail ?? ""}
+        onBack={exitToLanding}
+        onContinue={(email) => enterWorkspace(loginDestination, email)}
+      />
+    );
+  }
+
   if (!isEntered) {
     return (
       <LandingPage
@@ -480,7 +524,8 @@ export function App() {
         scoredCount={landingStats.scoredCount}
         analyzedCount={landingStats.analyzedCount}
         operatorEmail={operatorEmail}
-        onEnterWorkspace={enterWorkspace}
+        onEnterWorkspace={requestWorkspace}
+        onOpenLogin={() => openLogin("forecast")}
       />
     );
   }
@@ -551,12 +596,23 @@ export function App() {
 
             <button
               type="button"
-              className={`rail-nav-btn ${activeView === "model" ? "is-active" : ""}`}
-              onClick={() => navigate("model")}
+              className={`rail-nav-btn ${activeView === "conversations" ? "is-active" : ""}`}
+              onClick={() => navigate("conversations")}
             >
               <span className="rail-nav-btn-inner">
-                <ModelIcon size={17} className="rail-nav-icon" />
-                <span>ML Model &amp; Architecture</span>
+                <CloudIcon size={17} className="rail-nav-icon" />
+                <span>Conversation Intelligence</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`rail-nav-btn ${activeView === "crm" ? "is-active" : ""}`}
+              onClick={() => navigate("crm")}
+            >
+              <span className="rail-nav-btn-inner">
+                <DatabaseIcon size={17} className="rail-nav-icon" />
+                <span>CRM Integration</span>
               </span>
             </button>
           </nav>
@@ -819,7 +875,18 @@ export function App() {
             />
           )}
 
-          {activeView === "model" && <ModelArchitectureView />}
+          {activeView === "conversations" && (
+            <ConversationUpload
+              leads={leads}
+              onNotify={notify}
+            />
+          )}
+
+          {activeView === "crm" && (
+            <CRMIntegration
+              onNotify={notify}
+            />
+          )}
         </main>
       </div>
 
