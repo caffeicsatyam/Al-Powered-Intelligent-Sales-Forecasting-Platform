@@ -113,18 +113,6 @@ export function WorkbenchIcon({ size = 18, ...props }: IconProps) {
   );
 }
 
-export function ModelIcon({ size = 18, ...props }: IconProps) {
-  return (
-    <svg {...baseProps(size)} {...props}>
-      <circle cx="6" cy="7" r="2.5" />
-      <circle cx="6" cy="17" r="2.5" />
-      <circle cx="18" cy="12" r="2.5" />
-      <path d="M8.3 8l7.4 3.1" />
-      <path d="M8.3 16l7.4-3.1" />
-    </svg>
-  );
-}
-
 export function SearchIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg {...baseProps(size)} {...props}>

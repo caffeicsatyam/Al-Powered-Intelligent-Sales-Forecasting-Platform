@@ -8,7 +8,6 @@ import {
   ForecastIcon,
   LockIcon,
   MailIcon,
-  ModelIcon,
   ShieldCheckIcon,
   SlidersIcon,
   WorkbenchIcon,
@@ -783,14 +782,6 @@ export function LandingPage({
                       No black-box magic numbers — inspect every feature dimension and threshold
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => onEnterWorkspace("model")}
-                  >
-                    <ModelIcon size={14} />
-                    Inspect Model
-                  </button>
                 </div>
 
                 <div className="table-scroll">
@@ -934,9 +925,6 @@ export function LandingPage({
             </button>
             <button type="button" className="landing-footer-link" onClick={() => onEnterWorkspace("workbench")}>
               Account Workbench
-            </button>
-            <button type="button" className="landing-footer-link" onClick={() => onEnterWorkspace("model")}>
-              ML Architecture
             </button>
           </div>
         </div>

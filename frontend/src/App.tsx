@@ -11,7 +11,6 @@ import {
   ForecastIcon,
   LogOutIcon,
   MenuIcon,
-  ModelIcon,
   PlusIcon,
   RefreshIcon,
   SearchIcon,
@@ -20,7 +19,6 @@ import {
 import { LandingPage } from "./components/LandingPage";
 import { LeadFormDrawer } from "./components/LeadFormDrawer";
 import { LoginPage } from "./components/LoginPage";
-import { ModelArchitectureView } from "./components/ModelArchitectureView";
 import { ConversationUpload } from "./components/ConversationUpload";
 import { CRMIntegration } from "./components/CRMIntegration";
 import { WorkbenchView } from "./components/WorkbenchView";
@@ -43,7 +41,6 @@ const VIEW_TITLES: Record<WorkspaceView, string> = {
   forecast: "Forecast & Pipeline",
   directory: "Prospect Directory",
   workbench: "Account Workbench",
-  model: "ML Model & Architecture",
   conversations: "Conversation Intelligence",
   crm: "CRM Integration",
 };
@@ -52,7 +49,6 @@ const VALID_VIEWS: readonly WorkspaceView[] = [
   "forecast",
   "directory",
   "workbench",
-  "model",
   "conversations",
   "crm",
 ];
@@ -600,17 +596,6 @@ export function App() {
 
             <button
               type="button"
-              className={`rail-nav-btn ${activeView === "model" ? "is-active" : ""}`}
-              onClick={() => navigate("model")}
-            >
-              <span className="rail-nav-btn-inner">
-                <ModelIcon size={17} className="rail-nav-icon" />
-                <span>ML Model &amp; Architecture</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
               className={`rail-nav-btn ${activeView === "conversations" ? "is-active" : ""}`}
               onClick={() => navigate("conversations")}
             >
@@ -889,8 +874,6 @@ export function App() {
               onNotify={notify}
             />
           )}
-
-          {activeView === "model" && <ModelArchitectureView />}
 
           {activeView === "conversations" && (
             <ConversationUpload

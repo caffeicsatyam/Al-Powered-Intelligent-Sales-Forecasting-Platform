@@ -187,7 +187,6 @@ export type WorkspaceView =
   | "forecast"
   | "directory"
   | "workbench"
-  | "model"
   | "conversations"
   | "crm";
 export type WorkbenchTab = "intelligence" | "scoring" | "outreach" | "profile";
