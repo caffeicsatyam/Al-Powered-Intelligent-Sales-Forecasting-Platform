@@ -232,7 +232,7 @@ class OutreachRecommendation(Base):
         DateTime, default=datetime.utcnow
     )
 
-
+#connect with CRm
 class CRMConnection(Base):
 
     __tablename__ = "crm_connections"
@@ -260,6 +260,7 @@ class CRMConnection(Base):
     )
 
 
+#sync with CRM 
 class CRMSyncLog(Base):
 
     __tablename__ = "crm_sync_logs"
@@ -285,6 +286,7 @@ class CRMSyncLog(Base):
     
 
 
+# This is for transcription for transcript to analysis
 class Conversation(Base):
 
     __tablename__ = "conversations"

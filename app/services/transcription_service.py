@@ -1,9 +1,5 @@
-#https://console.groq.com/keys
-
 import os
-
 from groq import Groq
-
 
 def _get_client() -> Groq:
     api_key = os.getenv("GROQ_API_KEY")
@@ -12,12 +8,12 @@ def _get_client() -> Groq:
     return Groq(api_key=api_key)
 
 
+
+# It Transcribe the audio using wisper AI's model  speech to text (STT)
 def transcribe_audio(audio_path: str) -> str:
 
     client = _get_client()
-
     with open(audio_path, "rb") as audio_file:
-
         transcription = client.audio.transcriptions.create(
             file=audio_file,
             model="whisper-large-v3",

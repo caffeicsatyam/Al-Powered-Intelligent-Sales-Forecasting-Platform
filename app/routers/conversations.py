@@ -26,6 +26,8 @@ ALLOWED_EXTENSIONS = {".mp3", ".wav", ".m4a", ".flac"}
 MAX_FILE_SIZE = 25 * 1024 * 1024
 
 
+
+#allows the upload the audio
 @router.post("/upload")
 def upload_conversation(
     lead_id: int = Form(...),
@@ -101,6 +103,8 @@ def upload_conversation(
     }
 
 
+
+# create End Point for transcibing the audio
 @router.post("/{conversation_id}/transcribe")
 def transcribe_conversation(
     conversation_id: int,

@@ -9,6 +9,8 @@ def _text(value) -> str:
     """Normalize HubSpot's nullable property values to trimmed text."""
     return str(value).strip() if value is not None else ""
 
+
+#fetches data from CRM 
 def fetch_hubspot_contacts(access_token: str):
     headers = {
         "Authorization": f"Bearer {access_token}",
@@ -38,6 +40,7 @@ def fetch_hubspot_contacts(access_token: str):
     return contacts
 
 
+# converts fetched CRM contact into PostgressSQL 
 def convert_contact(contact):
     properties = contact.get("properties", {})
 

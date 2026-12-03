@@ -3,18 +3,13 @@ from fastapi import (
     Depends,
     HTTPException
 )
-
 from sqlalchemy.orm import Session
-
 from ..database import get_db
-
 from .. import models, schemas
-
 from ..services.scoring_service import (
     calculate_score,
     predict_conversion_probability
 )
-
 
 router = APIRouter(
     prefix="/api/scoring",
@@ -23,7 +18,6 @@ router = APIRouter(
 
 
 # CALCULATE LEAD SCORE
-
 @router.post(
     "/predict/{lead_id}",
     response_model=schemas.ScoreOut
