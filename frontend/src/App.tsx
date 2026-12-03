@@ -5,6 +5,8 @@ import { ForecastView } from "./components/ForecastView";
 import {
   AlertIcon,
   BrandEmblem,
+  CloudIcon,
+  DatabaseIcon,
   DirectoryIcon,
   ForecastIcon,
   LogOutIcon,
@@ -19,6 +21,8 @@ import { LandingPage } from "./components/LandingPage";
 import { LeadFormDrawer } from "./components/LeadFormDrawer";
 import { LoginPage } from "./components/LoginPage";
 import { ModelArchitectureView } from "./components/ModelArchitectureView";
+import { ConversationUpload } from "./components/ConversationUpload";
+import { CRMIntegration } from "./components/CRMIntegration";
 import { WorkbenchView } from "./components/WorkbenchView";
 import { SAMPLE_PROSPECTS } from "./data/sampleProspects";
 import type {
@@ -40,6 +44,8 @@ const VIEW_TITLES: Record<WorkspaceView, string> = {
   directory: "Prospect Directory",
   workbench: "Account Workbench",
   model: "ML Model & Architecture",
+  conversations: "Conversation Intelligence",
+  crm: "CRM Integration",
 };
 
 const VALID_VIEWS: readonly WorkspaceView[] = [
@@ -47,6 +53,8 @@ const VALID_VIEWS: readonly WorkspaceView[] = [
   "directory",
   "workbench",
   "model",
+  "conversations",
+  "crm",
 ];
 
 function parseHashState(): { entered: boolean; view: WorkspaceView } {
@@ -600,6 +608,28 @@ export function App() {
                 <span>ML Model &amp; Architecture</span>
               </span>
             </button>
+
+            <button
+              type="button"
+              className={`rail-nav-btn ${activeView === "conversations" ? "is-active" : ""}`}
+              onClick={() => navigate("conversations")}
+            >
+              <span className="rail-nav-btn-inner">
+                <CloudIcon size={17} className="rail-nav-icon" />
+                <span>Conversation Intelligence</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`rail-nav-btn ${activeView === "crm" ? "is-active" : ""}`}
+              onClick={() => navigate("crm")}
+            >
+              <span className="rail-nav-btn-inner">
+                <DatabaseIcon size={17} className="rail-nav-icon" />
+                <span>CRM Integration</span>
+              </span>
+            </button>
           </nav>
 
           {leads.length > 0 && (
@@ -861,6 +891,19 @@ export function App() {
           )}
 
           {activeView === "model" && <ModelArchitectureView />}
+
+          {activeView === "conversations" && (
+            <ConversationUpload
+              leads={leads}
+              onNotify={notify}
+            />
+          )}
+
+          {activeView === "crm" && (
+            <CRMIntegration
+              onNotify={notify}
+            />
+          )}
         </main>
       </div>
 

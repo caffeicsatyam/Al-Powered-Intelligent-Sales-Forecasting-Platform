@@ -314,6 +314,67 @@ export function MenuIcon({ size = 18, ...props }: IconProps) {
   );
 }
 
+export function MicIcon({ size = 16, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size)} {...props}>
+      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z" />
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+      <line x1="12" y1="19" x2="12" y2="23" />
+      <line x1="8" y1="23" x2="16" y2="23" />
+    </svg>
+  );
+}
+
+export function CloudIcon({ size = 16, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size)} {...props}>
+      <path d="M18 10h-4a4 4 0 0 1-4-4c0-1.07-.24-2.07-.67-3H14a6 6 0 0 1 6 6z" />
+      <path d="M14 2a8 8 0 0 1 8 8v2a4 4 0 0 1-8 0h-6a4 4 0 0 1-4-4V6a8 8 0 0 1 8-8z" />
+    </svg>
+  );
+}
+
+export function DatabaseIcon({ size = 16, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size)} {...props}>
+      <ellipse cx="12" cy="5" rx="9" ry="3" />
+      <path d="M3 5v14c0 1.65 4.5 3 9 3s9-1.35 9-3V5c0-1.65-4.5-3-9-3s-9 1.35-9 3Z" />
+      <path d="M3 5v14c0 1.65 4.5 3 9 3s9-1.35 9-3V5c0-1.65-4.5-3-9-3s-9 1.35-9 3Z" />
+      <path d="M21 5v2a4 4 0 0 1-8 0v-2" />
+    </svg>
+  );
+}
+
+export function FileTextIcon({ size = 16, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size)} {...props}>
+      <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+      <polyline points="8 17 12 13 16 17" />
+      <polyline points="10 9 12 11 14 9" />
+    </svg>
+  );
+}
+
+export function UserPlusIcon({ size = 15, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size)} {...props}>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="8.5" cy="7" r="4" />
+      <line x1="20" y1="8" x2="20" y2="14" />
+      <line x1="23" y1="11" x2="17" y2="11" />
+    </svg>
+  );
+}
+
+export function LinkIcon({ size = 15, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size)} {...props}>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.71" />
+    </svg>
+  );
+}
+
 export function EmptySignalIllustration() {
   return (
     <svg
@@ -352,3 +413,4 @@ export function EmptySignalIllustration() {
     </svg>
   );
 }
+

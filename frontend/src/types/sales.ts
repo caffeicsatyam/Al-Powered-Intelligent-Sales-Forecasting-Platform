@@ -116,5 +116,78 @@ export interface LeadIntelligenceBundle {
   recommendation: OutreachRecommendationRecord | null;
 }
 
-export type WorkspaceView = "forecast" | "directory" | "workbench" | "model";
+export interface ConversationRecord {
+  id: number;
+  lead_id: number;
+  meeting_title: string;
+  message: string;
+  sender: string;
+  audio_file_path: string | null;
+  transcript: string | null;
+  status: string;
+  sent_at: string;
+}
+
+export interface ConversationUploadResponse {
+  message: string;
+  conversation_id: number;
+  lead_id: number;
+  meeting_title: string;
+  status: string;
+}
+
+export interface ConversationTranscribeResponse {
+  message: string;
+  conversation_id: number;
+  transcript: string;
+  status: string;
+}
+
+export interface CRMConnectionRecord {
+  id: number;
+  provider: string;
+  encrypted_access_token: string;
+  is_connected: boolean;
+  connected_at: string;
+  last_synced_at: string | null;
+}
+
+export interface CRMSyncLogRecord {
+  id: number;
+  provider: string;
+  total_contacts: number;
+  created_contacts: number;
+  updated_contacts: number;
+  status: string;
+  message: string | null;
+  synced_at: string;
+}
+
+export interface CRMConnectResponse {
+  message: string;
+  provider: string;
+  connection: boolean;
+}
+
+export interface CRMStatusResponse {
+  provider: string;
+  is_connected: boolean;
+  connected_at: string | null;
+  last_synced_at: string | null;
+}
+
+export interface CRMSyncResponse {
+  message: string;
+  total_contacts: number;
+  created: number;
+  updated: number;
+}
+
+export type WorkspaceView =
+  | "forecast"
+  | "directory"
+  | "workbench"
+  | "model"
+  | "conversations"
+  | "crm";
 export type WorkbenchTab = "intelligence" | "scoring" | "outreach" | "profile";

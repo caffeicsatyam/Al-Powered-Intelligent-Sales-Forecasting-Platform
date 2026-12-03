@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import models
 from .database import Base, sql_engine
-from .routers import analysis, leads, outreach, scroing
+from .routers import analysis, leads, outreach, scroing, conversations, crm
 
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -44,6 +44,8 @@ app.include_router(leads.router)
 app.include_router(analysis.router)
 app.include_router(outreach.router)
 app.include_router(scroing.router)
+app.include_router(conversations.router)
+app.include_router(crm.router)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 # Vite emits hashed JS and CSS files under ``/assets``.  The generated

@@ -3,10 +3,10 @@ uvicorn[standard]
 sqlalchemy
 psycopg2-binary
 pydantic[email]
-email-validator
 python-dotenv
 google-genai
-streamlit
-joblib
 pandas
+numpy
 scikit-learn
+joblib
+groq
