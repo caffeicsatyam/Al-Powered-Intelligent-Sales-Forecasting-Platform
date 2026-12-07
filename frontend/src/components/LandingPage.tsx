@@ -142,7 +142,7 @@ function HeroForecastBlueprintSvg() {
     <div className="landing-blueprint-card">
       <div className="landing-blueprint-chrome">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span className="landing-chrome-dot" style={{ background: "#1B4DFF" }} />
+          <span className="landing-chrome-dot" style={{ background: "#C1165A" }} />
           <span className="mono" style={{ fontSize: "11px", color: "var(--ink-secondary)", fontWeight: 600 }}>
             CALIBRATION WORKSPACE · PREVIEW
           </span>
@@ -180,7 +180,7 @@ function HeroForecastBlueprintSvg() {
 
           {[
             { label: "Proposal", count: "03", w: 96, color: "#9F5205", y: 70 },
-            { label: "Qualified", count: "04", w: 118, color: "#1B4DFF", y: 116 },
+            { label: "Qualified", count: "04", w: 118, color: "#C1165A", y: 116 },
             { label: "Contacted", count: "02", w: 72, color: "#1849A9", y: 162 },
             { label: "Won", count: "02", w: 68, color: "#0E7454", y: 208 },
           ].map((row) => (
@@ -197,11 +197,11 @@ function HeroForecastBlueprintSvg() {
           ))}
 
           {/* Bottom mini summary */}
-          <rect x="14" y="248" width="136" height="42" rx="6" fill="#EEF3FF" stroke="#C4D5FD" strokeWidth="1" />
-          <text x="24" y="265" fontFamily="Public Sans, sans-serif" fontSize="9.5" fontWeight="600" fill="#1032AD">
+          <rect x="14" y="248" width="136" height="42" rx="6" fill="#E0F2FE" stroke="#E0F2FE" strokeWidth="1" />
+          <text x="24" y="265" fontFamily="Public Sans, sans-serif" fontSize="9.5" fontWeight="600" fill="#8A0E43">
             High-Priority Queue
           </text>
-          <text x="24" y="281" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="600" fill="#1032AD">
+          <text x="24" y="281" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="600" fill="#8A0E43">
             Score ≥ 80 · 4 Accts
           </text>
         </g>
@@ -223,7 +223,7 @@ function HeroForecastBlueprintSvg() {
           <line x1="174" y1="46" x2="174" y2="164" stroke="#E1E3DD" strokeDasharray="3 3" strokeWidth="1" />
 
           {/* Ideal calibration diagonal */}
-          <line x1="46" y1="160" x2="300" y2="52" stroke="#C4D5FD" strokeWidth="1.5" strokeDasharray="4 3" />
+          <line x1="46" y1="160" x2="300" y2="52" stroke="#E0F2FE" strokeWidth="1.5" strokeDasharray="4 3" />
 
           {/* Axis labels */}
           <text x="36" y="54" textAnchor="end" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#5F6C7B">
@@ -243,7 +243,7 @@ function HeroForecastBlueprintSvg() {
           <circle cx="96" cy="144" r="4.5" fill="#5F6C7B" opacity="0.7" />
           <circle cx="136" cy="126" r="5" fill="#1849A9" opacity="0.85" />
           <circle cx="192" cy="101" r="5.5" fill="#9F5205" />
-          <circle cx="222" cy="88" r="5.5" fill="#1B4DFF" />
+          <circle cx="222" cy="88" r="5.5" fill="#C1165A" />
           <circle cx="258" cy="70" r="6" fill="#0E7454" />
 
           {/* Highlighted active node + precision callout */}
@@ -273,8 +273,8 @@ function HeroForecastBlueprintSvg() {
           <text x="48" y="54" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#5F6C7B">
             /100
           </text>
-          <rect x="12" y="68" width="78" height="14" rx="3" fill="#EEF3FF" />
-          <text x="51" y="78" textAnchor="middle" fontFamily="Public Sans, sans-serif" fontSize="8.5" fontWeight="600" fill="#1032AD">
+          <rect x="12" y="68" width="78" height="14" rx="3" fill="#E0F2FE" />
+          <text x="51" y="78" textAnchor="middle" fontFamily="Public Sans, sans-serif" fontSize="8.5" fontWeight="600" fill="#8A0E43">
             Gemini Brief
           </text>
         </g>
@@ -385,7 +385,7 @@ function ScoringEngineBlueprintSvg() {
         );
       })}
 
-      <polygon points={dataPoly} fill="#1B4DFF" fillOpacity="0.14" stroke="#1B4DFF" strokeWidth="2" />
+      <polygon points={dataPoly} fill="#C1165A" fillOpacity="0.14" stroke="#C1165A" strokeWidth="2" />
 
       {factors.map((f) => {
         const [px, py] = pointAt(radius * f.score, f.angle);
@@ -396,7 +396,7 @@ function ScoringEngineBlueprintSvg() {
             cy={py}
             r="3.8"
             fill="#FFFFFF"
-            stroke="#1B4DFF"
+            stroke="#C1165A"
             strokeWidth="1.8"
           />
         );

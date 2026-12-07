@@ -23,6 +23,8 @@ skills/
 skills-lock.json
 .agents/
 data/
+!frontend/src/data/
+!frontend/src/data/**/*.ts
 
 # Multi-agent directories created by skills CLI
 .adal/

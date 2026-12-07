@@ -4,9 +4,16 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 function cleanStaticAssetsPlugin(): Plugin {
+  let isBuild = false;
+
   return {
     name: "clean-static-assets",
+    configResolved(config) {
+      isBuild = config.command === "build";
+    },
     buildStart() {
+      if (!isBuild) return;
+
       const staticDir = resolve(__dirname, "../static");
       const assetsDir = resolve(staticDir, "assets");
       const indexHtml = resolve(staticDir, "index.html");

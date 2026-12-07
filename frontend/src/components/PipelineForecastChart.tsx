@@ -16,7 +16,7 @@ interface PipelineForecastChartProps {
 const STAGE_COLOR: Record<string, string> = {
   New: "#616E7C",
   Contacted: "#1849A9",
-  Qualified: "#1B4DFF",
+  Qualified: "#C1165A",
   Proposal: "#B45309",
   Won: "#0E7454",
   Lost: "#B42318",
@@ -191,7 +191,7 @@ export function PipelineForecastChart({
           <span style={{ display: "inline-flex", gap: 12 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <svg width="10" height="10" viewBox="0 0 10 10">
-                <circle cx="5" cy="5" r="4" fill="#1B4DFF" />
+                <circle cx="5" cy="5" r="4"                 fill="#C1165A" />
               </svg>
               ML scored
             </span>
@@ -330,7 +330,7 @@ export function PipelineForecastChart({
                       y1={plotTop}
                       x2={cx}
                       y2={plotBottom}
-                      stroke="#1B4DFF"
+                      stroke="#C1165A"
                       strokeDasharray="2 2"
                       strokeWidth="1"
                     />
@@ -339,7 +339,7 @@ export function PipelineForecastChart({
                       y1={cy}
                       x2={plotRight}
                       y2={cy}
-                      stroke="#1B4DFF"
+                      stroke="#C1165A"
                       strokeDasharray="2 2"
                       strokeWidth="1"
                     />

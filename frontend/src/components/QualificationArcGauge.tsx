@@ -29,7 +29,7 @@ export function QualificationArcGauge({
     clamped >= 75
       ? "#0E7454"
       : clamped >= 50
-        ? "#1B4DFF"
+        ? "#C1165A"
         : clamped >= 35
           ? "#9F5205"
           : "#B42318";
