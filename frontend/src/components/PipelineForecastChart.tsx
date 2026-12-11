@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import {
   LEAD_STATUSES,
   type Lead,
@@ -22,7 +22,7 @@ const STAGE_COLOR: Record<string, string> = {
   Lost: "#B42318",
 };
 
-export function PipelineForecastChart({
+export const PipelineForecastChart = memo(function PipelineForecastChart({
   leads,
   intelligence,
   activeStageFilter,
@@ -401,4 +401,4 @@ export function PipelineForecastChart({
       </div>
     </div>
   );
-}
+});

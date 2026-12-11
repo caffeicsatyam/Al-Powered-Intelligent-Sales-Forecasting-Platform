@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { api } from "./api/client";
 import { DashboardView } from "./components/DashboardView";
 import {
@@ -101,6 +102,25 @@ export function App() {
   const [selectedLeadId, setSelectedLeadId] = useState<number | null>(null);
   const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>("intelligence");
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("salesgenie_rail_collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleSidebarCollapsed = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("salesgenie_rail_collapsed", String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
@@ -573,7 +593,7 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${sidebarCollapsed ? "is-rail-collapsed" : ""}`}>
       {mobileRailOpen && (
         <div
           className="rail-backdrop"
@@ -605,6 +625,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "dashboard" ? "is-active" : ""}`}
+              title="Dashboard"
               onClick={() => navigate("dashboard")}
             >
               <span className="rail-nav-btn-inner">
@@ -616,6 +637,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "directory" ? "is-active" : ""}`}
+              title="Prospect Directory"
               onClick={() => openDirectory({ mode: "board", stage: "All" })}
             >
               <span className="rail-nav-btn-inner">
@@ -628,6 +650,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "pipeline" ? "is-active" : ""}`}
+              title="Revenue Ledger"
               onClick={() =>
                 openPipelineLedger({
                   openSaleForm: false,
@@ -644,6 +667,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "workbench" ? "is-active" : ""}`}
+              title="Account Workbench"
               onClick={() => navigate("workbench")}
             >
               <span className="rail-nav-btn-inner">
@@ -655,6 +679,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "conversations" ? "is-active" : ""}`}
+              title="Conversation Intelligence"
               onClick={() => navigate("conversations")}
             >
               <span className="rail-nav-btn-inner">
@@ -666,6 +691,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "crm" ? "is-active" : ""}`}
+              title="CRM Integration"
               onClick={() => navigate("crm")}
             >
               <span className="rail-nav-btn-inner">
@@ -713,6 +739,7 @@ export function App() {
             type="button"
             className="btn btn-primary"
             style={{ width: "100%" }}
+            title="New Prospect"
             onClick={() => {
               setEditingLead(null);
               setDrawerError(null);
@@ -721,10 +748,10 @@ export function App() {
             }}
           >
             <PlusIcon size={15} />
-            New Prospect
+            <span className="rail-collapse-hide">New Prospect</span>
           </button>
 
-          <div className="api-status-row" title="FastAPI health endpoint status">
+          <div className="api-status-row rail-collapse-hide" title="FastAPI health endpoint status">
             <span>
               <span
                 className={`api-status-dot ${
@@ -754,7 +781,7 @@ export function App() {
 
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="btn btn-ghost btn-sm rail-collapse-hide"
             style={{ width: "100%", justifyContent: "space-between", padding: "0 8px" }}
             onClick={exitToLanding}
             title="Return to pre-login entry page"
@@ -778,6 +805,20 @@ export function App() {
               aria-label="Open navigation menu"
             >
               <MenuIcon size={18} />
+            </button>
+            <button
+              type="button"
+              className="rail-collapse-btn"
+              onClick={toggleSidebarCollapsed}
+              aria-expanded={!sidebarCollapsed}
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen size={16} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose size={16} aria-hidden="true" />
+              )}
             </button>
             <h1 className="topbar-title">
               {activeView === "workbench" && selectedLead
@@ -877,7 +918,10 @@ export function App() {
               intelligence={intelligence}
               loading={loading}
               seedingSamples={seedingSamples}
+              analyzingLeadIds={analyzingLeadIds}
               onOpenLead={(id) => openLeadInWorkbench(id)}
+              onUpdateStage={handleUpdateStage}
+              onRunQuickAnalysis={handleRunAnalysis}
               onOpenCreateDrawer={() => {
                 setEditingLead(null);
                 setDrawerError(null);

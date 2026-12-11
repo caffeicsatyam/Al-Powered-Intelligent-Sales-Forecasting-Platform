@@ -71,6 +71,7 @@
 
   /* Layout metrics */
   --rail-width: 244px;
+  --rail-collapsed-width: 68px;
   --topbar-height: 58px;
 
   /* Motion */

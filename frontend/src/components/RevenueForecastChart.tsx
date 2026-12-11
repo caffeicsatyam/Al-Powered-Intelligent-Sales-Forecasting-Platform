@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import type { RevenueForecastResponse } from "../types/sales";
 import { PlusIcon } from "./Icons";
 
@@ -55,7 +55,7 @@ function formatShortMonth(ym: string): string {
   return `${names[idx]} '${year.slice(-2)}`;
 }
 
-export function RevenueForecastChart({
+export const RevenueForecastChart = memo(function RevenueForecastChart({
   forecast,
   forecastError,
   loading,
@@ -424,4 +424,4 @@ export function RevenueForecastChart({
       )}
     </div>
   );
-}
+});

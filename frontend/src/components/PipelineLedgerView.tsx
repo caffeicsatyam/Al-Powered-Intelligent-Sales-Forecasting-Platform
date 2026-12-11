@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { api, ApiError } from "../api/client";
-import { SAMPLE_SALES_RECORDS } from "../data/sampleSales";
-import type {
-  RevenueForecastResponse,
-  SalesPerformanceResponse,
-  SalesRecord,
-} from "../types/sales";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCreateSaleMutation,
+  useRevenueForecastQuery,
+  useSalesPerformanceQuery,
+  useSalesRecordsQuery,
+  useSeedSampleSalesMutation,
+} from "../hooks/useDashboardQueries";
 import { PlusIcon, SearchIcon } from "./Icons";
 
 export type PipelineLedgerTab = "pipeline" | "sales";
@@ -40,21 +40,22 @@ export function PipelineLedgerView({
   onNotify,
 }: PipelineLedgerViewProps) {
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [salesRecords, setSalesRecords] = useState<SalesRecord[]>([]);
-  const [forecast, setForecast] = useState<RevenueForecastResponse | null>(null);
-  const [performance, setPerformance] = useState<SalesPerformanceResponse | null>(
-    null
-  );
-  const [salesLoading, setSalesLoading] = useState<boolean>(true);
-  const [seedingSales, setSeedingSales] = useState<boolean>(false);
-
   const [showSaleForm, setShowSaleForm] = useState<boolean>(initialShowSaleForm);
   const [saleDate, setSaleDate] = useState<string>(todayIsoDate);
   const [saleAmount, setSaleAmount] = useState<string>("");
   const [salespersonName, setSalespersonName] = useState<string>("");
   const [saleDescription, setSaleDescription] = useState<string>(prefillDescription);
-  const [savingSale, setSavingSale] = useState<boolean>(false);
   const [saleFormError, setSaleFormError] = useState<string | null>(null);
+
+  const recordsQuery = useSalesRecordsQuery(200);
+  const forecastQuery = useRevenueForecastQuery(3);
+  const performanceQuery = useSalesPerformanceQuery({ window: "all", start: "", end: "" }, 5);
+  const createSaleMutation = useCreateSaleMutation();
+  const seedSalesMutation = useSeedSampleSalesMutation();
+
+  const salesRecords = recordsQuery.data ?? [];
+  const forecast = forecastQuery.data ?? null;
+  const performance = performanceQuery.data;
 
   useEffect(() => {
     setShowSaleForm(initialShowSaleForm);
@@ -65,37 +66,6 @@ export function PipelineLedgerView({
       setSaleDescription(prefillDescription);
     }
   }, [prefillDescription]);
-
-  const loadRevenueData = useCallback(async () => {
-    setSalesLoading(true);
-    const [recordsRes, forecastRes, perfRes] = await Promise.allSettled([
-      api.listSalesRecords(200),
-      api.getRevenueForecast(3),
-      api.getSalesPerformance({ top_n: 5 }),
-    ]);
-
-    if (recordsRes.status === "fulfilled") {
-      setSalesRecords(recordsRes.value);
-    }
-    if (forecastRes.status === "fulfilled") {
-      setForecast(forecastRes.value);
-    } else {
-      const err = forecastRes.reason;
-      if (!(err instanceof ApiError && err.status === 400)) {
-        setForecast(null);
-      } else {
-        setForecast(null);
-      }
-    }
-    if (perfRes.status === "fulfilled") {
-      setPerformance(perfRes.value);
-    }
-    setSalesLoading(false);
-  }, []);
-
-  useEffect(() => {
-    void loadRevenueData();
-  }, [loadRevenueData]);
 
   const filteredSales = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -114,19 +84,13 @@ export function PipelineLedgerView({
   );
 
   const handleSeedSampleSales = async () => {
-    setSeedingSales(true);
     try {
-      for (const sample of SAMPLE_SALES_RECORDS) {
-        await api.createSalesRecord(sample);
-      }
-      await loadRevenueData();
+      await seedSalesMutation.mutateAsync();
       onNotify("Loaded 6 months of sample revenue records.");
     } catch (err) {
       onNotify(
         err instanceof Error ? err.message : "Failed to load sample sales records."
       );
-    } finally {
-      setSeedingSales(false);
     }
   };
 
@@ -147,9 +111,8 @@ export function PipelineLedgerView({
       return;
     }
 
-    setSavingSale(true);
     try {
-      await api.createSalesRecord({
+      await createSaleMutation.mutateAsync({
         sale_date: saleDate,
         amount: parsedAmount,
         salesperson_name: salespersonName.trim(),
@@ -158,18 +121,15 @@ export function PipelineLedgerView({
       setSaleAmount("");
       setSaleDescription("");
       setShowSaleForm(false);
-      await loadRevenueData();
       onNotify("Closed sale recorded in Revenue Ledger.");
     } catch (err) {
       setSaleFormError(
         err instanceof Error ? err.message : "Unable to save sales record."
       );
-    } finally {
-      setSavingSale(false);
     }
   };
 
-  if (salesLoading) {
+  if (recordsQuery.isPending) {
     return (
       <div className="panel panel-body">
         <div className="skeleton" style={{ height: 280, width: "100%" }} />
@@ -215,10 +175,10 @@ export function PipelineLedgerView({
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              disabled={seedingSales}
+              disabled={seedSalesMutation.isPending}
               onClick={() => void handleSeedSampleSales()}
             >
-              {seedingSales
+              {seedSalesMutation.isPending
                 ? "Loading sample history..."
                 : "Load 6-month sample sales"}
             </button>
@@ -357,9 +317,9 @@ export function PipelineLedgerView({
                 <button
                   type="submit"
                   className="btn btn-primary btn-sm"
-                  disabled={savingSale}
+                  disabled={createSaleMutation.isPending}
                 >
-                  {savingSale ? "Saving..." : "Save sale record"}
+                  {createSaleMutation.isPending ? "Saving..." : "Save sale record"}
                 </button>
               </div>
             </form>
