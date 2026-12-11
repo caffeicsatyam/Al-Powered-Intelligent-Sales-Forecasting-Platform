@@ -884,6 +884,8 @@ export function App() {
 
           {activeView === "crm" && (
             <CRMIntegration
+              leads={leads}
+              onSyncComplete={refreshWorkspace}
               onNotify={notify}
             />
           )}

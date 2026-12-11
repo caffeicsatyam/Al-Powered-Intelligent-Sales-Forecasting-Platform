@@ -4,6 +4,8 @@ import type {
   ConversationUploadResponse,
   CRMConnectResponse,
   CRMStatusResponse,
+  CRMSyncDirection,
+  CRMSyncLogRecord,
   CRMSyncResponse,
   EmailGenerationRequest,
   Lead,
@@ -218,6 +220,16 @@ export const api = {
     );
   },
 
+  async disconnectCRM(provider: string): Promise<CRMConnectResponse> {
+    const query = new URLSearchParams();
+    query.set("provider", provider);
+
+    return requestJson<CRMConnectResponse>(
+      `/api/crm/disconnect?${query.toString()}`,
+      { method: "POST" }
+    );
+  },
+
   async getCRMStatus(provider: string): Promise<CRMStatusResponse | null> {
     const query = new URLSearchParams();
     query.set("provider", provider);
@@ -226,12 +238,32 @@ export const api = {
     );
   },
 
-  async syncCRM(provider: string): Promise<CRMSyncResponse> {
+  async getCRMLogs(
+    provider: string,
+    limit = 50
+  ): Promise<CRMSyncLogRecord[]> {
     const query = new URLSearchParams();
     query.set("provider", provider);
+    query.set("limit", String(limit));
+    return requestJson<CRMSyncLogRecord[]>(
+      `/api/crm/logs?${query.toString()}`
+    );
+  },
+
+  async syncCRM(
+    provider: string,
+    direction: CRMSyncDirection = "pull",
+    leadIds?: number[]
+  ): Promise<CRMSyncResponse> {
+    const query = new URLSearchParams();
+    query.set("provider", provider);
+    query.set("direction", direction);
     return requestJson<CRMSyncResponse>(
       `/api/crm/sync?${query.toString()}`,
-      { method: "POST" }
+      {
+        method: "POST",
+        ...(leadIds ? { body: JSON.stringify({ lead_ids: leadIds }) } : {}),
+      }
     );
   },
 };

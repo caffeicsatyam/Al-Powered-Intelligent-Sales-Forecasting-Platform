@@ -154,13 +154,16 @@ export interface CRMConnectionRecord {
 
 export interface CRMSyncLogRecord {
   id: number;
-  provider: string;
-  total_contacts: number;
-  created_contacts: number;
-  updated_contacts: number;
-  status: string;
+  lead_id: number | null;
+  company_name: string | null;
+  contact_person: string | null;
+  email: string | null;
+  crm_platform: string;
+  sync_status: string;
   message: string | null;
-  synced_at: string;
+  previous_stage: string | null;
+  current_stage: string | null;
+  timestamp: string;
 }
 
 export interface CRMConnectResponse {
@@ -176,11 +179,20 @@ export interface CRMStatusResponse {
   last_synced_at: string | null;
 }
 
-export interface CRMSyncResponse {
-  message: string;
+export type CRMSyncDirection = "pull" | "push" | "bidirectional";
+
+export interface CRMSyncCounts {
   total_contacts: number;
   created: number;
   updated: number;
+  skipped?: number;
+}
+
+export interface CRMSyncResponse extends CRMSyncCounts {
+  message: string;
+  direction?: CRMSyncDirection;
+  pulled?: CRMSyncCounts;
+  pushed?: CRMSyncCounts;
 }
 
 export type WorkspaceView =
