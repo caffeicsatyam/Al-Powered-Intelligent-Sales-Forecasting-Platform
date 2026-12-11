@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api/client";
-import { DirectoryView } from "./components/DirectoryView";
-import { ForecastView } from "./components/ForecastView";
+import { DashboardView } from "./components/DashboardView";
+import {
+  DirectoryView,
+  type DirectoryDisplayMode,
+} from "./components/DirectoryView";
+import {
+  PipelineLedgerView,
+  type PipelineLedgerTab,
+} from "./components/PipelineLedgerView";
 import {
   AlertIcon,
   BrandEmblem,
   CloudIcon,
   DatabaseIcon,
   DirectoryIcon,
+  FileTextIcon,
   ForecastIcon,
   LogOutIcon,
   MenuIcon,
@@ -38,7 +46,8 @@ interface ToastMessage {
 }
 
 const VIEW_TITLES: Record<WorkspaceView, string> = {
-  forecast: "Forecast & Pipeline",
+  dashboard: "Dashboard",
+  pipeline: "Revenue Ledger",
   directory: "Prospect Directory",
   workbench: "Account Workbench",
   conversations: "Conversation Intelligence",
@@ -46,7 +55,8 @@ const VIEW_TITLES: Record<WorkspaceView, string> = {
 };
 
 const VALID_VIEWS: readonly WorkspaceView[] = [
-  "forecast",
+  "dashboard",
+  "pipeline",
   "directory",
   "workbench",
   "conversations",
@@ -55,10 +65,13 @@ const VALID_VIEWS: readonly WorkspaceView[] = [
 
 function parseHashState(): { entered: boolean; view: WorkspaceView } {
   const raw = window.location.hash.replace(/^#\/?/, "").trim();
+  if (raw === "forecast") {
+    return { entered: true, view: "dashboard" };
+  }
   if (VALID_VIEWS.includes(raw as WorkspaceView)) {
     return { entered: true, view: raw as WorkspaceView };
   }
-  return { entered: false, view: "forecast" };
+  return { entered: false, view: "dashboard" };
 }
 
 export function App() {
@@ -96,6 +109,10 @@ export function App() {
 
   const [seedingSamples, setSeedingSamples] = useState(false);
   const [analyzingLeadIds, setAnalyzingLeadIds] = useState<Record<number, boolean>>({});
+  const [directoryMode, setDirectoryMode] = useState<DirectoryDisplayMode>("board");
+  const [directoryStage, setDirectoryStage] = useState<string>("All");
+  const [pipelineOpenSaleForm, setPipelineOpenSaleForm] = useState<boolean>(false);
+  const [salePrefillDescription, setSalePrefillDescription] = useState<string>("");
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
@@ -295,7 +312,7 @@ export function App() {
       });
       if (selectedLeadId === lead.id) {
         setSelectedLeadId(remaining[0]?.id ?? null);
-        if (remaining.length === 0) setActiveView("forecast");
+        if (remaining.length === 0) setActiveView("dashboard");
       }
       notify(`Deleted ${lead.company_name}`);
     } catch (err) {
@@ -419,8 +436,33 @@ export function App() {
     window.location.hash = `#/${view}`;
   }, []);
 
+  const openDirectory = useCallback(
+    (opts?: { stage?: string; mode?: DirectoryDisplayMode }) => {
+      setDirectoryStage(opts?.stage ?? "All");
+      setDirectoryMode(opts?.mode ?? "board");
+      navigate("directory");
+    },
+    [navigate]
+  );
+
+  const openPipelineLedger = useCallback(
+    (opts?: {
+      tab?: PipelineLedgerTab;
+      stage?: string;
+      openSaleForm?: boolean;
+      prefillDescription?: string;
+    }) => {
+      void opts?.tab;
+      void opts?.stage;
+      setPipelineOpenSaleForm(Boolean(opts?.openSaleForm));
+      setSalePrefillDescription(opts?.prefillDescription ?? "");
+      navigate("pipeline");
+    },
+    [navigate]
+  );
+
   const enterWorkspace = useCallback(
-    (view: WorkspaceView = "forecast", signedEmail?: string | null) => {
+    (view: WorkspaceView = "dashboard", signedEmail?: string | null) => {
       if (signedEmail !== undefined) {
         setOperatorEmail(signedEmail);
         try {
@@ -443,7 +485,7 @@ export function App() {
     []
   );
 
-  const openLogin = useCallback((view: WorkspaceView = "forecast") => {
+  const openLogin = useCallback((view: WorkspaceView = "dashboard") => {
     setLoginDestination(view);
     setIsEntered(false);
     setMobileRailOpen(false);
@@ -451,7 +493,7 @@ export function App() {
   }, []);
 
   const requestWorkspace = useCallback(
-    (view: WorkspaceView = "forecast") => {
+    (view: WorkspaceView = "dashboard") => {
       if (operatorEmail) {
         enterWorkspace(view);
       } else {
@@ -525,7 +567,7 @@ export function App() {
         analyzedCount={landingStats.analyzedCount}
         operatorEmail={operatorEmail}
         onEnterWorkspace={requestWorkspace}
-        onOpenLogin={() => openLogin("forecast")}
+        onOpenLogin={() => openLogin("dashboard")}
       />
     );
   }
@@ -562,24 +604,40 @@ export function App() {
           <nav className="rail-nav">
             <button
               type="button"
-              className={`rail-nav-btn ${activeView === "forecast" ? "is-active" : ""}`}
-              onClick={() => navigate("forecast")}
+              className={`rail-nav-btn ${activeView === "dashboard" ? "is-active" : ""}`}
+              onClick={() => navigate("dashboard")}
             >
               <span className="rail-nav-btn-inner">
                 <ForecastIcon size={17} className="rail-nav-icon" />
-                <span>Forecast &amp; Pipeline</span>
+                <span>Dashboard</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`rail-nav-btn ${activeView === "directory" ? "is-active" : ""}`}
+              onClick={() => openDirectory({ mode: "board", stage: "All" })}
+            >
+              <span className="rail-nav-btn-inner">
+                <DirectoryIcon size={17} className="rail-nav-icon" />
+                <span>Prospect Directory</span>
               </span>
               <span className="rail-count">{leads.length}</span>
             </button>
 
             <button
               type="button"
-              className={`rail-nav-btn ${activeView === "directory" ? "is-active" : ""}`}
-              onClick={() => navigate("directory")}
+              className={`rail-nav-btn ${activeView === "pipeline" ? "is-active" : ""}`}
+              onClick={() =>
+                openPipelineLedger({
+                  openSaleForm: false,
+                  prefillDescription: "",
+                })
+              }
             >
               <span className="rail-nav-btn-inner">
-                <DirectoryIcon size={17} className="rail-nav-icon" />
-                <span>Prospect Directory</span>
+                <FileTextIcon size={17} className="rail-nav-icon" />
+                <span>Revenue Ledger</span>
               </span>
             </button>
 
@@ -813,22 +871,30 @@ export function App() {
             </div>
           )}
 
-          {activeView === "forecast" && (
-            <ForecastView
+          {activeView === "dashboard" && (
+            <DashboardView
               leads={leads}
               intelligence={intelligence}
               loading={loading}
               seedingSamples={seedingSamples}
-              analyzingLeadIds={analyzingLeadIds}
               onOpenLead={(id) => openLeadInWorkbench(id)}
-              onUpdateStage={handleUpdateStage}
-              onRunQuickAnalysis={handleRunAnalysis}
               onOpenCreateDrawer={() => {
                 setEditingLead(null);
                 setDrawerError(null);
                 setDrawerOpen(true);
               }}
               onSeedSamples={handleSeedSamples}
+              onOpenDirectory={openDirectory}
+              onOpenPipelineLedger={openPipelineLedger}
+              onNotify={notify}
+            />
+          )}
+
+          {activeView === "pipeline" && (
+            <PipelineLedgerView
+              initialShowSaleForm={pipelineOpenSaleForm}
+              prefillDescription={salePrefillDescription}
+              onNotify={notify}
             />
           )}
 
@@ -836,6 +902,9 @@ export function App() {
             <DirectoryView
               leads={leads}
               intelligence={intelligence}
+              analyzingLeadIds={analyzingLeadIds}
+              initialStageFilter={directoryStage}
+              initialDisplayMode={directoryMode}
               onOpenLead={(id) => openLeadInWorkbench(id)}
               onEditLead={(lead) => {
                 setEditingLead(lead);
@@ -843,6 +912,14 @@ export function App() {
                 setDrawerOpen(true);
               }}
               onDeleteLead={handleDeleteLead}
+              onUpdateStage={handleUpdateStage}
+              onRunQuickAnalysis={handleRunAnalysis}
+              onLogClosedSale={(lead) =>
+                openPipelineLedger({
+                  openSaleForm: true,
+                  prefillDescription: `${lead.company_name} — ${lead.industry} closed deal`,
+                })
+              }
               onOpenCreateDrawer={() => {
                 setEditingLead(null);
                 setDrawerError(null);

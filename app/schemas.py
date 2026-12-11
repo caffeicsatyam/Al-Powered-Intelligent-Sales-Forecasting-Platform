@@ -1,4 +1,6 @@
 # Defines how data is validated and returned through APIs and reqests schemas
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Optional
 from pydantic import (
     Field,
@@ -6,7 +8,6 @@ from pydantic import (
     BaseModel,
     ConfigDict,
 )
-from datetime import datetime
 class LeadCreate(BaseModel):
     company_name: str = Field(min_length=1, max_length=200)
     industry: str = Field(min_length=1, max_length=120)
@@ -143,3 +144,49 @@ class RecommendationOut(BaseModel):
     strategy: str
     next_action: str
     created_at: datetime
+
+
+class SalesRecordCreate(BaseModel):
+    sale_date: date
+    amount: Decimal = Field(gt=0)
+    salesperson_name: str = Field(min_length=1, max_length=150)
+    description: Optional[str] = None
+
+
+class SalesRecordResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    sale_date: date
+    amount: float
+    salesperson_name: Optional[str] = None
+    description: Optional[str] = None
+    created_at: datetime
+
+
+class MonthlyRevenue(BaseModel):
+    month: str
+    revenue: float
+
+
+class RevenueForecastingResponse(BaseModel):
+    historical_data: list[MonthlyRevenue]
+    forecast_data: list[MonthlyRevenue]
+    total_predicted_revenue: float
+    forecast_months: int
+    model: str
+
+
+class SalespersonPerformance(BaseModel):
+    rank: int
+    salesperson_name: str
+    total_revenue: float
+    total_sales: int
+    average_sale_value: float
+
+
+class SalesPerformanceResponse(BaseModel):
+    total_revenue: float
+    total_sales: int
+    total_salespeople: int
+    top_performer: Optional[str] = None
+    rankings: list[SalespersonPerformance]

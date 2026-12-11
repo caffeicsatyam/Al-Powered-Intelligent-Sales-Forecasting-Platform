@@ -14,6 +14,10 @@ import type {
   LeadUpdatePayload,
   OutreachEmailRecord,
   OutreachRecommendationRecord,
+  RevenueForecastResponse,
+  SalesPerformanceResponse,
+  SalesRecord,
+  SalesRecordCreatePayload,
   ScoreRequest,
 } from "../types/sales";
 
@@ -264,6 +268,48 @@ export const api = {
         method: "POST",
         ...(leadIds ? { body: JSON.stringify({ lead_ids: leadIds }) } : {}),
       }
+    );
+  },
+
+  /* ── Revenue Forecasting & Sales Performance ── */
+
+  async listSalesRecords(limit = 200): Promise<SalesRecord[]> {
+    const query = new URLSearchParams();
+    query.set("limit", String(limit));
+    return requestJson<SalesRecord[]>(
+      `/api/revenue/records?${query.toString()}`
+    );
+  },
+
+  async createSalesRecord(
+    payload: SalesRecordCreatePayload
+  ): Promise<SalesRecord> {
+    return requestJson<SalesRecord>("/api/revenue/records", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getRevenueForecast(months = 3): Promise<RevenueForecastResponse> {
+    const query = new URLSearchParams();
+    query.set("months", String(months));
+    return requestJson<RevenueForecastResponse>(
+      `/api/revenue/forecast?${query.toString()}`
+    );
+  },
+
+  async getSalesPerformance(params?: {
+    start_date?: string;
+    end_date?: string;
+    top_n?: number;
+  }): Promise<SalesPerformanceResponse> {
+    const query = new URLSearchParams();
+    if (params?.start_date) query.set("start_date", params.start_date);
+    if (params?.end_date) query.set("end_date", params.end_date);
+    if (params?.top_n) query.set("top_n", String(params.top_n));
+    const qs = query.toString();
+    return requestJson<SalesPerformanceResponse>(
+      qs ? `/api/performance/sales?${qs}` : "/api/performance/sales"
     );
   },
 };

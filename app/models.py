@@ -1,9 +1,11 @@
 # 
-from datetime import datetime
+from datetime import date, datetime, timezone
 from sqlalchemy import (
+    Date,
     String,
     Integer,
     DateTime,
+    Numeric,
     Text,
     ForeignKey,
     Float
@@ -317,4 +319,34 @@ class Conversation(Base):
 
     sent_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow
+    )
+
+
+class SalesRecord(Base):
+
+    __tablename__ = "sales_records"
+
+    id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, index=True
+    )
+
+    sale_date: Mapped[date] = mapped_column(
+        Date, nullable=False, index=True
+    )
+
+    amount: Mapped[float] = mapped_column(
+        Numeric(12, 2), nullable=False
+    )
+
+    salesperson_name: Mapped[str | None] = mapped_column(
+        String(150), nullable=True, index=True
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
     )

@@ -509,7 +509,7 @@ export function LandingPage({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => onEnterWorkspace("forecast")}
+              onClick={() => onEnterWorkspace("dashboard")}
             >
               Launch Workspace
               <ArrowRightIcon size={15} />
@@ -542,10 +542,10 @@ export function LandingPage({
                 <button
                   type="button"
                   className="btn btn-primary landing-btn-lg"
-                  onClick={() => onEnterWorkspace("forecast")}
+                  onClick={() => onEnterWorkspace("dashboard")}
                 >
                   <ForecastIcon size={16} />
-                  Launch Forecast Workspace
+                  Open Sales Dashboard
                   <ArrowRightIcon size={15} />
                 </button>
 
@@ -892,7 +892,7 @@ export function LandingPage({
                 <button
                   type="button"
                   className="btn btn-primary landing-btn-lg"
-                  onClick={() => onEnterWorkspace("forecast")}
+                  onClick={() => onEnterWorkspace("dashboard")}
                 >
                   Launch Workspace
                   <ArrowRightIcon size={15} />
@@ -917,8 +917,8 @@ export function LandingPage({
           </div>
 
           <div className="landing-footer-links">
-            <button type="button" className="landing-footer-link" onClick={() => onEnterWorkspace("forecast")}>
-              Forecast &amp; Pipeline
+            <button type="button" className="landing-footer-link" onClick={() => onEnterWorkspace("dashboard")}>
+              Dashboard
             </button>
             <button type="button" className="landing-footer-link" onClick={() => onEnterWorkspace("directory")}>
               Prospect Directory

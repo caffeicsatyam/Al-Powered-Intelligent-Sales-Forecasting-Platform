@@ -195,8 +195,54 @@ export interface CRMSyncResponse extends CRMSyncCounts {
   pushed?: CRMSyncCounts;
 }
 
+export interface SalesRecord {
+  id: number;
+  sale_date: string;
+  amount: number;
+  salesperson_name: string | null;
+  description: string | null;
+  created_at: string;
+}
+
+export interface SalesRecordCreatePayload {
+  sale_date: string;
+  amount: number;
+  salesperson_name: string;
+  description?: string | null;
+}
+
+export interface MonthlyRevenuePoint {
+  month: string;
+  revenue: number;
+}
+
+export interface RevenueForecastResponse {
+  historical_data: MonthlyRevenuePoint[];
+  forecast_data: MonthlyRevenuePoint[];
+  total_predicted_revenue: number;
+  forecast_months: number;
+  model: string;
+}
+
+export interface SalespersonPerformance {
+  rank: number;
+  salesperson_name: string;
+  total_revenue: number;
+  total_sales: number;
+  average_sale_value: number;
+}
+
+export interface SalesPerformanceResponse {
+  total_revenue: number;
+  total_sales: number;
+  total_salespeople: number;
+  top_performer: string | null;
+  rankings: SalespersonPerformance[];
+}
+
 export type WorkspaceView =
-  | "forecast"
+  | "dashboard"
+  | "pipeline"
   | "directory"
   | "workbench"
   | "conversations"
