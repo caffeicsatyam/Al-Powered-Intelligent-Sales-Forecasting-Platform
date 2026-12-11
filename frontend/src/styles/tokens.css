@@ -17,13 +17,13 @@
   --border-hairline: #E1E3DD;
   --border-strong: #C6CAC0;
 
-  /* Prussian Cobalt primary action system */
-  --accent: #1B4DFF;
-  --accent-hover: #143BD4;
-  --accent-active: #102FB0;
-  --accent-tint: #EEF3FF;
-  --accent-tint-border: #C4D5FD;
-  --accent-ink: #1032AD;
+  /* Mentor primary and light theme colors */
+  --accent: #C1165A;
+  --accent-hover: #9E1249;
+  --accent-active: #7D0D3A;
+  --accent-tint: #E0F2FE;
+  --accent-tint-border: #E0F2FE;
+  --accent-ink: #8A0E43;
 
   /* Semantic state signals (for forecast health & pipeline stage only) */
   --signal-positive: #0E7454;

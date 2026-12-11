@@ -129,7 +129,7 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
       <polygon
         points={toPolygonPoints(draft)}
         fill="rgba(27, 77, 255, 0.14)"
-        stroke="#1B4DFF"
+        stroke="#C1165A"
         strokeWidth="2.2"
         strokeLinejoin="round"
       />
@@ -144,7 +144,7 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
               cy={pt.y}
               r="4.2"
               fill="#FFFFFF"
-              stroke="#1B4DFF"
+              stroke="#C1165A"
               strokeWidth="2.2"
             />
           </g>

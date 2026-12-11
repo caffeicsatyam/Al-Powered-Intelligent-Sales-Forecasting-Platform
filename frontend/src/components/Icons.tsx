@@ -391,12 +391,12 @@ export function EmptySignalIllustration() {
       />
       <path
         d="M24 48L42 36L58 41L77 25L95 29"
-        stroke="#1B4DFF"
+        stroke="#C1165A"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="42" cy="36" r="3" fill="#FFFFFF" stroke="#1B4DFF" strokeWidth="1.6" />
+      <circle cx="42" cy="36" r="3" fill="#FFFFFF" stroke="#C1165A" strokeWidth="1.6" />
       <circle cx="77" cy="25" r="3.5" fill="#0E7454" />
     </svg>
   );

@@ -144,8 +144,8 @@ export function ConfusionMatrixSvg() {
         width="106"
         height="70"
         rx="6"
-        fill="#EEF3FF"
-        stroke="#C4D5FD"
+        fill="#E0F2FE"
+        stroke="#E0F2FE"
         strokeWidth="1.2"
       />
       <text
@@ -154,12 +154,12 @@ export function ConfusionMatrixSvg() {
         textAnchor="middle"
         fontSize="24"
         fontWeight="700"
-        fill="#1032AD"
+        fill="#8A0E43"
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
         2
       </text>
-      <text x="263" y="180" textAnchor="middle" fontSize="10" fontWeight="600" fill="#1032AD">
+      <text x="263" y="180" textAnchor="middle" fontSize="10" fontWeight="600" fill="#8A0E43">
         True Positive
       </text>
     </svg>
