@@ -27,12 +27,12 @@ export function QualificationArcGauge({
 
   const toneColor =
     clamped >= 75
-      ? "#0E7454"
+      ? "var(--signal-positive)"
       : clamped >= 50
-        ? "#C1165A"
+        ? "var(--chart-forecast)"
         : clamped >= 35
-          ? "#9F5205"
-          : "#B42318";
+          ? "var(--signal-caution)"
+          : "var(--signal-critical)";
 
   const bandLabel =
     clamped >= 75
@@ -65,7 +65,7 @@ export function QualificationArcGauge({
                 y1={p1.y}
                 x2={p2.x}
                 y2={p2.y}
-                stroke="#C6CAC0"
+                stroke="var(--border-strong)"
                 strokeWidth="1.4"
               />
               <text
@@ -74,7 +74,7 @@ export function QualificationArcGauge({
                 textAnchor="middle"
                 fontSize="9.5"
                 fontWeight="600"
-                fill="#5F6C7B"
+                fill="var(--chart-axis)"
               >
                 {tick}
               </text>
@@ -86,7 +86,7 @@ export function QualificationArcGauge({
         <path
           d={`M ${trackStart.x} ${trackStart.y} A ${radius} ${radius} 0 0 1 ${trackEnd.x} ${trackEnd.y}`}
           fill="none"
-          stroke="#E8EAE4"
+          stroke="var(--bg-surface-active)"
           strokeWidth="12"
           strokeLinecap="round"
         />
@@ -107,7 +107,7 @@ export function QualificationArcGauge({
           cx={valueEnd.x}
           cy={valueEnd.y}
           r="5"
-          fill="#FFFFFF"
+          fill="var(--bg-surface)"
           stroke={toneColor}
           strokeWidth="2.5"
         />
@@ -118,7 +118,7 @@ export function QualificationArcGauge({
           textAnchor="middle"
           fontSize="30"
           fontWeight="700"
-          fill="#111820"
+          fill="var(--ink-primary)"
           style={{ fontVariantNumeric: "tabular-nums" }}
         >
           {clamped}
@@ -129,7 +129,7 @@ export function QualificationArcGauge({
           textAnchor="middle"
           fontSize="11"
           fontWeight="600"
-          fill="#5F6C7B"
+          fill="var(--chart-axis)"
         >
           of 100 · {bandLabel}
         </text>

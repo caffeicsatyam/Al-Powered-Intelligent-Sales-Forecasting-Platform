@@ -52,8 +52,8 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
           <polygon
             key={level}
             points={pts}
-            fill={level === 10 ? "#FAF9F6" : "none"}
-            stroke="#E1E3DD"
+            fill={level === 10 ? "var(--bg-surface-subtle)" : "none"}
+            stroke="var(--border-hairline)"
             strokeWidth="1"
           />
         );
@@ -80,7 +80,7 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
               y1={cy}
               x2={edge.x}
               y2={edge.y}
-              stroke="#E1E3DD"
+              stroke="var(--border-hairline)"
               strokeWidth="1"
             />
             <text
@@ -89,7 +89,7 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
               textAnchor={anchor}
               fontSize="11"
               fontWeight="600"
-              fill="#475467"
+              fill="var(--ink-secondary)"
             >
               {axis.label}
             </text>
@@ -107,7 +107,7 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
             y={pt.y + 3}
             fontSize="9"
             fontWeight="600"
-            fill="#8D96A0"
+            fill="var(--ink-muted)"
           >
             {tick}
           </text>
@@ -118,8 +118,8 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
       {baseline && (
         <polygon
           points={toPolygonPoints(baseline)}
-          fill="rgba(71, 84, 103, 0.08)"
-          stroke="#616E7C"
+          fill="var(--chart-baseline-fill)"
+          stroke="var(--ink-muted)"
           strokeWidth="1.5"
           strokeDasharray="4 3"
         />
@@ -128,8 +128,8 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
       {/* Active draft polygon */}
       <polygon
         points={toPolygonPoints(draft)}
-        fill="rgba(27, 77, 255, 0.14)"
-        stroke="#C1165A"
+        fill="var(--chart-draft-fill)"
+        stroke="var(--chart-forecast)"
         strokeWidth="2.2"
         strokeLinejoin="round"
       />
@@ -143,8 +143,8 @@ export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
               cx={pt.x}
               cy={pt.y}
               r="4.2"
-              fill="#FFFFFF"
-              stroke="#C1165A"
+              fill="var(--bg-surface)"
+              stroke="var(--chart-forecast)"
               strokeWidth="2.2"
             />
           </g>

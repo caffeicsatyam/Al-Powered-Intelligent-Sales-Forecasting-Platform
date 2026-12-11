@@ -378,26 +378,26 @@ export function EmptySignalIllustration() {
         width="104"
         height="54"
         rx="8"
-        fill="#FAF9F6"
-        stroke="#E1E3DD"
+        fill="var(--bg-surface-subtle)"
+        stroke="var(--border-hairline)"
         strokeWidth="1.5"
       />
-      <path d="M20 50H100" stroke="#E1E3DD" strokeWidth="1.2" />
+      <path d="M20 50H100" stroke="var(--border-hairline)" strokeWidth="1.2" />
       <path
         d="M20 34H100"
-        stroke="#E1E3DD"
+        stroke="var(--border-hairline)"
         strokeDasharray="3 3"
         strokeWidth="1.2"
       />
       <path
         d="M24 48L42 36L58 41L77 25L95 29"
-        stroke="#C1165A"
+        stroke="var(--chart-forecast)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="42" cy="36" r="3" fill="#FFFFFF" stroke="#C1165A" strokeWidth="1.6" />
-      <circle cx="77" cy="25" r="3.5" fill="#0E7454" />
+      <circle cx="42" cy="36" r="3" fill="var(--bg-surface)" stroke="var(--chart-forecast)" strokeWidth="1.6" />
+      <circle cx="77" cy="25" r="3.5" fill="var(--signal-positive)" />
     </svg>
   );
 }

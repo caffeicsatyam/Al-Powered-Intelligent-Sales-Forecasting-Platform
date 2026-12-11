@@ -30,6 +30,7 @@ import { LeadFormDrawer } from "./components/LeadFormDrawer";
 import { LoginPage } from "./components/LoginPage";
 import { ConversationUpload } from "./components/ConversationUpload";
 import { CRMIntegration } from "./components/CRMIntegration";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { WorkbenchView } from "./components/WorkbenchView";
 import { SAMPLE_PROSPECTS } from "./data/sampleProspects";
 import type {
@@ -879,6 +880,8 @@ export function App() {
                 </div>
               )}
             </div>
+
+            <ThemeToggle compact />
 
             <button
               type="button"

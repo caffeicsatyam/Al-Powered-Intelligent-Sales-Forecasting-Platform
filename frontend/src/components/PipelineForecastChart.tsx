@@ -14,12 +14,12 @@ interface PipelineForecastChartProps {
 }
 
 const STAGE_COLOR: Record<string, string> = {
-  New: "#616E7C",
-  Contacted: "#1849A9",
-  Qualified: "#C1165A",
-  Proposal: "#B45309",
-  Won: "#0E7454",
-  Lost: "#B42318",
+  New: "var(--signal-neutral)",
+  Contacted: "var(--signal-info)",
+  Qualified: "var(--accent)",
+  Proposal: "var(--signal-caution)",
+  Won: "var(--signal-positive)",
+  Lost: "var(--signal-critical)",
 };
 
 export const PipelineForecastChart = memo(function PipelineForecastChart({
@@ -44,7 +44,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
       stage,
       count: group.length,
       avgProb,
-      color: STAGE_COLOR[stage] ?? "#475467",
+      color: STAGE_COLOR[stage] ?? "var(--signal-neutral)",
     };
   });
 
@@ -67,7 +67,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
         xScore,
         yProb,
         isMlBacked,
-        color: STAGE_COLOR[lead.status] ?? "#475467",
+        color: STAGE_COLOR[lead.status] ?? "var(--signal-neutral)",
       };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
@@ -156,7 +156,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                     width="100"
                     height="6"
                     rx="3"
-                    fill="#E8EAE4"
+                    fill="var(--bg-surface-active)"
                   />
                   {barWidth > 0 && (
                     <rect
@@ -191,13 +191,13 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
           <span style={{ display: "inline-flex", gap: 12 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <svg width="10" height="10" viewBox="0 0 10 10">
-                <circle cx="5" cy="5" r="4"                 fill="#C1165A" />
+                <circle cx="5" cy="5" r="4" fill="var(--chart-forecast)" />
               </svg>
               ML scored
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
               <svg width="10" height="10" viewBox="0 0 10 10">
-                <circle cx="5" cy="5" r="3.5" fill="#FFFFFF" stroke="#616E7C" strokeWidth="1.5" />
+                <circle cx="5" cy="5" r="3.5" fill="var(--bg-surface)" stroke="var(--ink-muted)" strokeWidth="1.5" />
               </svg>
               AI intel only
             </span>
@@ -217,8 +217,8 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             y={mapY(100)}
             width={mapX(100) - mapX(80)}
             height={mapY(70) - mapY(100)}
-            fill="#EAF7F1"
-            opacity="0.65"
+            fill="var(--signal-positive-bg)"
+            opacity="0.75"
           />
 
           {/* Gridlines */}
@@ -229,7 +229,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                 y1={mapY(val)}
                 x2={plotRight}
                 y2={mapY(val)}
-                stroke={val === 50 ? "#C6CAC0" : "#ECEEE9"}
+                stroke={val === 50 ? "var(--border-strong)" : "var(--chart-grid)"}
                 strokeDasharray={val === 50 ? "3 3" : undefined}
                 strokeWidth="1"
               />
@@ -238,7 +238,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                 y={mapY(val) + 3.5}
                 textAnchor="end"
                 fontSize="10"
-                fill="#5F6C7B"
+                fill="var(--chart-axis)"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
                 {val}%
@@ -253,7 +253,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                 y1={plotTop}
                 x2={mapX(val)}
                 y2={plotBottom}
-                stroke={val === 80 ? "#B5E3CF" : "#ECEEE9"}
+                stroke={val === 80 ? "var(--signal-positive-border)" : "var(--chart-grid)"}
                 strokeDasharray={val === 80 ? "4 3" : undefined}
                 strokeWidth="1"
               />
@@ -262,7 +262,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                 y={plotBottom + 15}
                 textAnchor="middle"
                 fontSize="10"
-                fill="#5F6C7B"
+                fill="var(--chart-axis)"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
                 {val}
@@ -276,7 +276,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             y1={plotBottom}
             x2={plotRight}
             y2={plotBottom}
-            stroke="#C6CAC0"
+            stroke="var(--border-strong)"
             strokeWidth="1.2"
           />
           <line
@@ -284,7 +284,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             y1={plotTop}
             x2={plotLeft}
             y2={plotBottom}
-            stroke="#C6CAC0"
+            stroke="var(--border-strong)"
             strokeWidth="1.2"
           />
 
@@ -294,7 +294,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             textAnchor="middle"
             fontSize="9.5"
             fontWeight="600"
-            fill="#0E7454"
+            fill="var(--signal-positive)"
           >
             Priority zone
           </text>
@@ -305,7 +305,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             textAnchor="middle"
             fontSize="10.5"
             fontWeight="600"
-            fill="#5F6C7B"
+            fill="var(--chart-axis)"
           >
             Weighted Lead Score (0–100)
           </text>
@@ -330,7 +330,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                       y1={plotTop}
                       x2={cx}
                       y2={plotBottom}
-                      stroke="#C1165A"
+                      stroke="var(--chart-forecast)"
                       strokeDasharray="2 2"
                       strokeWidth="1"
                     />
@@ -339,7 +339,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                       y1={cy}
                       x2={plotRight}
                       y2={cy}
-                      stroke="#C1165A"
+                      stroke="var(--chart-forecast)"
                       strokeDasharray="2 2"
                       strokeWidth="1"
                     />
@@ -349,8 +349,8 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                   cx={cx}
                   cy={cy}
                   r={isHovered ? 8.5 : 6.5}
-                  fill={pt.isMlBacked ? pt.color : "#FFFFFF"}
-                  stroke={pt.isMlBacked ? "#FFFFFF" : pt.color}
+                  fill={pt.isMlBacked ? pt.color : "var(--bg-surface)"}
+                  stroke={pt.isMlBacked ? "var(--bg-surface)" : pt.color}
                   strokeWidth={pt.isMlBacked ? 2 : 2.2}
                 />
               </g>
@@ -363,7 +363,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
               y={(plotTop + plotBottom) / 2}
               textAnchor="middle"
               fontSize="12"
-              fill="#5F6C7B"
+              fill="var(--chart-axis)"
             >
               Score or analyze any lead below to plot its forecast position
             </text>
@@ -376,8 +376,9 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
               position: "absolute",
               right: 8,
               top: 28,
-              background: "#111820",
-              color: "#FFFFFF",
+              background: "var(--chart-tooltip-bg)",
+              color: "var(--chart-tooltip-fg)",
+              border: "1px solid var(--border-strong)",
               padding: "8px 11px",
               borderRadius: "var(--radius-md)",
               fontSize: "var(--text-xs)",
@@ -387,7 +388,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             }}
           >
             <div style={{ fontWeight: 700 }}>{hoveredPoint.lead.company_name}</div>
-            <div style={{ color: "#CBD5E1", marginTop: 2 }}>
+            <div style={{ opacity: 0.78, marginTop: 2 }}>
               Stage: {hoveredPoint.lead.status}
             </div>
             <div className="tabular" style={{ marginTop: 4 }}>

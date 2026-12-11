@@ -10,12 +10,15 @@ import "@fontsource/jetbrains-mono/600.css";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import { queryClient } from "./lib/queryClient";
+import { ThemeProvider } from "./context/ThemeContext";
 import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </ThemeProvider>
   </StrictMode>
 );

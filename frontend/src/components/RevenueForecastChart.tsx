@@ -195,7 +195,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
                 width: 10,
                 height: 10,
                 borderRadius: 2,
-                background: "#111820",
+                background: "var(--chart-actual)",
                 display: "inline-block",
               }}
             />
@@ -207,8 +207,8 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
                 width: 10,
                 height: 10,
                 borderRadius: 2,
-                background: "#FCE8F0",
-                border: "1.5px dashed #C1165A",
+                background: "var(--chart-forecast-fill)",
+                border: "1.5px dashed var(--chart-forecast)",
                 display: "inline-block",
               }}
             />
@@ -248,7 +248,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
                 y1={y}
                 x2={plotRight}
                 y2={y}
-                stroke={idx === 0 ? "#C6CAC0" : "#ECEEE9"}
+                stroke={idx === 0 ? "var(--border-strong)" : "var(--chart-grid)"}
                 strokeWidth={idx === 0 ? "1.2" : "1"}
               />
               <text
@@ -256,7 +256,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
                 y={y + 3.5}
                 textAnchor="end"
                 fontSize="10"
-                fill="#5F6C7B"
+                fill="var(--chart-axis)"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
                 {formatAxisCurrency(val)}
@@ -272,14 +272,14 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
               y={plotTop}
               width={plotRight - splitX}
               height={plotH}
-              fill="#FAF9F6"
+              fill="var(--bg-surface-subtle)"
             />
             <line
               x1={splitX}
               y1={plotTop}
               x2={splitX}
               y2={plotBottom}
-              stroke="#C6CAC0"
+              stroke="var(--border-strong)"
               strokeDasharray="3 3"
               strokeWidth="1.2"
             />
@@ -288,7 +288,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
               y={plotTop + 11}
               fontSize="9.5"
               fontWeight="600"
-              fill="#8A0E43"
+              fill="var(--accent-ink)"
             >
               Projected window
             </text>
@@ -325,13 +325,13 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
                 fill={
                   isForecast
                     ? isHovered
-                      ? "#F8D2E1"
-                      : "#FCE8F0"
+                      ? "var(--chart-forecast-hover)"
+                      : "var(--chart-forecast-fill)"
                     : isHovered
-                      ? "#2B3440"
-                      : "#DCE1E7"
+                      ? "var(--chart-actual-bar-hover)"
+                      : "var(--chart-actual-bar)"
                 }
-                stroke={isForecast ? "#C1165A" : "none"}
+                stroke={isForecast ? "var(--chart-forecast)" : "none"}
                 strokeWidth={isForecast ? "1.4" : "0"}
                 strokeDasharray={isForecast ? "4 3" : undefined}
               />
@@ -342,7 +342,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
                   textAnchor="middle"
                   fontSize="10"
                   fontWeight={isHovered ? "700" : "500"}
-                  fill={isForecast ? "#8A0E43" : "#5F6C7B"}
+                  fill={isForecast ? "var(--accent-ink)" : "var(--chart-axis)"}
                 >
                   {formatShortMonth(pt.month)}
                 </text>
@@ -355,7 +355,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
           <path
             d={historicalPath}
             fill="none"
-            stroke="#111820"
+            stroke="var(--chart-actual)"
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -367,7 +367,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
           <path
             d={forecastPath}
             fill="none"
-            stroke="#C1165A"
+            stroke="var(--chart-forecast)"
             strokeWidth="2.2"
             strokeDasharray="5 4"
             strokeLinecap="round"
@@ -387,8 +387,8 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
               cx={cx}
               cy={cy}
               r={isHovered ? 5.5 : 3.6}
-              fill={isForecast ? "#FFFFFF" : "#111820"}
-              stroke={isForecast ? "#C1165A" : "#FFFFFF"}
+              fill={isForecast ? "var(--bg-surface)" : "var(--chart-actual)"}
+              stroke={isForecast ? "var(--chart-forecast)" : "var(--bg-surface)"}
               strokeWidth="1.8"
               pointerEvents="none"
             />
@@ -402,8 +402,9 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
             position: "absolute",
             right: 8,
             top: 38,
-            background: "#111820",
-            color: "#FFFFFF",
+            background: "var(--chart-tooltip-bg)",
+            color: "var(--chart-tooltip-fg)",
+            border: "1px solid var(--border-strong)",
             padding: "8px 11px",
             borderRadius: "var(--radius-md)",
             fontSize: "var(--text-xs)",
@@ -415,7 +416,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
           <div className="tabular" style={{ marginTop: 2, fontWeight: 700 }}>
             {formatExactCurrency(hoveredPoint.revenue)}
           </div>
-          <div style={{ color: "#CBD5E1", marginTop: 2 }}>
+          <div style={{ opacity: 0.78, marginTop: 2 }}>
             {hoveredPoint.kind === "forecast"
               ? "Linear Regression projection"
               : "Recorded monthly revenue"}
