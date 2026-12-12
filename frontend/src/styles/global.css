@@ -160,10 +160,10 @@ button {
 }
 
 .rail-nav-btn.is-active {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-surface-active);
   color: var(--ink-primary);
   font-weight: 600;
-  border-color: var(--border-hairline);
+  border-color: transparent;
 }
 
 .rail-nav-btn.is-active .rail-nav-icon {
@@ -418,7 +418,7 @@ button {
 }
 
 .page-content {
-  padding: 24px 28px 48px;
+  padding: 28px 32px 56px;
   max-width: 1460px;
   width: 100%;
   margin: 0 auto;
@@ -1841,19 +1841,6 @@ button {
   font-weight: 700;
   color: var(--ink-muted);
   min-width: 24px;
-}
-
-.leaderboard-bar-track {
-  height: 5px;
-  width: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--bg-surface-active);
-  overflow: hidden;
-}
-
-.leaderboard-bar-fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
 }
 
 .leaderboard-row-sub {

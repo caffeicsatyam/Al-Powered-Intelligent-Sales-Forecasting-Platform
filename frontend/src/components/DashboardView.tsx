@@ -65,7 +65,6 @@ export function DashboardView({
     setDateWindow,
     setCustomDates,
     setStage,
-    setSearchQuery,
     setSorting,
     setPage,
     setPageSize,
@@ -209,20 +208,14 @@ export function DashboardView({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <TopFilterBar
         filters={filters}
         hasActiveFilters={hasActiveFilters}
-        onSearchChange={setSearchQuery}
-        onHorizonChange={setHorizon}
         onDateWindowChange={setDateWindow}
         onCustomDatesChange={setCustomDates}
         onStageChange={setStage}
         onResetFilters={resetFilters}
-        onOpenCreateDrawer={onOpenCreateDrawer}
-        onOpenLogSale={() =>
-          onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
-        }
       />
 
       <KpiSummaryStrip

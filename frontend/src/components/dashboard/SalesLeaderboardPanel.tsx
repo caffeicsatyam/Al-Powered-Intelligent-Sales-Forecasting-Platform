@@ -30,11 +30,6 @@ export function SalesLeaderboardPanel({
   windowLabel,
   onOpenLogSale,
 }: SalesLeaderboardPanelProps) {
-  const maxRepRevenue =
-    performance && performance.rankings.length > 0
-      ? Math.max(1, ...performance.rankings.map((r) => r.total_revenue))
-      : 1;
-
   return (
     <Card aria-label="Salesperson leaderboard">
       <CardHeader>
@@ -79,10 +74,6 @@ export function SalesLeaderboardPanel({
       ) : (
         <div className="ledger-rows">
           {performance.rankings.map((rep) => {
-            const barPct = Math.max(
-              8,
-              Math.round((rep.total_revenue / maxRepRevenue) * 100)
-            );
             return (
               <div key={rep.salesperson_name} className="leaderboard-row">
                 <div className="leaderboard-row-top">
@@ -118,18 +109,6 @@ export function SalesLeaderboardPanel({
                   >
                     {formatFullCurrency(rep.total_revenue)}
                   </span>
-                </div>
-                <div className="leaderboard-bar-track" aria-hidden="true">
-                  <div
-                    className="leaderboard-bar-fill"
-                    style={{
-                      width: `${barPct}%`,
-                      background:
-                        rep.rank === 1
-                          ? "var(--accent)"
-                          : "var(--ink-primary)",
-                    }}
-                  />
                 </div>
                 <div className="leaderboard-row-sub tabular">
                   <span>
