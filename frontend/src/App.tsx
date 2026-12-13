@@ -557,6 +557,17 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [operatorEmail]);
 
+  const landingStats = useMemo(() => {
+    const analyzedCount = leads.filter((l) => Boolean(intelligence[l.id]?.analysis)).length;
+    const scoredCount = leads.filter(
+      (l) => typeof intelligence[l.id]?.score?.conversation_probability === "number"
+    ).length;
+    return {
+      leadCount: leads.length,
+      analyzedCount,
+      scoredCount,
+    };
+  }, [leads, intelligence]);
 
   if (loginDestination) {
     return (
@@ -572,6 +583,9 @@ export function App() {
     return (
       <LandingPage
         apiStatus={apiStatus}
+        leadCount={landingStats.leadCount}
+        scoredCount={landingStats.scoredCount}
+        analyzedCount={landingStats.analyzedCount}
         operatorEmail={operatorEmail}
         onEnterWorkspace={requestWorkspace}
         onOpenLogin={() => openLogin("dashboard")}
@@ -688,56 +702,9 @@ export function App() {
             </button>
           </nav>
 
-          {leads.length > 0 && (
-            <>
-              <div className="rail-section-label">Active accounts</div>
-              <div className="rail-recent-list">
-                {leads.slice(0, 10).map((lead) => {
-                  const prob =
-                    intelligence[lead.id]?.score?.conversation_probability;
-                  const isSelected =
-                    activeView === "workbench" && selectedLeadId === lead.id;
-                  return (
-                    <button
-                      key={lead.id}
-                      type="button"
-                      className={`rail-lead-btn ${isSelected ? "is-selected" : ""}`}
-                      onClick={() => openLeadInWorkbench(lead.id)}
-                    >
-                      <span className="rail-lead-name">{lead.company_name}</span>
-                      <span
-                        className="tabular"
-                        style={{ fontSize: "11px", opacity: 0.8, flexShrink: 0 }}
-                      >
-                        {typeof prob === "number"
-                          ? `${prob.toFixed(0)}%`
-                          : lead.status}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
         </div>
 
         <div className="rail-footer">
-          <button
-            type="button"
-            className="btn btn-primary"
-            style={{ width: "100%" }}
-            title="New Prospect"
-            onClick={() => {
-              setEditingLead(null);
-              setDrawerError(null);
-              setDrawerOpen(true);
-              setMobileRailOpen(false);
-            }}
-          >
-            <PlusIcon size={15} />
-            <span className="rail-collapse-hide">New Prospect</span>
-          </button>
-
           <div className="api-status-row rail-collapse-hide" title="FastAPI health endpoint status">
             <span>
               <span

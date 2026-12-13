@@ -24,7 +24,7 @@ def generate_ai_response(prompt):
 
     model = os.getenv(
         "GEMINI_MODEL",
-        "gemini-2.5-flash"
+        "gemini-3.5-flash-lite"
     )
 
     response = client.models.generate_content(

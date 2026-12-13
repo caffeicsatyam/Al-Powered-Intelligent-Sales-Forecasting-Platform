@@ -54,7 +54,7 @@ def analyze_company(lead):
 
     model = os.getenv(
         "GEMINI_MODEL",
-        "gemini-2.5-flash"
+        "gemini-3.5-flash-lite"
     )
 
     prompt = f"""
@@ -177,7 +177,7 @@ def generate_personalized_email(
         return _fallback_email_draft(lead, analysis)
 
     client = genai.Client(api_key=api_key)
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     source_data = {
         "lead": {key: value for key, value in lead.items() if value is not None},
         "saved_company_analysis": dict(analysis) if analysis else None,
@@ -423,7 +423,7 @@ def generate_ai_response(prompt: str) -> dict:
         raise RuntimeError("Gemini API key is missing")
 
     client = genai.Client(api_key=api_key)
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     response = client.models.generate_content(
         model=model,

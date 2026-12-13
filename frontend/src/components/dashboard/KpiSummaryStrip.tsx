@@ -61,14 +61,14 @@ export function KpiSummaryStrip({
           <div className="dashboard-kpi-label">
             Projected revenue ({forecastMonths}M)
           </div>
-          <div className="dashboard-kpi-value is-accent tabular">
+          <div className="dashboard-kpi-value tabular">
             {forecast
               ? formatCompactCurrency(forecast.total_predicted_revenue)
               : "—"}
           </div>
           <div className="dashboard-kpi-sub">
             {forecast
-              ? `${forecast.model} · ${forecast.historical_data.length} mo history`
+              ? `${forecast.historical_data.length} mo history`
               : `${loggedMonthsCount}/3 months logged for forecast`}
           </div>
         </div>
@@ -97,7 +97,7 @@ export function KpiSummaryStrip({
 
         <div className="dashboard-kpi-cell">
           <div className="dashboard-kpi-label">Mean ML conversion</div>
-          <div className="dashboard-kpi-value is-positive tabular">
+          <div className="dashboard-kpi-value tabular">
             {meanProb !== null ? `${meanProb.toFixed(1)}%` : "—"}
           </div>
           <div className="dashboard-kpi-sub">
