@@ -138,8 +138,6 @@ def _pull_hubspot_contacts(
         else:
             lead = models.Lead(**data)
             db.add(lead)
-            # Assign an ID before creating the log row.  The deployed
-            # crm_sync_logs table requires lead_id to be non-null.
             db.flush()
             previous_stage = None
             sync_message = "Created from HubSpot CRM sync"

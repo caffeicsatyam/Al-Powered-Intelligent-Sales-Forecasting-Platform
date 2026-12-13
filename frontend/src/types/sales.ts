@@ -248,3 +248,64 @@ export type WorkspaceView =
   | "conversations"
   | "crm";
 export type WorkbenchTab = "intelligence" | "scoring" | "outreach" | "profile";
+
+export type ChatCitationType = "lead" | "analysis" | "email" | "conversation";
+
+export interface ChatCitation {
+  type: ChatCitationType;
+  id: number;
+  lead_id: number;
+  label: string;
+  subtitle?: string | null;
+}
+
+export interface ChatInsightMetric {
+  label: string;
+  value: string;
+}
+
+export interface StructuredChatAnalysis {
+  intent: string;
+  summary_badge: string;
+  key_findings: string[];
+  metrics: ChatInsightMetric[];
+  data_gaps: string[];
+  follow_up_prompts: string[];
+}
+
+export interface ChatSessionSummary {
+  id: number;
+  title: string;
+  active_lead_id: number | null;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
+}
+
+export interface ChatMessageRecord {
+  id: number;
+  session_id: number;
+  role: "user" | "assistant";
+  content: string;
+  active_lead_id: number | null;
+  structured_analysis: StructuredChatAnalysis | null;
+  citations: ChatCitation[];
+  created_at: string;
+}
+
+export interface ChatSessionDetail {
+  session: ChatSessionSummary;
+  messages: ChatMessageRecord[];
+}
+
+export interface ChatAskRequest {
+  session_id?: number | null;
+  question: string;
+  active_lead_id?: number | null;
+}
+
+export interface ChatAskResponse {
+  session: ChatSessionSummary;
+  user_message: ChatMessageRecord;
+  assistant_message: ChatMessageRecord;
+}

@@ -1,4 +1,8 @@
 import type {
+  ChatAskRequest,
+  ChatAskResponse,
+  ChatSessionDetail,
+  ChatSessionSummary,
   CompanyAnalysis,
   ConversationTranscribeResponse,
   ConversationUploadResponse,
@@ -311,5 +315,42 @@ export const api = {
     return requestJson<SalesPerformanceResponse>(
       qs ? `/api/performance/sales?${qs}` : "/api/performance/sales"
     );
+  },
+
+  /* ── AI Account & Conversation Analyst Chat ── */
+
+  async listChatSessions(limit = 30): Promise<ChatSessionSummary[]> {
+    const query = new URLSearchParams();
+    query.set("limit", String(limit));
+    return requestJson<ChatSessionSummary[]>(
+      `/api/chat/sessions?${query.toString()}`
+    );
+  },
+
+  async createChatSession(payload?: {
+    title?: string | null;
+    active_lead_id?: number | null;
+  }): Promise<ChatSessionSummary> {
+    return requestJson<ChatSessionSummary>("/api/chat/sessions", {
+      method: "POST",
+      body: JSON.stringify(payload ?? {}),
+    });
+  },
+
+  async getChatSession(sessionId: number): Promise<ChatSessionDetail> {
+    return requestJson<ChatSessionDetail>(`/api/chat/sessions/${sessionId}`);
+  },
+
+  async deleteChatSession(sessionId: number): Promise<{ message: string }> {
+    return requestJson<{ message: string }>(`/api/chat/sessions/${sessionId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async askAnalyst(payload: ChatAskRequest): Promise<ChatAskResponse> {
+    return requestJson<ChatAskResponse>("/api/chat/ask", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 };

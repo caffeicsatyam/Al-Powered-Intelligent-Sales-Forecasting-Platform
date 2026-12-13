@@ -17,3 +17,10 @@ export const dashboardKeys = {
   salesPerformance: (params: PerformanceQueryParams) =>
     [...dashboardKeys.all, "sales-performance", params] as const,
 };
+
+export const chatKeys = {
+  all: ["analyst-chat"] as const,
+  sessions: () => [...chatKeys.all, "sessions"] as const,
+  sessionDetail: (sessionId: number | null) =>
+    [...chatKeys.all, "session", sessionId] as const,
+};

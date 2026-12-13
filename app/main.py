@@ -18,6 +18,7 @@ from . import models
 from .database import Base, sql_engine
 from .routers import (
     analysis,
+    chat,
     conversations,
     crm,
     leads,
@@ -64,6 +65,7 @@ app.include_router(conversations.router)
 app.include_router(crm.router)
 app.include_router(revenue.router)
 app.include_router(performance.router)
+app.include_router(chat.router)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 # Vite emits hashed JS and CSS files under ``/assets``.  The generated

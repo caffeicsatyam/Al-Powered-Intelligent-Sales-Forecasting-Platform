@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { api } from "./api/client";
 import { DashboardView } from "./components/DashboardView";
 import {
@@ -32,6 +31,8 @@ import { ConversationUpload } from "./components/ConversationUpload";
 import { CRMIntegration } from "./components/CRMIntegration";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { WorkbenchView } from "./components/WorkbenchView";
+import { AnalystSidebar } from "./components/chat/AnalystSidebar";
+import { FloatingAnalystLauncher } from "./components/chat/FloatingAnalystLauncher";
 import { SAMPLE_PROSPECTS } from "./data/sampleProspects";
 import type {
   Lead,
@@ -123,7 +124,16 @@ export function App() {
     });
   }, []);
 
+  const isBlankSpaceTarget = useCallback((target: EventTarget | null): boolean => {
+    if (!(target instanceof Element)) return false;
+    if (window.getSelection()?.toString().trim()) return false;
+    return !target.closest(
+      "button, a, input, textarea, select, label, [role='button'], [role='listbox'], [role='option'], .panel, .drawer-backdrop, .analyst-sidebar, .analyst-launcher, .search-dropdown, .toast-stack, .rail-nav, .rail-footer, .rail-brand-btn, .topbar-actions, .topbar-title"
+    );
+  }, []);
+
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [analystOpen, setAnalystOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
   const [drawerSaving, setDrawerSaving] = useState(false);
   const [drawerError, setDrawerError] = useState<string | null>(null);
@@ -220,10 +230,13 @@ export function App() {
     void refreshWorkspace();
   }, [refreshWorkspace]);
 
-  // Keyboard shortcut: '/' or Ctrl/Cmd+K focuses global account search
+  // Keyboard shortcut: '/' or Ctrl/Cmd+K focuses search; Ctrl/Cmd+J toggles AI Analyst
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (
+      if (event.key.toLowerCase() === "j" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        setAnalystOpen((prev) => !prev);
+      } else if (
         (event.key === "k" && (event.ctrlKey || event.metaKey)) ||
         (event.key === "/" &&
           document.activeElement?.tagName !== "INPUT" &&
@@ -607,6 +620,11 @@ export function App() {
       <aside
         className={`app-rail ${mobileRailOpen ? "is-open" : ""}`}
         aria-label="Primary workspace navigation"
+        onClick={(event) => {
+          if (isBlankSpaceTarget(event.target)) {
+            toggleSidebarCollapsed();
+          }
+        }}
       >
         <div style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
           <button
@@ -749,7 +767,13 @@ export function App() {
       </aside>
 
       {/* Main Content Workspace */}
-      <div className="app-main">
+      <div
+        className="app-main"
+        onClick={(event) => {
+          if (!isBlankSpaceTarget(event.target)) return;
+          toggleSidebarCollapsed();
+        }}
+      >
         <header className="topbar">
           <div className="topbar-left">
             <button
@@ -759,20 +783,6 @@ export function App() {
               aria-label="Open navigation menu"
             >
               <MenuIcon size={18} />
-            </button>
-            <button
-              type="button"
-              className="rail-collapse-btn"
-              onClick={toggleSidebarCollapsed}
-              aria-expanded={!sidebarCollapsed}
-              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen size={16} aria-hidden="true" />
-              ) : (
-                <PanelLeftClose size={16} aria-hidden="true" />
-              )}
             </button>
             <h1 className="topbar-title">
               {activeView === "workbench" && selectedLead
@@ -982,9 +992,33 @@ export function App() {
         onSubmit={handleSaveLeadForm}
       />
 
+      {/* Floating Right-Side Lottie Launcher & Curved AI Analyst Sidebar */}
+      <FloatingAnalystLauncher
+        open={analystOpen}
+        activeLeadName={
+          activeView === "workbench" && selectedLead
+            ? selectedLead.company_name
+            : null
+        }
+        onToggle={() => setAnalystOpen(true)}
+      />
+
+      <AnalystSidebar
+        open={analystOpen}
+        leads={leads}
+        selectedLead={selectedLead}
+        onClose={() => setAnalystOpen(false)}
+        onOpenLead={(leadId, tab) => openLeadInWorkbench(leadId, tab)}
+        onNotify={notify}
+      />
+
       {/* Live Toast Feedback */}
       {toasts.length > 0 && (
-        <div className="toast-stack" role="status" aria-live="polite">
+        <div
+          className={`toast-stack ${!analystOpen ? "has-analyst-launcher" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
           {toasts.map((toast) => (
             <div key={toast.id} className="toast-item">
               {toast.text}

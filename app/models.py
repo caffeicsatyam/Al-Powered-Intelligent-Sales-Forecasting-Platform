@@ -13,6 +13,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 
+
+def _utc_now_naive() -> datetime:
+    """Return current UTC timestamp as naive datetime matching existing columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 class Lead(Base):
     __tablename__ = "leads"
 
@@ -80,13 +86,13 @@ class Lead(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow
+        default=_utc_now_naive
     )
 
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow
+        default=_utc_now_naive,
+        onupdate=_utc_now_naive
     )
 
 
@@ -112,7 +118,7 @@ class CompanyAnalysis(Base):
     recommended_action: Mapped[str] = mapped_column(Text)
     generated_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow
+        default=_utc_now_naive
     )
 
 
@@ -145,7 +151,7 @@ class OutreachEmail(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow
+        DateTime, default=_utc_now_naive
     )
 
 
@@ -198,7 +204,7 @@ class LeadScore(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow
+        DateTime, default=_utc_now_naive
     )
 
 
@@ -231,7 +237,7 @@ class OutreachRecommendation(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow
+        DateTime, default=_utc_now_naive
     )
 
 #connect with CRm
@@ -254,7 +260,7 @@ class CRMConnection(Base):
     )
 
     connected_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow
+        DateTime, default=_utc_now_naive
     )
 
     last_synced_at: Mapped[datetime] = mapped_column(
@@ -283,7 +289,7 @@ class CRMSyncLog(Base):
 
     current_stage: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
-    timestamp: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    timestamp: Mapped[datetime] = mapped_column(DateTime, default=_utc_now_naive)
 
     
 
@@ -318,7 +324,7 @@ class Conversation(Base):
     )
 
     sent_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow
+        DateTime, default=_utc_now_naive
     )
 
 
@@ -348,5 +354,37 @@ class SalesRecord(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        default=_utc_now_naive,
     )
+
+
+class ChatSession(Base):
+    """Persistent multi-turn thread for the AI Account & Conversation Analyst."""
+
+    __tablename__ = "chat_sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    title: Mapped[str] = mapped_column(String(200), default="New Analysis")
+    active_lead_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("leads.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utc_now_naive)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=_utc_now_naive, onupdate=_utc_now_naive
+    )
+
+
+class ChatMessage(Base):
+    """Individual user or assistant turn persisted inside a ChatSession."""
+
+    __tablename__ = "chat_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    session_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("chat_sessions.id", ondelete="CASCADE"), index=True
+    )
+    role: Mapped[str] = mapped_column(String(20))
+    content: Mapped[str] = mapped_column(Text)
+    active_lead_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    structured_payload: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utc_now_naive)

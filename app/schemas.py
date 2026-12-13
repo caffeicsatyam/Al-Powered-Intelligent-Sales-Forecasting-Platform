@@ -1,7 +1,7 @@
 # Defines how data is validated and returned through APIs and reqests schemas
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import (
     Field,
     EmailStr,
@@ -190,3 +190,68 @@ class SalesPerformanceResponse(BaseModel):
     total_salespeople: int
     top_performer: Optional[str] = None
     rankings: list[SalespersonPerformance]
+
+
+class ChatCitation(BaseModel):
+    type: Literal["lead", "analysis", "email", "conversation"]
+    id: int
+    lead_id: int
+    label: str
+    subtitle: Optional[str] = None
+
+
+class ChatInsightMetric(BaseModel):
+    label: str
+    value: str
+
+
+class StructuredChatAnalysis(BaseModel):
+    intent: str
+    summary_badge: str
+    key_findings: list[str] = Field(default_factory=list)
+    metrics: list[ChatInsightMetric] = Field(default_factory=list)
+    data_gaps: list[str] = Field(default_factory=list)
+    follow_up_prompts: list[str] = Field(default_factory=list)
+
+
+class ChatSessionCreate(BaseModel):
+    title: Optional[str] = Field(default=None, max_length=200)
+    active_lead_id: Optional[int] = None
+
+
+class ChatSessionSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    active_lead_id: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+    message_count: int = 0
+
+
+class ChatMessageOut(BaseModel):
+    id: int
+    session_id: int
+    role: Literal["user", "assistant"]
+    content: str
+    active_lead_id: Optional[int] = None
+    structured_analysis: Optional[StructuredChatAnalysis] = None
+    citations: list[ChatCitation] = Field(default_factory=list)
+    created_at: datetime
+
+
+class ChatSessionDetail(BaseModel):
+    session: ChatSessionSummary
+    messages: list[ChatMessageOut]
+
+
+class ChatAskRequest(BaseModel):
+    session_id: Optional[int] = None
+    question: str = Field(min_length=1, max_length=4000)
+    active_lead_id: Optional[int] = None
+
+
+class ChatAskResponse(BaseModel):
+    session: ChatSessionSummary
+    user_message: ChatMessageOut
+    assistant_message: ChatMessageOut
