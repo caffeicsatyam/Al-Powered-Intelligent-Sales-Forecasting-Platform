@@ -267,13 +267,6 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
 
         {splitX !== null && (
           <g>
-            <rect
-              x={splitX}
-              y={plotTop}
-              width={plotRight - splitX}
-              height={plotH}
-              fill="var(--bg-surface-subtle)"
-            />
             <line
               x1={splitX}
               y1={plotTop}

@@ -7,6 +7,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load .env from the project root directory before importing routers/services
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=ENV_PATH)
+
 from . import models
 from .database import Base, sql_engine
 from .routers import (
