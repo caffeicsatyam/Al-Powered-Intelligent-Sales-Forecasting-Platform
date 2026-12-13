@@ -557,17 +557,6 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [operatorEmail]);
 
-  const landingStats = useMemo(() => {
-    const analyzedCount = leads.filter((l) => Boolean(intelligence[l.id]?.analysis)).length;
-    const scoredCount = leads.filter(
-      (l) => typeof intelligence[l.id]?.score?.conversation_probability === "number"
-    ).length;
-    return {
-      leadCount: leads.length,
-      analyzedCount,
-      scoredCount,
-    };
-  }, [leads, intelligence]);
 
   if (loginDestination) {
     return (
@@ -583,9 +572,6 @@ export function App() {
     return (
       <LandingPage
         apiStatus={apiStatus}
-        leadCount={landingStats.leadCount}
-        scoredCount={landingStats.scoredCount}
-        analyzedCount={landingStats.analyzedCount}
         operatorEmail={operatorEmail}
         onEnterWorkspace={requestWorkspace}
         onOpenLogin={() => openLogin("dashboard")}

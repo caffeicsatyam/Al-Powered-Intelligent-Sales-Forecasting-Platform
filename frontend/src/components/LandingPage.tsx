@@ -1,13 +1,22 @@
-import { ArrowRight } from "lucide-react";
+import { memo, useCallback, useRef, useState } from "react";
+import { ArrowRight, Play } from "lucide-react";
+import {
+  BarChart3,
+  Briefcase,
+  Layers,
+  Mail,
+  Mic,
+  ShieldCheck,
+  TrendingUp,
+  User,
+  Zap,
+} from "lucide-react";
 import { BrandEmblem } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 import type { WorkspaceView } from "../types/sales";
 
 interface LandingPageProps {
   apiStatus: "checking" | "online" | "degraded";
-  leadCount: number;
-  scoredCount: number;
-  analyzedCount: number;
   operatorEmail: string | null;
   onEnterWorkspace: (view?: WorkspaceView, operatorEmail?: string | null) => void;
   onOpenLogin: () => void;
@@ -19,29 +28,86 @@ const API_STATUS_COPY: Record<LandingPageProps["apiStatus"], string> = {
   degraded: "Preview mode",
 };
 
-export function LandingPage({
+const FEATURES = [
+  {
+    icon: Zap,
+    title: "AI Company Analysis",
+    desc: "Instant fit summaries, business-need signals, and recommended next moves for every prospect.",
+  },
+  {
+    icon: BarChart3,
+    title: "Lead Scoring",
+    desc: "Five-factor conversion probabilities that surface the accounts most likely to close.",
+  },
+  {
+    icon: Mail,
+    title: "Personalized Outreach",
+    desc: "AI-generated cold emails and follow-ups tuned to each account's profile and industry.",
+  },
+  {
+    icon: Mic,
+    title: "Conversation Intelligence",
+    desc: "Call and meeting summarization that extracts discussion points and action items automatically.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "CRM Integration",
+    desc: "Seamless two-way sync with your sales stack so the pipeline stays current everywhere.",
+  },
+  {
+    icon: TrendingUp,
+    title: "Revenue Forecasting",
+    desc: "Project closed revenue from live pipeline signals in one focused operator workspace.",
+  },
+];
+
+const STEPS = [
+  {
+    number: "01",
+    title: "Add your accounts",
+    desc: "Import or create B2B prospects and track them across every sales stage.",
+  },
+  {
+    number: "02",
+    title: "Let AI go to work",
+    desc: "Run analysis, score conversion likelihood, and generate outreach in seconds.",
+  },
+  {
+    number: "03",
+    title: "Close with confidence",
+    desc: "Follow AI-recommended next moves and log wins straight to your revenue ledger.",
+  },
+];
+
+export const LandingPage = memo(function LandingPage({
   apiStatus,
-  leadCount,
-  scoredCount,
-  analyzedCount,
   operatorEmail,
   onEnterWorkspace,
   onOpenLogin,
 }: LandingPageProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+
+  const handleEnter = useCallback(() => onEnterWorkspace("dashboard"), [
+    onEnterWorkspace,
+  ]);
+
   return (
-    <div className="minimal-landing">
-      <header className="minimal-landing-header">
-        <div className="minimal-landing-container minimal-landing-header-inner">
+    <div className="landing-page">
+      <header className="landing-header">
+        <div className="landing-container landing-header-inner">
           <button
             type="button"
-            className="minimal-landing-brand"
-            onClick={() => onEnterWorkspace("dashboard")}
+            className="landing-brand"
+            aria-label="SalesGenie AI home"
+            onClick={handleEnter}
           >
             <BrandEmblem size={24} />
-            <span className="minimal-landing-brand-name">SalesGenie AI</span>
+            <span className="landing-brand-name">SalesGenie AI</span>
           </button>
 
-          <div className="minimal-landing-nav-actions">
+          <div className="landing-nav-actions">
             <ThemeToggle />
             <button
               type="button"
@@ -53,144 +119,224 @@ export function LandingPage({
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => onEnterWorkspace("dashboard")}
+              onClick={handleEnter}
             >
-              Open Dashboard
+              Open Workspace
             </button>
           </div>
         </div>
       </header>
 
-      <main className="minimal-landing-main">
-        <div className="minimal-landing-container">
-          <section className="minimal-landing-hero" aria-labelledby="landing-hero-title">
-            <div className="minimal-landing-status mono">
-              <span
-                className={`minimal-landing-status-dot is-${apiStatus}`}
-                aria-hidden="true"
-              />
-              <span>{API_STATUS_COPY[apiStatus]}</span>
-              {operatorEmail && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{operatorEmail}</span>
-                </>
-              )}
-            </div>
+      <main className="landing-main">
+        <div className="landing-container">
+          <section className="landing-hero" aria-labelledby="landing-hero-title">
+            <div className="landing-hero-grid">
+              <div className="landing-hero-content">
+                <div className="landing-eyebrow">AI-Powered Sales Intelligence</div>
 
-            <h1 id="landing-hero-title" className="minimal-landing-title">
-              Calibrated revenue forecasts from live pipeline signals.
-            </h1>
+                <div className="landing-status">
+                  <span
+                    className={`landing-status-dot is-${apiStatus}`}
+                    aria-hidden="true"
+                  />
+                  <span>{API_STATUS_COPY[apiStatus]}</span>
+                  {operatorEmail && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{operatorEmail}</span>
+                    </>
+                  )}
+                </div>
 
-            <p className="minimal-landing-subtitle">
-              Track B2B account readiness, score conversion likelihood with explainable
-              weights, and project closed revenue in one focused workspace.
-            </p>
+                <h1 id="landing-hero-title" className="landing-title">
+                  Forecast revenue with AI-verified pipeline signals.
+                </h1>
 
-            <div className="minimal-landing-cta">
-              <button
-                type="button"
-                className="btn btn-primary minimal-landing-cta-primary"
-                onClick={() => onEnterWorkspace("dashboard")}
-              >
-                Open Dashboard
-                <ArrowRight size={15} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={onOpenLogin}
-              >
-                {operatorEmail ? "Switch Account" : "Sign In"}
-              </button>
+                <p className="landing-subtitle">
+                  Turn prospect research, lead scoring, and personalized outreach into
+                  predictable revenue — all inside a focused, operator-first workspace
+                  built for modern sales teams.
+                </p>
+
+                <div className="landing-cta">
+                  <button
+                    type="button"
+                    className="btn btn-primary landing-cta-primary"
+                    onClick={handleEnter}
+                  >
+                    Open Workspace
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary landing-cta-secondary"
+                    onClick={onOpenLogin}
+                  >
+                    {operatorEmail ? "Switch Account" : "Sign In"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="landing-hero-media">
+                <div className="landing-video-card">
+                  <video
+                    ref={videoRef}
+                    className="landing-video"
+                    src="/static/dashboard/gemini_generated_video_4cdededc.mp4"
+                    preload="metadata"
+                    muted
+                    playsInline
+                    loop
+                    onLoadedData={() => setVideoReady(true)}
+                    onError={() => setVideoError(true)}
+                  />
+                  {!videoError && videoReady && (
+                    <div className="landing-video-overlay">
+                      <button
+                        type="button"
+                        className="landing-video-play"
+                        onClick={() => {
+                          void videoRef.current?.play();
+                        }}
+                        aria-label="Watch dashboard demo"
+                      >
+                        <Play size={34} aria-hidden="true" />
+                        <span>Watch the dashboard in action</span>
+                      </button>
+                    </div>
+                  )}
+                  {videoError && (
+                    <div className="landing-video-fallback">
+                      <Layers size={40} aria-hidden="true" />
+                      <p className="landing-video-caption">
+                        SalesGenie AI dashboard — lead intelligence at a glance.
+                      </p>
+                    </div>
+                  )}
+                </div>
+                {!videoError && (
+                  <p className="landing-video-caption">
+                    SalesGenie AI dashboard — lead intelligence at a glance.
+                  </p>
+                )}
+              </div>
             </div>
           </section>
 
-          <section
-            className="minimal-landing-snapshot"
-            aria-label="Live workspace overview"
-          >
-            <div className="minimal-landing-stat">
-              <div className="minimal-landing-stat-value mono">{leadCount}</div>
-              <div className="minimal-landing-stat-label">Pipeline Accounts</div>
-              <p className="minimal-landing-stat-meta">
-                Active B2B prospects synchronized across stages.
-              </p>
-              <button
-                type="button"
-                className="minimal-landing-link"
-                onClick={() => onEnterWorkspace("directory")}
-              >
-                Prospect Directory
-                <ArrowRight size={13} aria-hidden="true" />
-              </button>
-            </div>
+          <section className="landing-features" aria-label="Platform capabilities">
+            <div className="landing-container">
+              <div className="landing-section-head">
+                <h2 className="landing-section-title">
+                  Everything your pipeline needs
+                </h2>
+                <p className="landing-section-desc">
+                  From first contact to closed deal, every signal is captured, scored,
+                  and acted on — no internal dashboards required to get started.
+                </p>
+              </div>
 
-            <div className="minimal-landing-stat">
-              <div className="minimal-landing-stat-value mono">{analyzedCount}</div>
-              <div className="minimal-landing-stat-label">AI Account Briefs</div>
-              <p className="minimal-landing-stat-meta">
-                Structured fit summaries and recommended next moves.
-              </p>
-              <button
-                type="button"
-                className="minimal-landing-link"
-                onClick={() => onEnterWorkspace("workbench")}
-              >
-                Intelligence Workbench
-                <ArrowRight size={13} aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="minimal-landing-stat">
-              <div className="minimal-landing-stat-value mono">{scoredCount}</div>
-              <div className="minimal-landing-stat-label">ML Scored Leads</div>
-              <p className="minimal-landing-stat-meta">
-                Five-factor conversion probabilities tied to revenue.
-              </p>
-              <button
-                type="button"
-                className="minimal-landing-link"
-                onClick={() => onEnterWorkspace("pipeline")}
-              >
-                Revenue Ledger
-                <ArrowRight size={13} aria-hidden="true" />
-              </button>
+              <div className="landing-features-grid">
+                {FEATURES.map((feature) => {
+                  const Icon = feature.icon;
+                  return (
+                    <div key={feature.title} className="landing-feature-card">
+                      <div className="landing-feature-icon">
+                        <Icon size={20} aria-hidden="true" />
+                      </div>
+                      <h3 className="landing-feature-title">
+                        {feature.title}
+                      </h3>
+                      <p className="landing-feature-desc">{feature.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </section>
         </div>
-      </main>
+      <div className="landing-container">
+        <section className="landing-how" aria-label="How it works">
+          <div className="landing-section-head">
+            <h2 className="landing-section-title">
+              From prospect to revenue
+            </h2>
+            <p className="landing-section-desc">
+              Three steps to turn your pipeline into a predictable revenue engine.
+            </p>
+          </div>
 
-      <footer className="minimal-landing-footer">
-        <div className="minimal-landing-container minimal-landing-footer-inner">
-          <span className="minimal-landing-footer-note">
-            SalesGenie AI · Revenue Forecasting Workspace
-          </span>
-          <nav className="minimal-landing-footer-links" aria-label="Workspace navigation">
+          <div className="landing-steps">
+            {STEPS.map((step) => (
+              <div key={step.number} className="landing-step">
+                <div className="landing-step-number">{step.number}</div>
+                <div className="landing-step-icon">
+                  {step.number === "01" ? (
+                    <User size={18} aria-hidden="true" />
+                  ) : step.number === "02" ? (
+                    <Zap size={18} aria-hidden="true" />
+                  ) : (
+                    <Briefcase size={18} aria-hidden="true" />
+                  )}
+                </div>
+                <h3 className="landing-step-title">{step.title}</h3>
+                <p className="landing-step-desc">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="landing-band">
+          <div className="landing-container">
+            <div className="landing-band-copy">
+              <h2 className="landing-band-title">
+                Ready to run your pipeline?
+              </h2>
+              <p className="landing-band-desc">
+                Open the workspace and start scoring your first accounts in minutes.
+              </p>
+            </div>
             <button
               type="button"
-              className="minimal-landing-footer-link"
+              className="btn btn-primary landing-band-btn"
+              onClick={handleEnter}
+            >
+              Open Workspace
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      </div>
+      </main>
+      <footer className="landing-footer">
+        <div className="landing-container landing-footer-inner">
+          <span className="landing-footer-note">
+            SalesGenie AI · Revenue Forecasting Workspace
+          </span>
+          <nav className="landing-footer-links" aria-label="Workspace navigation">
+            <button
+              type="button"
+              className="landing-footer-link"
               onClick={() => onEnterWorkspace("dashboard")}
             >
               Dashboard
             </button>
             <button
               type="button"
-              className="minimal-landing-footer-link"
+              className="landing-footer-link"
               onClick={() => onEnterWorkspace("directory")}
             >
               Prospect Directory
             </button>
             <button
               type="button"
-              className="minimal-landing-footer-link"
+              className="landing-footer-link"
               onClick={() => onEnterWorkspace("pipeline")}
             >
               Revenue Ledger
             </button>
             <button
               type="button"
-              className="minimal-landing-footer-link"
+              className="landing-footer-link"
               onClick={() => onEnterWorkspace("crm")}
             >
               CRM Integration
@@ -200,4 +346,4 @@ export function LandingPage({
       </footer>
     </div>
   );
-}
+});
