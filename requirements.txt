@@ -6,10 +6,12 @@ pydantic[email]
 python-dotenv
 google-genai
 pandas
-numpy
+numpy<2
 scikit-learn
 joblib
 groq
 langgraph>=1.0.0
 langchain-core>=1.0.0
 langchain-google-genai>=4.0.0
+PyJWT
+pwdlib[argon2]

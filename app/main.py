@@ -18,6 +18,7 @@ from . import models
 from .database import Base, sql_engine
 from .routers import (
     analysis,
+    auth,
     chat,
     conversations,
     crm,
@@ -57,6 +58,8 @@ app.add_middleware(
 )
 
 # REGISTER ROUTERS
+
+app.include_router(auth.router)
 app.include_router(leads.router)
 app.include_router(analysis.router)
 app.include_router(outreach.router)
