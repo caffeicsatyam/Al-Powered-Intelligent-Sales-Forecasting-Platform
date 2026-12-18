@@ -527,8 +527,10 @@ export function App() {
   }, []);
 
   const requestWorkspace = useCallback(
-    (view: WorkspaceView = "dashboard") => {
-      if (operatorEmail) {
+    (view: WorkspaceView = "dashboard", signedEmail?: string | null) => {
+      if (signedEmail) {
+        enterWorkspace(view, signedEmail);
+      } else if (operatorEmail) {
         enterWorkspace(view);
       } else {
         openLogin(view);

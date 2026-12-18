@@ -1,0 +1,46 @@
+{
+  "project": "Al-Powered-Intelligent-Sales-Forecasting-Platform",
+  "pipeline": "design-to-deploy",
+  "collaboration": [
+    {
+      "id": "01",
+      "role": "Design",
+      "focus": "UI/UX architecture, Astryx component selection, theme tokens, WCAG 2.1 AA accessibility",
+      "inputs": ["product.md", "frontend/AGENTS.md", "standards.config.json"],
+      "outputs": ["Screen specs", "Astryx template/component mapping", "Token & theme updates"],
+      "handoffTo": "02"
+    },
+    {
+      "id": "02",
+      "role": "Arch",
+      "focus": "System boundaries, FastAPI router/service contracts, SQLAlchemy/Neon schema, LangGraph & ML pipeline design",
+      "inputs": ["Design specs", "MEMORY.md", "DECISIONS.md"],
+      "outputs": ["ADR entries in DECISIONS.md", "Pydantic schemas", "API & DB contracts"],
+      "handoffTo": "03"
+    },
+    {
+      "id": "03",
+      "role": "Dev",
+      "focus": "Clean, SOLID, OWASP-compliant implementation in app/ and frontend/src/",
+      "inputs": ["Architecture contracts", "AGENTS.md", "standards.config.json"],
+      "outputs": ["Backend routes/services/ML code", "Frontend React/Astryx/TanStack Query code"],
+      "handoffTo": "04"
+    },
+    {
+      "id": "04",
+      "role": "QA",
+      "focus": "Automated pytest verification, TypeScript & Vite build checks, Astryx doctor, security & A11Y review",
+      "inputs": ["Implemented changes", "ci-checks.ps1", "tests/"],
+      "outputs": ["Test & build pass report", "Regression & security sign-off"],
+      "handoffTo": "05"
+    },
+    {
+      "id": "05",
+      "role": "Deploy",
+      "focus": "Environment validation, production build, Neon/Postgres readiness, release & monitoring",
+      "inputs": ["QA sign-off", "WORKFLOWS.md", "frontend/dist/"],
+      "outputs": ["Verified production bundle", "Running ASGI/frontend deployment"],
+      "handoffTo": null
+    }
+  ]
+}

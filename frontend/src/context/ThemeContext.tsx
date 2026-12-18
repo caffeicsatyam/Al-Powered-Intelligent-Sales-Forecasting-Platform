@@ -45,7 +45,7 @@ function applyThemeClass(resolved: ResolvedTheme): void {
   document.documentElement.classList.toggle("dark", isDark);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", isDark ? "#0D1117" : "#F6F6F3");
+    meta.setAttribute("content", isDark ? "#111214" : "#F4F3EF");
   }
 }
 

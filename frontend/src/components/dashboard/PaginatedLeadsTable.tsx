@@ -1,11 +1,19 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import {
   createColumnHelper,
   flexRender,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 import type {
   DashboardPageSize,
   DashboardSortKey,
@@ -38,6 +46,7 @@ interface PaginatedLeadsTableProps {
   sortDir: SortDirection;
   page: number;
   pageSize: DashboardPageSize;
+  onSearchQueryChange?: (query: string) => void;
   onSortChange: (key: DashboardSortKey) => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: DashboardPageSize) => void;
@@ -89,6 +98,7 @@ export function PaginatedLeadsTable({
   sortDir,
   page,
   pageSize,
+  onSearchQueryChange,
   onSortChange,
   onPageChange,
   onPageSizeChange,
@@ -227,13 +237,8 @@ export function PaginatedLeadsTable({
           const isAnalyzing = Boolean(analyzingLeadIds[lead.id]);
           if (isAnalyzing) {
             return (
-              <span
-                style={{
-                  fontSize: "var(--text-xs)",
-                  color: "var(--accent-ink)",
-                  fontWeight: 600,
-                }}
-              >
+              <span className="talmo-analyzing-pill">
+                <span className="analyst-thinking-dot" aria-hidden="true" />
                 Running AI brief...
               </span>
             );
@@ -305,8 +310,8 @@ export function PaginatedLeadsTable({
               prob >= 70
                 ? "var(--signal-positive)"
                 : prob >= 45
-                  ? "var(--accent)"
-                  : "var(--signal-caution)";
+                  ? "var(--ink-primary)"
+                  : "var(--border-strong)";
             return (
               <div className="prob-meter">
                 <div className="prob-bar-track" aria-hidden="true">
@@ -395,14 +400,44 @@ export function PaginatedLeadsTable({
           })}
         </div>
 
-        <span
-          className="tabular"
-          style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}
-        >
-          {totalCount === 0
-            ? "0 matching accounts"
-            : `Showing ${startIdx + 1}–${Math.min(startIdx + pageSize, totalCount)} of ${totalCount}`}
-        </span>
+        <div className="talmo-table-meta-actions">
+          {onSearchQueryChange && (
+            <div className="dashboard-search-wrap talmo-table-search">
+              <Search
+                size={13}
+                className="dashboard-search-icon"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                className="form-input talmo-table-search-input"
+                placeholder="Filter accounts..."
+                aria-label="Filter pipeline accounts"
+                value={searchQuery}
+                onChange={(e) => onSearchQueryChange(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="talmo-search-clear"
+                  aria-label="Clear account filter"
+                  onClick={() => onSearchQueryChange("")}
+                >
+                  <X size={12} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          )}
+
+          <span
+            className="tabular"
+            style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}
+          >
+            {totalCount === 0
+              ? "0 matching accounts"
+              : `Showing ${startIdx + 1}–${Math.min(startIdx + pageSize, totalCount)} of ${totalCount}`}
+          </span>
+        </div>
       </div>
 
       <Table>
@@ -480,15 +515,24 @@ export function PaginatedLeadsTable({
               </TableCell>
             </TableRow>
           ) : (
-            table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
+            table.getRowModel().rows.map((row, idx) => {
+              const rowStyle = {
+                "--stagger-delay": `${Math.min(idx, 8) * 24}ms`,
+              } as CSSProperties;
+              return (
+                <TableRow
+                  key={`${row.original.lead.id}-${safePage}`}
+                  className="talmo-table-row"
+                  style={rowStyle}
+                >
+                  {row.getAllCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })
           )}
         </TableBody>
       </Table>

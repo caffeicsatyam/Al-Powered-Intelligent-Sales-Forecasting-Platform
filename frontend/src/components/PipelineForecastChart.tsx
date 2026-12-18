@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useState, type CSSProperties } from "react";
 import {
   LEAD_STATUSES,
   type Lead,
@@ -14,10 +14,10 @@ interface PipelineForecastChartProps {
 }
 
 const STAGE_COLOR: Record<string, string> = {
-  New: "var(--signal-neutral)",
-  Contacted: "var(--signal-info)",
-  Qualified: "var(--accent)",
-  Proposal: "var(--signal-caution)",
+  New: "var(--border-strong)",
+  Contacted: "var(--ink-muted)",
+  Qualified: "var(--ink-secondary)",
+  Proposal: "var(--ink-primary)",
   Won: "var(--signal-positive)",
   Lost: "var(--signal-critical)",
 };
@@ -104,7 +104,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
           <span>Click to filter</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {stageRows.map((row) => {
             const isSelected = activeStageFilter === row.stage;
             const barWidth = Math.max(
@@ -115,60 +115,41 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
               <button
                 key={row.stage}
                 type="button"
+                className={`talmo-stage-row ${isSelected ? "is-selected" : ""}`}
+                aria-pressed={isSelected}
                 onClick={() =>
                   onSelectStage(isSelected ? "All" : row.stage)
                 }
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 4,
-                  padding: "6px 8px",
-                  borderRadius: "var(--radius-sm)",
-                  border: isSelected
-                    ? "1px solid var(--accent)"
-                    : "1px solid transparent",
-                  background: isSelected
-                    ? "var(--accent-tint)"
-                    : "transparent",
-                  textAlign: "left",
-                }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    justifyContent: "space-between",
-                    fontSize: "var(--text-xs)",
-                  }}
-                >
-                  <span style={{ fontWeight: 600, color: "var(--ink-primary)" }}>
-                    {row.stage}
-                  </span>
-                  <span className="tabular" style={{ color: "var(--ink-secondary)" }}>
-                    {row.count}
-                    {row.avgProb !== null ? ` · ${row.avgProb.toFixed(0)}%` : ""}
-                  </span>
+                <div className="talmo-stage-row-inner">
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      justifyContent: "space-between",
+                      fontSize: "var(--text-xs)",
+                    }}
+                  >
+                    <span style={{ fontWeight: 600, color: "var(--ink-primary)" }}>
+                      {row.stage}
+                    </span>
+                    <span className="tabular" style={{ color: "var(--ink-secondary)" }}>
+                      {row.count}
+                      {row.avgProb !== null ? ` · ${row.avgProb.toFixed(0)}%` : ""}
+                    </span>
+                  </div>
+                  <div className="talmo-stage-bar-track" aria-hidden="true">
+                    {barWidth > 0 && (
+                      <div
+                        className="talmo-stage-bar-fill"
+                        style={{
+                          width: `${barWidth}%`,
+                          backgroundColor: row.color,
+                        }}
+                      />
+                    )}
+                  </div>
                 </div>
-                <svg width="100%" height="6" viewBox="0 0 100 6" preserveAspectRatio="none">
-                  <rect
-                    x="0"
-                    y="0"
-                    width="100"
-                    height="6"
-                    rx="3"
-                    fill="var(--bg-surface-active)"
-                  />
-                  {barWidth > 0 && (
-                    <rect
-                      x="0"
-                      y="0"
-                      width={barWidth}
-                      height="6"
-                      rx="3"
-                      fill={row.color}
-                    />
-                  )}
-                </svg>
               </button>
             );
           })}
@@ -185,18 +166,20 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             marginBottom: 6,
             fontSize: "var(--text-xs)",
             color: "var(--ink-muted)",
+            flexWrap: "wrap",
+            gap: 8,
           }}
         >
           <span>Score vs. RandomForest conversion probability</span>
           <span style={{ display: "inline-flex", gap: 12 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <svg width="10" height="10" viewBox="0 0 10 10">
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
                 <circle cx="5" cy="5" r="4" fill="var(--chart-forecast)" />
               </svg>
               ML scored
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-              <svg width="10" height="10" viewBox="0 0 10 10">
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
                 <circle cx="5" cy="5" r="3.5" fill="var(--bg-surface)" stroke="var(--ink-muted)" strokeWidth="1.5" />
               </svg>
               AI intel only
@@ -217,8 +200,9 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             y={mapY(100)}
             width={mapX(100) - mapX(80)}
             height={mapY(70) - mapY(100)}
-            fill="var(--signal-positive-bg)"
-            opacity="0.75"
+            fill="var(--bg-surface-subtle)"
+            stroke="var(--border-hairline)"
+            strokeWidth="1"
           />
 
           {/* Gridlines */}
@@ -253,7 +237,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                 y1={plotTop}
                 x2={mapX(val)}
                 y2={plotBottom}
-                stroke={val === 80 ? "var(--signal-positive-border)" : "var(--chart-grid)"}
+                stroke={val === 80 ? "var(--border-strong)" : "var(--chart-grid)"}
                 strokeDasharray={val === 80 ? "4 3" : undefined}
                 strokeWidth="1"
               />
@@ -294,7 +278,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             textAnchor="middle"
             fontSize="9.5"
             fontWeight="600"
-            fill="var(--signal-positive)"
+            fill="var(--ink-secondary)"
           >
             Priority zone
           </text>
@@ -311,17 +295,31 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
           </text>
 
           {/* Plotted prospect nodes */}
-          {plottedPoints.map((pt) => {
+          {plottedPoints.map((pt, idx) => {
             const cx = mapX(pt.xScore);
             const cy = mapY(pt.yProb);
             const isHovered = hoveredLeadId === pt.lead.id;
+            const dotStyle = {
+              "--dot-delay": `${Math.min(idx, 12) * 24}ms`,
+            } as CSSProperties;
             return (
               <g
                 key={pt.lead.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${pt.lead.company_name}: score ${pt.xScore}, probability ${pt.yProb.toFixed(0)}%. Click to open workbench.`}
                 style={{ cursor: "pointer" }}
                 onMouseEnter={() => setHoveredLeadId(pt.lead.id)}
                 onMouseLeave={() => setHoveredLeadId(null)}
+                onFocus={() => setHoveredLeadId(pt.lead.id)}
+                onBlur={() => setHoveredLeadId(null)}
                 onClick={() => onOpenLead(pt.lead.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onOpenLead(pt.lead.id);
+                  }
+                }}
               >
                 {isHovered && (
                   <>
@@ -343,12 +341,23 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
                       strokeDasharray="2 2"
                       strokeWidth="1"
                     />
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={13}
+                      fill="none"
+                      stroke={pt.color}
+                      strokeWidth="1.3"
+                      opacity="0.35"
+                    />
                   </>
                 )}
                 <circle
                   cx={cx}
                   cy={cy}
                   r={isHovered ? 8.5 : 6.5}
+                  className="talmo-chart-dot talmo-scatter-circle"
+                  style={dotStyle}
                   fill={pt.isMlBacked ? pt.color : "var(--bg-surface)"}
                   stroke={pt.isMlBacked ? "var(--bg-surface)" : pt.color}
                   strokeWidth={pt.isMlBacked ? 2 : 2.2}
@@ -372,6 +381,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
 
         {hoveredPoint && (
           <div
+            className="talmo-chart-tooltip"
             style={{
               position: "absolute",
               right: 8,

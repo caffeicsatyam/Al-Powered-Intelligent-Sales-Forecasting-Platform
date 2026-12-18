@@ -1,71 +1,72 @@
 :root {
   color-scheme: light;
 
-  /* Architectural paper & layered slate surfaces */
-  --bg-canvas: #F6F6F3;
-  --bg-rail: #EEEEEA;
-  --bg-surface: #FFFFFF;
-  --bg-surface-subtle: #FAF9F6;
-  --bg-surface-hover: #F2F2EE;
-  --bg-surface-active: #E8EAE4;
-  --bg-topbar: rgba(246, 246, 243, 0.92);
-  --bg-backdrop: rgba(17, 24, 32, 0.36);
+  /* Forecast book: paper, ink, cobalt, and a small amount of signal colour */
+  --bg-canvas: #F3F1EB;
+  --bg-rail: #ECE9E0;
+  --bg-surface: #FCFBF8;
+  --bg-surface-subtle: #F6F4EE;
+  --bg-surface-hover: #F0EDE5;
+  --bg-surface-active: #E7E2D7;
+  --bg-topbar: rgba(243, 241, 235, 0.93);
+  --bg-backdrop: rgba(31, 28, 23, 0.36);
 
   /* Typographic ink scale (WCAG AA >= 4.5:1) */
-  --ink-primary: #111820;
-  --ink-secondary: #475467;
-  --ink-muted: #596473;
+  --ink-primary: #1F1C17;
+  --ink-secondary: #575246;
+  --ink-muted: #6E685B;
   --ink-inverse: #FFFFFF;
 
   /* Structural hairline dividers & focus */
-  --border-hairline: #E1E3DD;
-  --border-strong: #C6CAC0;
-  --focus-ring: #C1165A;
+  --border-hairline: #DEDACE;
+  --border-strong: #C3BEAF;
+  --focus-ring: #2B4E9B;
 
-  /* Primary accent */
-  --accent: #C1165A;
-  --accent-hover: #9E1249;
-  --accent-active: #7D0D3A;
-  --accent-tint: #FDF2F6;
-  --accent-tint-border: #F5C2D7;
-  --accent-ink: #8A0E43;
+  /* Cobalt is an interaction colour, not an all-purpose status colour. */
+  --accent: #2B4E9B;
+  --accent-hover: #203E82;
+  --accent-active: #173269;
+  --accent-tint: #E9EDF8;
+  --accent-tint-border: #BBC7E4;
+  --accent-ink: #243F80;
 
-  /* Semantic state signals */
-  --signal-positive: #0E7454;
-  --signal-positive-bg: #EAF7F1;
-  --signal-positive-border: #B5E3CF;
+  /* Desaturated semantic state signals (WCAG AA compliant) */
+  --signal-positive: #2E6B3F;
+  --signal-positive-bg: #EDF5EE;
+  --signal-positive-border: #BED7C2;
 
-  --signal-caution: #9F5205;
-  --signal-caution-bg: #FEF6E7;
-  --signal-caution-border: #F4D8A3;
+  --signal-caution: #8A6A0F;
+  --signal-caution-bg: #FBF4DE;
+  --signal-caution-border: #E4D19A;
 
-  --signal-critical: #B42318;
-  --signal-critical-bg: #FEF2F1;
-  --signal-critical-border: #F5C3BE;
+  --signal-critical: #A8392B;
+  --signal-critical-bg: #F9ECEA;
+  --signal-critical-border: #E5BBB5;
 
-  --signal-info: #1849A9;
-  --signal-info-bg: #EFF4FF;
-  --signal-info-border: #C5D6FC;
+  --signal-info: #2B4E9B;
+  --signal-info-bg: #E9EDF8;
+  --signal-info-border: #BBC7E4;
 
-  --signal-neutral: #475467;
-  --signal-neutral-bg: #F1F2EE;
-  --signal-neutral-border: #D5D8D0;
+  --signal-neutral: #686154;
+  --signal-neutral-bg: #F0EDE5;
+  --signal-neutral-border: #D5CFC1;
 
-  /* Chart tokens */
-  --chart-actual: #111820;
-  --chart-actual-bar: #DCE1E7;
-  --chart-actual-bar-hover: #2B3440;
-  --chart-forecast: #C1165A;
-  --chart-forecast-fill: #FCE8F0;
-  --chart-forecast-hover: #F8D2E1;
-  --chart-grid: #ECEEE9;
-  --chart-axis: #596473;
-  --chart-tooltip-bg: #111820;
+  /* Actuals use ink; modelled values use cobalt; amber flags need attention. */
+  --chart-actual: #1F1C17;
+  --chart-actual-bar: #DAD5C9;
+  --chart-actual-bar-hover: #696154;
+  --chart-forecast: #2B4E9B;
+  --chart-forecast-fill: #E4E9F6;
+  --chart-forecast-hover: #D4DDF1;
+  --chart-grid: #E7E2D7;
+  --chart-axis: #6E685B;
+  --chart-tooltip-bg: #1F1C17;
   --chart-tooltip-fg: #FFFFFF;
-  --chart-baseline-fill: rgba(71, 84, 103, 0.08);
-  --chart-draft-fill: rgba(193, 22, 90, 0.14);
+  --chart-baseline-fill: rgba(75, 75, 82, 0.08);
+  --chart-draft-fill: rgba(71, 85, 105, 0.14);
 
   /* Typography */
+  --font-display: Georgia, "Times New Roman", serif;
   --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
@@ -79,14 +80,14 @@
   --text-2xl: 1.875rem;
 
   /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 5px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 9999px;
 
   /* Elevation (reserved strictly for transient floating drawers & menus) */
-  --shadow-overlay: 0 16px 40px -12px rgba(17, 24, 32, 0.16), 0 4px 12px -4px rgba(17, 24, 32, 0.08);
-  --shadow-popover: 0 10px 24px -6px rgba(17, 24, 32, 0.12);
+  --shadow-overlay: 0 16px 40px -12px rgba(24, 24, 27, 0.16), 0 4px 12px -4px rgba(24, 24, 27, 0.08);
+  --shadow-popover: 0 10px 24px -6px rgba(24, 24, 27, 0.12);
 
   /* Layout metrics */
   --rail-width: 244px;
@@ -102,69 +103,68 @@
 .dark {
   color-scheme: dark;
 
-  /* Restrained slate-charcoal surfaces */
-  --bg-canvas: #0D1117;
-  --bg-rail: #11161E;
-  --bg-surface: #161C26;
-  --bg-surface-subtle: #1C2330;
-  --bg-surface-hover: #222B3A;
-  --bg-surface-active: #2A3446;
-  --bg-topbar: rgba(13, 17, 23, 0.90);
+  /* Night mode keeps the report palette, rather than recolouring the product green. */
+  --bg-canvas: #1C1A17;
+  --bg-rail: #211F1B;
+  --bg-surface: #27241F;
+  --bg-surface-subtle: #2F2C26;
+  --bg-surface-hover: #37332B;
+  --bg-surface-active: #433E34;
+  --bg-topbar: rgba(28, 26, 23, 0.91);
   --bg-backdrop: rgba(0, 0, 0, 0.64);
 
   /* Ink scale (WCAG AA >= 4.5:1) */
-  --ink-primary: #F1F5F9;
-  --ink-secondary: #B8C4D4;
-  --ink-muted: #8E9CAE;
-  --ink-inverse: #FFFFFF;
+  --ink-primary: #F3EFE6;
+  --ink-secondary: #CEC6B7;
+  --ink-muted: #AAA293;
+  --ink-inverse: #1C1A17;
 
   /* Structural dividers & focus */
-  --border-hairline: #273142;
-  --border-strong: #3B485E;
-  --focus-ring: #F472A1;
+  --border-hairline: #454037;
+  --border-strong: #625A4E;
+  --focus-ring: #A9BDF5;
 
-  /* Primary accent tuned for dark contrast */
-  --accent: #C1165A;
-  --accent-hover: #D4246B;
-  --accent-active: #9E1249;
-  --accent-tint: rgba(225, 75, 130, 0.14);
-  --accent-tint-border: rgba(225, 75, 130, 0.36);
-  --accent-ink: #F472A1;
+  --accent: #A9BDF5;
+  --accent-hover: #C1D0FB;
+  --accent-active: #8EA6E9;
+  --accent-tint: rgba(169, 189, 245, 0.14);
+  --accent-tint-border: rgba(169, 189, 245, 0.34);
+  --accent-ink: #C8D5FB;
 
-  /* Semantic state signals */
-  --signal-positive: #34D399;
-  --signal-positive-bg: rgba(16, 185, 129, 0.14);
-  --signal-positive-border: rgba(52, 211, 153, 0.35);
+  /* Desaturated semantic state signals */
+  --signal-positive: #83C993;
+  --signal-positive-bg: rgba(131, 201, 147, 0.12);
+  --signal-positive-border: rgba(131, 201, 147, 0.30);
 
-  --signal-caution: #FBBF24;
-  --signal-caution-bg: rgba(245, 158, 11, 0.14);
-  --signal-caution-border: rgba(251, 191, 36, 0.35);
+  --signal-caution: #E4C46F;
+  --signal-caution-bg: rgba(228, 196, 111, 0.12);
+  --signal-caution-border: rgba(228, 196, 111, 0.30);
 
-  --signal-critical: #F87171;
-  --signal-critical-bg: rgba(239, 68, 68, 0.14);
-  --signal-critical-border: rgba(248, 113, 113, 0.35);
+  --signal-critical: #E58A7E;
+  --signal-critical-bg: rgba(229, 138, 126, 0.12);
+  --signal-critical-border: rgba(229, 138, 126, 0.30);
 
-  --signal-info: #60A5FA;
-  --signal-info-bg: rgba(59, 130, 246, 0.14);
-  --signal-info-border: rgba(96, 165, 250, 0.35);
+  --signal-info: #A9BDF5;
+  --signal-info-bg: rgba(169, 189, 245, 0.12);
+  --signal-info-border: rgba(169, 189, 245, 0.30);
 
-  --signal-neutral: #9CA8BA;
-  --signal-neutral-bg: rgba(148, 163, 184, 0.12);
-  --signal-neutral-border: rgba(148, 163, 184, 0.28);
+  --signal-neutral: #B8B0A2;
+  --signal-neutral-bg: rgba(184, 176, 162, 0.12);
+  --signal-neutral-border: rgba(184, 176, 162, 0.26);
 
   /* Chart tokens */
-  --chart-actual: #E2E8F0;
-  --chart-actual-bar: #2B3648;
-  --chart-actual-bar-hover: #3B4961;
-  --chart-forecast: #E14B82;
-  --chart-forecast-fill: rgba(225, 75, 130, 0.18);
-  --chart-forecast-hover: rgba(225, 75, 130, 0.30);
-  --chart-grid: #252E3D;
-  --chart-axis: #8E9CAE;
-  --chart-tooltip-bg: #0B0F15;
-  --chart-tooltip-fg: #F1F5F9;
-  --chart-baseline-fill: rgba(148, 163, 184, 0.12);
-  --chart-draft-fill: rgba(225, 75, 130, 0.22);
+  --chart-actual: #F3EFE6;
+  --chart-actual-bar: #544E43;
+  --chart-actual-bar-hover: #746C5F;
+  --chart-forecast: #A9BDF5;
+  --chart-forecast-fill: rgba(169, 189, 245, 0.15);
+  --chart-forecast-hover: rgba(169, 189, 245, 0.27);
+  --chart-grid: #3A362F;
+  --chart-axis: #AAA293;
+  --chart-tooltip-bg: #161411;
+  --chart-tooltip-fg: #F3EFE6;
+  --chart-baseline-fill: rgba(184, 176, 162, 0.12);
+  --chart-draft-fill: rgba(169, 189, 245, 0.20);
 
   --shadow-overlay: 0 18px 42px -12px rgba(0, 0, 0, 0.60), 0 4px 12px -4px rgba(0, 0, 0, 0.40);
   --shadow-popover: 0 10px 24px -6px rgba(0, 0, 0, 0.50);

@@ -25,23 +25,30 @@ export function BrandEmblem({ size = 28 }: { size?: number }) {
       fill="none"
       aria-label="SalesGenie AI emblem"
     >
-      <rect width="32" height="32" rx="8" fill="#C1165A" />
+      <rect
+        width="32"
+        height="32"
+        rx="8"
+        fill="#18181B"
+        stroke="#3F3F46"
+        strokeWidth="1"
+      />
       <path
         d="M7 22.5H25"
-        stroke="#FCE7F2"
+        stroke="#71717A"
         strokeWidth="1.2"
         strokeLinecap="round"
       />
       <path
         d="M7.5 20L13 14.5L17.5 17.5L24 9.5"
-        stroke="#E0F2FE"
+        stroke="#F4F3EE"
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="13" cy="14.5" r="2" fill="#C1165A" stroke="#E0F2FE" strokeWidth="1.6" />
-      <circle cx="17.5" cy="17.5" r="2" fill="#C1165A" stroke="#E0F2FE" strokeWidth="1.6" />
-      <circle cx="24" cy="9.5" r="2.6" fill="#E0F2FE" />
+      <circle cx="13" cy="14.5" r="2" fill="#18181B" stroke="#F4F3EE" strokeWidth="1.6" />
+      <circle cx="17.5" cy="17.5" r="2" fill="#18181B" stroke="#F4F3EE" strokeWidth="1.6" />
+      <circle cx="24" cy="9.5" r="2.6" fill="#F4F3EE" />
     </svg>
   );
 }

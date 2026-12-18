@@ -1,25 +1,17 @@
-import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  BarChart3,
-  BrainCircuit,
-  Building2,
-  Check,
-  ChevronRight,
-  Clock3,
-  CloudCog,
-  Menu,
-  MessageSquareText,
-  MousePointerClick,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Users,
-  X,
-  Zap,
-} from "lucide-react";
-import { BrandEmblem } from "./Icons";
+import { useEffect, useState, type FormEvent } from "react";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { ArrowRight, Menu, X } from "lucide-react";
 import type { WorkspaceView } from "../types/sales";
+import { BrandEmblem } from "./Icons";
+import { ThemeToggle } from "./ThemeToggle";
+import { ForecastSpecimenCard } from "./landing/ForecastSpecimenCard";
+import { ScoringCalibrationSection } from "./landing/ScoringCalibrationSection";
+import { WorkspacePreviewSection } from "./landing/WorkspacePreviewSection";
+import { ARCHITECTURE_SPECS, WORKFLOW_STAGES } from "./landing/landingData";
 
 interface LandingPageProps {
   apiStatus: "checking" | "online" | "degraded";
@@ -37,13 +29,25 @@ const API_STATUS_COPY: Record<LandingPageProps["apiStatus"], string> = {
   degraded: "Preview mode",
 };
 
+const NAV_LINKS: Array<{ id: string; label: string }> = [
+  { id: "scoring", label: "Scoring" },
+  { id: "workflow", label: "Workflow" },
+  { id: "workspace", label: "Workspace" },
+  { id: "architecture", label: "Architecture" },
+];
+
 export function LandingPage({
   apiStatus,
+  leadCount,
+  scoredCount,
+  analyzedCount,
   operatorEmail,
   onEnterWorkspace,
   onOpenLogin,
 }: LandingPageProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [workEmail, setWorkEmail] = useState(operatorEmail ?? "");
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -61,384 +65,301 @@ export function LandingPage({
     });
   };
 
-  const highlights = [
-    {
-      icon: BrainCircuit,
-      title: "AI Lead Intelligence",
-      text: "Turn scattered prospect information into clear, actionable account insights.",
-    },
-    {
-      icon: Zap,
-      title: "Smart Sales Automation",
-      text: "Reduce repetitive work with intelligent outreach and follow-up recommendations.",
-    },
-    {
-      icon: TrendingUp,
-      title: "Intelligent Forecasting",
-      text: "Understand revenue trends and make decisions from a more complete view.",
-    },
-    {
-      icon: Building2,
-      title: "Centralized CRM Insights",
-      text: "Keep account signals, conversations, and sales activity organized in one place.",
-    },
-  ];
+  const handleHeroSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = workEmail.trim();
+    if (!trimmed) {
+      if (operatorEmail) {
+        onEnterWorkspace("dashboard");
+      } else {
+        onOpenLogin();
+      }
+      return;
+    }
+    if (!trimmed.includes("@") || !trimmed.includes(".")) {
+      setEmailError("Enter a valid work email address, or leave blank to open sign-in.");
+      return;
+    }
+    setEmailError(null);
+    onEnterWorkspace("dashboard", trimmed);
+  };
 
-  const features = [
-    {
-      icon: BrainCircuit,
-      title: "AI Lead Intelligence",
-      text: "Analyze prospects and generate actionable insights.",
-    },
-    {
-      icon: Target,
-      title: "Smart Lead Scoring",
-      text: "Identify promising prospects through intelligent qualification.",
-    },
-    {
-      icon: MousePointerClick,
-      title: "Automated Email Outreach",
-      text: "Generate personalized sales emails.",
-    },
-    {
-      icon: MessageSquareText,
-      title: "Sales Conversation Intelligence",
-      text: "Summarize conversations and extract useful information.",
-    },
-    {
-      icon: Clock3,
-      title: "Intelligent Follow-ups",
-      text: "Receive actionable follow-up recommendations.",
-    },
-    {
-      icon: BarChart3,
-      title: "Sales Forecasting & Analytics",
-      text: "Understand sales trends and make informed decisions.",
-    },
-  ];
-
-  const steps = [
-    { number: "01", icon: Users, title: "Add Your Leads", text: "Bring prospects and account context into one workspace." },
-    { number: "02", icon: BrainCircuit, title: "Analyze with AI", text: "Qualify accounts and uncover practical next steps." },
-    { number: "03", icon: Zap, title: "Automate Engagement", text: "Create personalized outreach and timely follow-ups." },
-    { number: "04", icon: TrendingUp, title: "Track Performance", text: "Monitor pipeline signals and revenue trends." },
-  ];
-
-  const benefits = [
-    "Reduce repetitive manual work.",
-    "Improve lead qualification.",
-    "Personalize customer communication.",
-    "Make data-driven decisions.",
-    "Organize sales activities.",
-    "Improve team productivity.",
-  ];
+  const statusMeta =
+    leadCount > 0
+      ? `${API_STATUS_COPY[apiStatus]} · ${leadCount} accounts · ${scoredCount} scored · ${analyzedCount} briefed`
+      : `${API_STATUS_COPY[apiStatus]} · Sample dataset ready`;
 
   return (
     <div className="salesgenie-landing">
-      <header className="landing-nav">
-        <div className="landing-container landing-nav-inner">
+      <header className="landing-masthead">
+        <div className="landing-container landing-masthead-inner">
           <button
             type="button"
             className="landing-brand"
             onClick={() => scrollToSection("home")}
             aria-label="SalesGenie AI home"
           >
-            <BrandEmblem size={34} />
-            <span>SalesGenie <strong>AI</strong></span>
+            <BrandEmblem size={30} />
+            <span className="landing-brand-name">SalesGenie AI</span>
           </button>
 
           <nav className="landing-nav-links" aria-label="Primary navigation">
-            <button type="button" className="is-active" onClick={() => scrollToSection("home")}>Home</button>
-            <button type="button" onClick={() => scrollToSection("features")}>Features</button>
-            <button type="button" onClick={() => scrollToSection("how-it-works")}>How It Works</button>
-            <button type="button" onClick={() => scrollToSection("benefits")}>Benefits</button>
-            <button type="button" onClick={() => scrollToSection("about")}>About</button>
+            {NAV_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
           <div className="landing-nav-actions">
+            <ThemeToggle compact />
             <button
               type="button"
-              className="landing-login"
+              className="landing-login-link"
               onClick={onOpenLogin}
             >
-              {operatorEmail ? "Workspace" : "Login"}
+              {operatorEmail ? operatorEmail : "Sign in"}
             </button>
             <button
               type="button"
-              className="landing-primary-btn landing-nav-cta"
-              onClick={onOpenLogin}
+              className="btn btn-primary"
+              onClick={() =>
+                operatorEmail ? onEnterWorkspace("dashboard") : onOpenLogin()
+              }
             >
-              Get Started
-              <ArrowRight size={15} aria-hidden="true" />
+              Open workspace
+              <ArrowRight size={14} aria-hidden="true" />
             </button>
           </div>
 
-          <button
-            type="button"
-            className="landing-menu-btn"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          <HStack gap={2} vAlign="center" className="landing-mobile-controls">
+            <ThemeToggle compact />
+            <button
+              type="button"
+              className="landing-menu-btn"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </HStack>
         </div>
 
         {menuOpen && (
           <nav className="landing-mobile-menu" aria-label="Mobile navigation">
-            <button type="button" onClick={() => scrollToSection("home")}>Home</button>
-            <button type="button" onClick={() => scrollToSection("features")}>Features</button>
-            <button type="button" onClick={() => scrollToSection("how-it-works")}>How It Works</button>
-            <button type="button" onClick={() => scrollToSection("benefits")}>Benefits</button>
-            <button type="button" onClick={() => scrollToSection("about")}>About</button>
-            <button type="button" onClick={onOpenLogin}>Login</button>
-            <button type="button" className="landing-primary-btn" onClick={onOpenLogin}>Get Started</button>
+            {NAV_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+            <Divider variant="subtle" />
+            <button type="button" onClick={onOpenLogin}>
+              {operatorEmail ? `Signed in as ${operatorEmail}` : "Sign in"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() =>
+                operatorEmail ? onEnterWorkspace("dashboard") : onOpenLogin()
+              }
+            >
+              Open workspace
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
           </nav>
         )}
       </header>
 
       <main>
         <section id="home" className="landing-hero" aria-labelledby="landing-hero-title">
-          <div className="landing-hero-glow" aria-hidden="true" />
           <div className="landing-container landing-hero-grid">
-            <div className="landing-hero-copy">
-              <div className="landing-eyebrow">
-                <Sparkles size={14} aria-hidden="true" />
-                AI-POWERED SALES INTELLIGENCE
+            <VStack gap={4} className="landing-hero-copy">
+              <div className="landing-status-line" role="status" aria-live="polite">
+                <i className={`landing-status-dot is-${apiStatus}`} aria-hidden="true" />
+                <span className="mono tabular">{statusMeta}</span>
               </div>
-              <h1 id="landing-hero-title">
-                Turn Every Lead Into Your <span>Next Opportunity.</span>
-              </h1>
-              <p>
-                Meet SalesGenie AI — your intelligent sales assistant that simplifies lead management,
-                automates outreach, and transforms sales data into smarter business decisions.
-              </p>
-              <div className="landing-hero-actions">
-                <button type="button" className="landing-primary-btn" onClick={onOpenLogin}>
-                  Get Started
-                  <ArrowRight size={16} aria-hidden="true" />
+
+              <Heading level={1} id="landing-hero-title" className="landing-hero-title">
+                Call the quarter from closed revenue, not pipeline guesswork
+              </Heading>
+
+              <Text as="p" color="secondary" className="landing-hero-sub">
+                SalesGenie AI pairs Linear Regression revenue modelling with
+                5-factor RandomForest conversion scoring, company intelligence
+                briefs, call transcription, and HubSpot sync.
+              </Text>
+
+              <form
+                className="landing-email-launcher"
+                onSubmit={handleHeroSubmit}
+                noValidate
+              >
+                <input
+                  type="email"
+                  className="landing-email-input"
+                  aria-label="Work email to launch workspace"
+                  placeholder="name@company.com"
+                  value={workEmail}
+                  onChange={(event) => {
+                    setWorkEmail(event.target.value);
+                    if (emailError) setEmailError(null);
+                  }}
+                />
+                <button type="submit" className="btn btn-primary landing-hero-submit">
+                  {operatorEmail ? "Continue to workspace" : "Enter workspace"}
+                  <ArrowRight size={15} aria-hidden="true" />
                 </button>
-                <button type="button" className="landing-secondary-btn" onClick={() => scrollToSection("features")}>
-                  Explore Features
-                </button>
-              </div>
-              <p className="landing-supporting">Smarter Leads. Better Conversations. Higher Conversions.</p>
-            </div>
+              </form>
 
-            <div className="landing-dashboard-wrap" aria-label="SalesGenie dashboard preview">
-              <div className="landing-float-card landing-float-score">
-                <span>Lead score</span>
-                <strong>92</strong>
-              </div>
-              <div className="landing-float-card landing-float-crm">
-                <CloudCog size={16} />
-                <span>CRM synced</span>
-              </div>
-              <div className="landing-dashboard">
-                <div className="landing-dashboard-topbar">
-                  <div className="landing-window-dots"><i /><i /><i /></div>
-                  <span>Sales Intelligence</span>
-                  <div className="landing-avatar">SG</div>
-                </div>
-                <div className="landing-dashboard-body">
-                  <aside>
-                    <div className="landing-side-logo"><BrandEmblem size={24} /></div>
-                    <i className="is-active" /><i /><i /><i />
-                  </aside>
-                  <div className="landing-dashboard-content">
-                    <div className="landing-dashboard-heading">
-                      <div><small>SALES OVERVIEW</small><strong>Good morning, Alex</strong></div>
-                      <button type="button">This month</button>
-                    </div>
-                    <div className="landing-kpis">
-                      <div><span>Pipeline</span><strong>$284K</strong><small>Sample data</small></div>
-                      <div><span>Win rate</span><strong>68%</strong><small>Sample data</small></div>
-                      <div><span>New leads</span><strong>124</strong><small>Sample data</small></div>
-                    </div>
-                    <div className="landing-chart">
-                      <div className="landing-chart-head"><span>Revenue forecast</span><strong>+18.4%</strong></div>
-                      <svg viewBox="0 0 420 150" role="img" aria-label="Sample revenue trend">
-                        <defs>
-                          <linearGradient id="landing-chart-fill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#C1165A" stopOpacity=".36" />
-                            <stop offset="100%" stopColor="#C1165A" stopOpacity=".02" />
-                          </linearGradient>
-                        </defs>
-                        <path d="M0 150V124 C50 118 62 92 102 96 C145 100 160 74 200 79 C244 84 258 48 300 55 C346 62 368 24 420 18 V150Z" fill="url(#landing-chart-fill)" />
-                        <path d="M0 124 C50 118 62 92 102 96 C145 100 160 74 200 79 C244 84 258 48 300 55 C346 62 368 24 420 18" fill="none" stroke="#C1165A" strokeWidth="4" strokeLinecap="round" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="landing-highlights" aria-labelledby="highlights-title">
-          <div className="landing-container">
-            <div className="landing-section-heading">
-              <div>
-                <span className="landing-section-kicker">PLATFORM HIGHLIGHTS</span>
-                <h2 id="highlights-title">Smarter Sales Starts Here.</h2>
-              </div>
-            </div>
-            <div className="landing-highlight-grid">
-              {highlights.map(({ icon: Icon, title, text }) => (
-                <article className="landing-highlight-card" key={title}>
-                  <div className="landing-feature-icon"><Icon size={22} /></div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="features" className="landing-section" aria-labelledby="features-title">
-          <div className="landing-container">
-            <div className="landing-section-heading landing-centered-heading">
-              <span className="landing-section-kicker">CAPABILITIES</span>
-              <h2 id="features-title">Everything You Need to Sell Smarter.</h2>
-              <p>One intelligent workspace for prospect research, engagement, and sales performance.</p>
-            </div>
-            <div className="landing-feature-grid">
-              {features.map(({ icon: Icon, title, text }) => (
-                <article className="landing-feature-card" key={title}>
-                  <div className="landing-feature-icon"><Icon size={21} /></div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  <button type="button" onClick={onOpenLogin} aria-label={`Explore ${title}`}>
-                    Explore <ChevronRight size={14} />
+              {emailError ? (
+                <p className="landing-email-error" role="alert">
+                  {emailError}
+                </p>
+              ) : (
+                <HStack gap={3} vAlign="center" wrap="wrap" className="landing-hero-links">
+                  <button
+                    type="button"
+                    className="landing-text-action"
+                    onClick={() => scrollToSection("scoring")}
+                  >
+                    Try the 5-factor scorer
                   </button>
+                  <span aria-hidden="true" className="landing-sep">·</span>
+                  <button
+                    type="button"
+                    className="landing-text-action"
+                    onClick={() => scrollToSection("workspace")}
+                  >
+                    Inspect workspace views
+                  </button>
+                </HStack>
+              )}
+            </VStack>
+
+            <ForecastSpecimenCard />
+          </div>
+        </section>
+
+        <ScoringCalibrationSection onOpenWorkbench={() => onEnterWorkspace("workbench")} />
+
+        <section
+          id="workflow"
+          className="landing-band"
+          aria-labelledby="workflow-heading"
+        >
+          <div className="landing-container">
+            <VStack gap={2} className="landing-band-intro">
+              <Heading level={2} id="workflow-heading" className="landing-section-title">
+                From prospect record to defended revenue call
+              </Heading>
+              <Text as="p" color="secondary" className="landing-section-lead">
+                Four connected modules share one PostgreSQL database and FastAPI
+                service layer—without spreadsheet exports between stages.
+              </Text>
+            </VStack>
+
+            <div className="landing-ledger-list">
+              {WORKFLOW_STAGES.map((item) => (
+                <article key={item.step} className="landing-ledger-row">
+                  <span className="landing-ledger-num mono tabular">
+                    0{item.step}
+                  </span>
+                  <div className="landing-ledger-main">
+                    <h3>{item.title}</h3>
+                    <p>{item.summary}</p>
+                  </div>
+                  <div className="landing-ledger-meta">
+                    <span className="landing-ledger-endpoint mono">
+                      {item.endpoint}
+                    </span>
+                    <span className="landing-ledger-outcome">{item.outcome}</span>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="how-it-works" className="landing-section landing-workflow-section" aria-labelledby="workflow-title">
-          <div className="landing-container">
-            <div className="landing-section-heading landing-centered-heading">
-              <span className="landing-section-kicker">HOW IT WORKS</span>
-              <h2 id="workflow-title">Your Sales Workflow, Powered by AI.</h2>
-            </div>
-            <div className="landing-workflow">
-              {steps.map(({ number, icon: Icon, title, text }, index) => (
-                <div className="landing-workflow-step" key={title}>
-                  <article>
-                    <div className="landing-step-top">
-                      <div className="landing-feature-icon"><Icon size={21} /></div>
-                      <span>{number}</span>
-                    </div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </article>
-                  {index < steps.length - 1 && <div className="landing-workflow-line" aria-hidden="true"><ChevronRight size={16} /></div>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <WorkspacePreviewSection onOpenView={(view) => onEnterWorkspace(view)} />
 
-        <section className="landing-section" aria-labelledby="preview-title">
-          <div className="landing-container">
-            <div className="landing-section-heading landing-centered-heading">
-              <span className="landing-section-kicker">PRODUCT WORKSPACE</span>
-              <h2 id="preview-title">Meet Your Intelligent Sales Workspace.</h2>
-              <p>A connected view of pipeline activity, lead readiness, forecasting, and outreach.</p>
-            </div>
-            <div className="landing-product-preview">
-              <div className="landing-preview-rail">
-                <BrandEmblem size={30} />
-                <i className="is-active" /><i /><i /><i /><i />
-              </div>
-              <div className="landing-preview-main">
-                <div className="landing-preview-header">
-                  <div><small>WORKSPACE</small><strong>Sales Overview</strong></div>
-                  <div className="landing-preview-status"><span /> CRM synchronized</div>
-                </div>
-                <div className="landing-preview-grid">
-                  <div className="landing-preview-panel landing-preview-chart">
-                    <div className="landing-preview-panel-title"><span>Revenue Forecast</span><strong>3 months</strong></div>
-                    <svg viewBox="0 0 520 210" role="img" aria-label="Sample product revenue forecast">
-                      <g className="landing-preview-grid-lines">
-                        <line x1="0" y1="40" x2="520" y2="40" /><line x1="0" y1="100" x2="520" y2="100" /><line x1="0" y1="160" x2="520" y2="160" />
-                      </g>
-                      <path d="M0 175 C65 168 75 142 130 150 C190 158 205 118 260 126 C320 135 340 82 400 94 C450 103 475 54 520 44" fill="none" stroke="#C1165A" strokeWidth="5" strokeLinecap="round" />
-                      <path d="M0 175 C65 168 75 142 130 150 C190 158 205 118 260 126 C320 135 340 82 400 94 C450 103 475 54 520 44 L520 210 L0 210Z" fill="rgba(193,22,90,.12)" />
-                    </svg>
-                  </div>
-                  <div className="landing-preview-panel landing-preview-score">
-                    <span>Lead readiness</span>
-                    <div className="landing-score-ring"><strong>78</strong><small>Sample</small></div>
-                  </div>
-                  <div className="landing-preview-panel landing-preview-table">
-                    <div className="landing-preview-panel-title"><span>Lead Management</span><strong>View all</strong></div>
-                    <div className="landing-table-row landing-table-head"><span>Account</span><span>Stage</span><span>Score</span></div>
-                    <div className="landing-table-row"><span>Northstar Labs</span><span><i className="stage is-pink">Qualified</i></span><strong>92</strong></div>
-                    <div className="landing-table-row"><span>Vertex Systems</span><span><i className="stage">Proposal</i></span><strong>84</strong></div>
-                    <div className="landing-table-row"><span>Atlas Commerce</span><span><i className="stage is-blue">Discovery</i></span><strong>76</strong></div>
-                  </div>
-                  <div className="landing-preview-panel landing-preview-outreach">
-                    <div className="landing-preview-panel-title"><span>Outreach Activity</span><strong>Recent</strong></div>
-                    <div><Check size={14} /><p><strong>Email sent</strong><small>Northstar Labs · 10:24</small></p></div>
-                    <div><Check size={14} /><p><strong>Follow-up scheduled</strong><small>Vertex Systems · Today</small></p></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <p className="landing-preview-disclaimer">Visual demonstration using realistic sample data. No values represent actual company performance.</p>
-          </div>
-        </section>
-
-        <section id="benefits" className="landing-section landing-benefits" aria-labelledby="benefits-title">
-          <div className="landing-container landing-benefits-grid">
-            <div className="landing-benefits-copy">
-              <span className="landing-section-kicker">WHY SALESGENIE AI</span>
-              <h2 id="benefits-title">Everything Your Sales Team Needs, In One Place.</h2>
-              <p>Replace disconnected workflows with a focused platform that helps your team act with clarity.</p>
-              <div className="landing-benefit-list">
-                {benefits.map((benefit) => (
-                  <div key={benefit}><span><Check size={14} /></span>{benefit}</div>
-                ))}
-              </div>
-            </div>
-            <div className="landing-pipeline-illustration" aria-label="AI sales pipeline illustration">
-              <div className="landing-pipeline-orbit orbit-one" />
-              <div className="landing-pipeline-orbit orbit-two" />
-              <div className="landing-pipeline-core">
-                <Sparkles size={28} />
-                <span>AI Sales<br />Pipeline</span>
-              </div>
-              {[
-                ["Lead", "01", 0],
-                ["Analyze", "02", 1],
-                ["Engage", "03", 2],
-                ["Convert", "04", 3],
-              ].map(([label, number, position]) => (
-                <div className={`landing-pipeline-node pipeline-node-${position}`} key={String(label)}>
-                  <span>{number}</span>
-                  <strong>{label}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="about" className="landing-section landing-cta-section">
-          <div className="landing-container">
-            <div className="landing-cta-card">
-              <div className="landing-cta-glow" aria-hidden="true" />
+        <section
+          id="architecture"
+          className="landing-band landing-band-alt"
+          aria-labelledby="architecture-heading"
+        >
+          <div className="landing-container landing-arch-grid">
+            <VStack gap={3} className="landing-copy-col">
+              <Heading level={2} id="architecture-heading" className="landing-section-title">
+                Inspectable models, typed contracts, and local control
+              </Heading>
+              <Text as="p" color="secondary" className="landing-section-lead">
+                Every score, transcript summary, and monthly forecast runs on
+                documented Python and TypeScript modules you can verify in tests
+                and inspect through OpenAPI at /docs.
+              </Text>
               <div>
-                <span className="landing-section-kicker">START SELLING SMARTER</span>
-                <h2>Ready to Make Every Sales Opportunity Count?</h2>
-                <p>Bring intelligence, automation, and clarity to your sales workflow with SalesGenie AI.</p>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => onEnterWorkspace("crm")}
+                >
+                  Inspect CRM integration
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
               </div>
-              <button type="button" className="landing-primary-btn" onClick={onOpenLogin}>
-                Get Started Today
-                <ArrowRight size={16} />
-              </button>
+            </VStack>
+
+            <dl className="landing-spec-ledger">
+              {ARCHITECTURE_SPECS.map((spec) => (
+                <div key={spec.layer} className="landing-spec-row">
+                  <dt>{spec.layer}</dt>
+                  <dd>{spec.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section className="landing-band" aria-labelledby="closing-heading">
+          <div className="landing-container">
+            <div className="landing-closing-desk">
+              <VStack gap={2}>
+                <Heading level={2} id="closing-heading" className="landing-closing-title">
+                  Open the forecast desk
+                </Heading>
+                <Text as="p" color="secondary" className="landing-section-lead">
+                  Sign in with a work email to inspect sample accounts, log
+                  closed deals, or query the AI Sales Analyst.
+                </Text>
+              </VStack>
+              <HStack gap={2} wrap="wrap">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() =>
+                    operatorEmail ? onEnterWorkspace("dashboard") : onOpenLogin()
+                  }
+                >
+                  Open workspace
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => onEnterWorkspace("directory")}
+                >
+                  Browse prospects
+                </button>
+              </HStack>
             </div>
           </div>
         </section>
@@ -447,33 +368,49 @@ export function LandingPage({
       <footer className="landing-footer">
         <div className="landing-container landing-footer-grid">
           <div className="landing-footer-brand">
-            <div className="landing-brand landing-footer-logo">
-              <BrandEmblem size={36} />
-              <span>SalesGenie <strong>AI</strong></span>
+            <div className="landing-brand">
+              <BrandEmblem size={28} />
+              <span className="landing-brand-name">SalesGenie AI</span>
             </div>
-            <p>AI-powered lead intelligence and sales workflow automation for modern teams.</p>
+            <p>
+              Lead intelligence, ML conversion scoring, and revenue forecasting
+              built on FastAPI, scikit-learn, and LangGraph.
+            </p>
           </div>
-          <div className="landing-footer-column">
-            <strong>Product</strong>
-            <button type="button" onClick={() => scrollToSection("features")}>Features</button>
-            <button type="button" onClick={() => onEnterWorkspace("dashboard")}>Dashboard</button>
-            <button type="button" onClick={() => onEnterWorkspace("directory")}>Lead Management</button>
+
+          <div className="landing-footer-col">
+            <strong>Workspace</strong>
+            <button type="button" onClick={() => onEnterWorkspace("dashboard")}>
+              Revenue forecast
+            </button>
+            <button type="button" onClick={() => onEnterWorkspace("directory")}>
+              Prospect directory
+            </button>
+            <button type="button" onClick={() => onEnterWorkspace("pipeline")}>
+              Revenue ledger
+            </button>
+            <button type="button" onClick={() => onEnterWorkspace("crm")}>
+              CRM integration
+            </button>
           </div>
-          <div className="landing-footer-column">
-            <strong>Company</strong>
-            <button type="button" onClick={() => scrollToSection("about")}>About</button>
-            <button type="button" onClick={() => scrollToSection("how-it-works")}>How It Works</button>
-            <button type="button" onClick={() => onOpenLogin}>Contact</button>
-          </div>
-          <div className="landing-footer-column">
-            <strong>Legal</strong>
-            <button type="button" onClick={() => scrollToSection("about")}>Privacy Policy</button>
-            <button type="button" onClick={() => scrollToSection("about")}>Terms of Service</button>
+
+          <div className="landing-footer-col">
+            <strong>Overview</strong>
+            {NAV_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         </div>
+
         <div className="landing-container landing-footer-bottom">
-          <span>© {new Date().getFullYear()} SalesGenie AI. All rights reserved.</span>
-          <span className="mono">
+          <span>© {new Date().getFullYear()} SalesGenie AI</span>
+          <span className="landing-status-line mono">
             <i className={`landing-status-dot is-${apiStatus}`} aria-hidden="true" />
             {API_STATUS_COPY[apiStatus]}
           </span>

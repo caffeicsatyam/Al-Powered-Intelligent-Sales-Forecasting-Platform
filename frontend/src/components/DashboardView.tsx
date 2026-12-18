@@ -1,4 +1,8 @@
 import { useMemo } from "react";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowRight, Plus } from "lucide-react";
 import { useDashboardFilters, type ForecastHorizon } from "../hooks/useDashboardFilters";
 import {
@@ -16,8 +20,10 @@ import { QueryErrorBoundary } from "./QueryErrorBoundary";
 import { RevenueForecastChart } from "./RevenueForecastChart";
 import { KpiSummaryStrip } from "./dashboard/KpiSummaryStrip";
 import { PaginatedLeadsTable } from "./dashboard/PaginatedLeadsTable";
+import { PrioritySpotlightCard } from "./dashboard/PrioritySpotlightCard";
 import { SalesLeaderboardPanel } from "./dashboard/SalesLeaderboardPanel";
 import { TopFilterBar } from "./dashboard/TopFilterBar";
+import { WeightedPipelineCard } from "./dashboard/WeightedPipelineCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/Card";
 
 interface DashboardViewProps {
@@ -65,6 +71,7 @@ export function DashboardView({
     setDateWindow,
     setCustomDates,
     setStage,
+    setSearchQuery,
     setSorting,
     setPage,
     setPageSize,
@@ -208,14 +215,33 @@ export function DashboardView({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <VStack as="section" className="forecast-review-page" gap={4} aria-label="Sales forecast review">
+      <HStack className="forecast-page-intro" hAlign="between" vAlign="end" wrap="wrap" gap={3}>
+        <VStack gap={1}>
+          <Heading level={1} className="forecast-page-title">Revenue forecast</Heading>
+          <Text as="p" type="large" color="secondary" className="forecast-page-description">
+            Read the model, then work the accounts that can still change the outcome.
+          </Text>
+        </VStack>
+        <span className="forecast-page-freshness">
+          <span className="forecast-live-dot" aria-hidden="true" />
+          Current CRM view · {stats.total} accounts
+        </span>
+      </HStack>
+
       <TopFilterBar
         filters={filters}
         hasActiveFilters={hasActiveFilters}
+        matchingCount={stats.total}
+        totalCount={leads.length}
+        windowLabel={windowLabel}
         onDateWindowChange={setDateWindow}
         onCustomDatesChange={setCustomDates}
         onStageChange={setStage}
         onResetFilters={resetFilters}
+        onOpenLogSale={() =>
+          onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
+        }
       />
 
       <KpiSummaryStrip
@@ -232,81 +258,103 @@ export function DashboardView({
         scoredCount={stats.scoredCount}
       />
 
-      <div className="forecast-hero-grid" style={{ marginBottom: 0 }}>
-        <QueryErrorBoundary title="Revenue Forecast">
-          <Card aria-label="Revenue trajectory and linear forecast">
-            <CardHeader style={{ flexWrap: "wrap" }}>
-              <div>
-                <CardTitle>Revenue Trajectory &amp; Linear Forecast</CardTitle>
-                <CardDescription>
-                  Monthly closed revenue alongside scikit-learn Linear Regression projections
-                </CardDescription>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() =>
-                  onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
-                }
-              >
-                <Plus size={13} aria-hidden="true" />
-                Log sale
-              </button>
-            </CardHeader>
-            <CardContent>
-              <RevenueForecastChart
-                forecast={forecast}
-                forecastError={
-                  loggedMonthsCount > 0 && loggedMonthsCount < 3
-                    ? "At least three months of data are required for forecasting."
-                    : null
-                }
-                loading={forecastQuery.isPending}
-                months={filters.horizon}
-                loggedMonthsCount={loggedMonthsCount}
-                seedingSamples={seedSalesMutation.isPending}
-                onChangeMonths={(m) =>
-                  setHorizon((m === 6 || m === 12 ? m : 3) as ForecastHorizon)
-                }
-                onSeedSamples={handleSeedSampleSales}
-                onOpenLogSale={() =>
-                  onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
-                }
-              />
-            </CardContent>
-          </Card>
-        </QueryErrorBoundary>
+      <section className="forecast-primary-grid" aria-label="Revenue outlook and attention queue">
+        <VStack className="forecast-analysis-column" gap={4}>
+          <QueryErrorBoundary title="Revenue Forecast">
+            <Card className="forecast-chart-card" aria-label="Revenue trajectory and linear forecast">
+              <CardHeader className="forecast-card-header">
+                <div>
+                  <CardTitle>Revenue outlook</CardTitle>
+                  <CardDescription>
+                    Closed revenue alongside your modelled {filters.horizon}-month outlook
+                  </CardDescription>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() =>
+                    onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
+                  }
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  Log sale
+                </button>
+              </CardHeader>
+              <CardContent>
+                <RevenueForecastChart
+                  forecast={forecast}
+                  forecastError={
+                    loggedMonthsCount > 0 && loggedMonthsCount < 3
+                      ? "At least three months of data are required for forecasting."
+                      : null
+                  }
+                  loading={forecastQuery.isPending}
+                  months={filters.horizon}
+                  loggedMonthsCount={loggedMonthsCount}
+                  seedingSamples={seedSalesMutation.isPending}
+                  onChangeMonths={(m) =>
+                    setHorizon((m === 6 || m === 12 ? m : 3) as ForecastHorizon)
+                  }
+                  onSeedSamples={handleSeedSampleSales}
+                  onOpenLogSale={() =>
+                    onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
+                  }
+                />
+              </CardContent>
+            </Card>
+          </QueryErrorBoundary>
+        </VStack>
 
-        <QueryErrorBoundary title="Salesperson Leaderboard">
-          <SalesLeaderboardPanel
-            performance={performance}
-            isLoading={performanceQuery.isPending}
-            windowLabel={windowLabel}
-            onOpenLogSale={() =>
-              onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
-            }
-          />
-        </QueryErrorBoundary>
-      </div>
+        <VStack as="aside" className="forecast-attention-rail" gap={4} aria-label="Forecast attention queue">
+          <QueryErrorBoundary title="Accounts needing attention">
+            <PrioritySpotlightCard
+              leads={scopedLeads}
+              totalLeadsCount={leads.length}
+              intelligence={intelligence}
+              analyzingLeadIds={analyzingLeadIds}
+              onOpenLead={onOpenLead}
+              onRunQuickAnalysis={onRunQuickAnalysis}
+              onOpenCreateDrawer={onOpenCreateDrawer}
+              onResetFilters={resetFilters}
+            />
+          </QueryErrorBoundary>
 
-      <div className="forecast-hero-grid" style={{ marginBottom: 0 }}>
+          <QueryErrorBoundary title="Pipeline health">
+            <WeightedPipelineCard
+              leads={leads}
+              activeStageFilter={filters.stage}
+              totalMatching={stats.total}
+              activeCount={stats.activeCount}
+              wonCount={stats.wonCount}
+              scoredCount={stats.scoredCount}
+              analyzedCount={stats.analyzedCount}
+              highPriorityCount={stats.highPriorityCount}
+              meanScore={stats.meanScore}
+              onSelectStage={setStage}
+              onOpenStageBoard={() =>
+                onOpenDirectory({ mode: "board", stage: filters.stage })
+              }
+            />
+          </QueryErrorBoundary>
+        </VStack>
+      </section>
+
+      <section className="forecast-inspection-grid" aria-label="Pipeline calibration and team performance">
         <QueryErrorBoundary title="Pipeline Calibration">
-          <Card aria-label="Pipeline trajectory and probability matrix">
-            <CardHeader style={{ flexWrap: "wrap" }}>
+          <Card className="forecast-calibration-card" aria-label="Pipeline trajectory and probability matrix">
+            <CardHeader className="forecast-card-header">
               <div>
-                <CardTitle>Pipeline Trajectory &amp; Conversion Calibration</CardTitle>
+                <CardTitle>Pipeline calibration</CardTitle>
                 <CardDescription>
-                  Click a stage bar to filter the table below, or click any plot point to open its workbench
+                  Inspect stage health and open any scored account directly from the matrix.
                 </CardDescription>
               </div>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() =>
-                  onOpenDirectory({ mode: "board", stage: filters.stage })
-                }
+                onClick={() => onOpenDirectory({ mode: "board", stage: filters.stage })}
               >
-                Open Stage Board
+                Open stage board
                 <ArrowRight size={13} aria-hidden="true" />
               </button>
             </CardHeader>
@@ -322,62 +370,19 @@ export function DashboardView({
           </Card>
         </QueryErrorBoundary>
 
-        <Card aria-label="Forecast readiness ledger">
-          <CardHeader>
-            <div>
-              <CardTitle>Forecast Readiness</CardTitle>
-              <CardDescription>Filtered database coverage</CardDescription>
-            </div>
-          </CardHeader>
-          <div className="ledger-rows">
-            <div className="ledger-row">
-              <div>
-                <div className="ledger-row-label">Active pipeline accounts</div>
-                <div className="ledger-row-sub">
-                  {stats.total} matching · {stats.wonCount} closed won
-                </div>
-              </div>
-              <div className="ledger-row-value">{stats.activeCount}</div>
-            </div>
-            <div className="ledger-row">
-              <div>
-                <div className="ledger-row-label">Mean ML conversion probability</div>
-                <div className="ledger-row-sub">
-                  {stats.scoredCount} of {stats.total} scored via scikit-learn RF
-                </div>
-              </div>
-              <div className="ledger-row-value is-accent">
-                {stats.meanProb !== null ? `${stats.meanProb.toFixed(1)}%` : "—"}
-              </div>
-            </div>
-            <div className="ledger-row">
-              <div>
-                <div className="ledger-row-label">High-priority queue (≥ 80)</div>
-                <div className="ledger-row-sub">
-                  Mean heuristic score:{" "}
-                  {stats.meanScore !== null ? `${stats.meanScore.toFixed(0)}/100` : "—"}
-                </div>
-              </div>
-              <div className="ledger-row-value is-positive">
-                {stats.highPriorityCount}
-              </div>
-            </div>
-            <div className="ledger-row">
-              <div>
-                <div className="ledger-row-label">AI company intelligence coverage</div>
-                <div className="ledger-row-sub">
-                  {stats.unscoredCount > 0
-                    ? `${stats.unscoredCount} accounts awaiting ML scoring`
-                    : "All matching accounts scored"}
-                </div>
-              </div>
-              <div className="ledger-row-value">
-                {stats.analyzedCount}/{stats.total}
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
+        <VStack className="forecast-performance-rail" gap={2}>
+          <QueryErrorBoundary title="Salesperson Leaderboard">
+            <SalesLeaderboardPanel
+              performance={performance}
+              isLoading={performanceQuery.isPending}
+              windowLabel={windowLabel}
+              onOpenLogSale={() =>
+                onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
+              }
+            />
+          </QueryErrorBoundary>
+        </VStack>
+      </section>
 
       <QueryErrorBoundary title="Pipeline Accounts Table">
         <PaginatedLeadsTable
@@ -391,6 +396,7 @@ export function DashboardView({
           sortDir={filters.dir}
           page={filters.page}
           pageSize={filters.pageSize}
+          onSearchQueryChange={setSearchQuery}
           onSortChange={setSorting}
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
@@ -401,6 +407,6 @@ export function DashboardView({
           onResetFilters={resetFilters}
         />
       </QueryErrorBoundary>
-    </div>
+    </VStack>
   );
 }

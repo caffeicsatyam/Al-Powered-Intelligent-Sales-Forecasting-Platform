@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type CSSProperties } from "react";
 import type { RevenueForecastResponse } from "../types/sales";
 import { PlusIcon } from "./Icons";
 
@@ -141,10 +141,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
     );
   }
 
-  const maxRevenue = Math.max(
-    1,
-    ...series.map((pt) => pt.revenue)
-  );
+  const maxRevenue = Math.max(1, ...series.map((pt) => pt.revenue));
   const yCeiling = Math.ceil((maxRevenue * 1.15) / 1000) * 1000 || 1000;
 
   const plotLeft = 58;
@@ -184,6 +181,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
     hoveredIndex !== null && series[hoveredIndex] ? series[hoveredIndex] : null;
 
   const labelStep = series.length > 10 ? 2 : 1;
+  const animKey = `${forecast.forecast_months}-${series.length}-${Math.round(forecast.total_predicted_revenue)}`;
 
   return (
     <div style={{ position: "relative" }}>
@@ -216,12 +214,13 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
           </span>
         </div>
 
-        <div className="filter-pills" role="group" aria-label="Forecast horizon">
+        <div className="panel-tabs" role="group" aria-label="Forecast horizon">
           {[3, 6, 12].map((horizon) => (
             <button
               key={horizon}
               type="button"
-              className={`filter-pill ${months === horizon ? "is-active" : ""}`}
+              className={`panel-tab ${months === horizon ? "is-active" : ""}`}
+              aria-pressed={months === horizon}
               style={{ height: 26, padding: "0 10px" }}
               onClick={() => onChangeMonths(horizon)}
             >
@@ -232,6 +231,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
       </div>
 
       <svg
+        key={animKey}
         width="100%"
         viewBox="0 0 644 236"
         role="img"
@@ -266,7 +266,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
         })}
 
         {splitX !== null && (
-          <g>
+          <g className="talmo-chart-split">
             <line
               x1={splitX}
               y1={plotTop}
@@ -288,12 +288,28 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
           </g>
         )}
 
+        {hoveredIndex !== null && series[hoveredIndex] && (
+          <line
+            x1={mapX(hoveredIndex)}
+            y1={plotTop}
+            x2={mapX(hoveredIndex)}
+            y2={plotBottom}
+            stroke="var(--border-strong)"
+            strokeDasharray="2 2"
+            strokeWidth="1"
+            pointerEvents="none"
+          />
+        )}
+
         {series.map((pt, idx) => {
           const cx = mapX(idx);
           const y = mapY(pt.revenue);
           const height = Math.max(2, plotBottom - y);
           const isForecast = pt.kind === "forecast";
           const isHovered = hoveredIndex === idx;
+          const barStyle = {
+            "--bar-delay": `${Math.min(idx, 12) * 24}ms`,
+          } as CSSProperties;
 
           return (
             <g
@@ -315,6 +331,8 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
                 width={barW}
                 height={height}
                 rx="3"
+                className="talmo-chart-bar"
+                style={barStyle}
                 fill={
                   isForecast
                     ? isHovered
@@ -347,6 +365,8 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
         {historicalPath && (
           <path
             d={historicalPath}
+            pathLength={1}
+            className="talmo-chart-line-draw"
             fill="none"
             stroke="var(--chart-actual)"
             strokeWidth="2.2"
@@ -359,6 +379,7 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
         {forecastPath && (
           <path
             d={forecastPath}
+            className="talmo-chart-forecast-draw"
             fill="none"
             stroke="var(--chart-forecast)"
             strokeWidth="2.2"
@@ -374,23 +395,41 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
           const cy = mapY(pt.revenue);
           const isForecast = pt.kind === "forecast";
           const isHovered = hoveredIndex === idx;
+          const dotStyle = {
+            "--dot-delay": `${Math.min(idx, 12) * 24 + 140}ms`,
+          } as CSSProperties;
+
           return (
-            <circle
-              key={`dot-${pt.month}-${pt.kind}`}
-              cx={cx}
-              cy={cy}
-              r={isHovered ? 5.5 : 3.6}
-              fill={isForecast ? "var(--bg-surface)" : "var(--chart-actual)"}
-              stroke={isForecast ? "var(--chart-forecast)" : "var(--bg-surface)"}
-              strokeWidth="1.8"
-              pointerEvents="none"
-            />
+            <g key={`dot-${pt.month}-${pt.kind}`} pointerEvents="none">
+              {isHovered && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={9}
+                  fill="none"
+                  stroke={isForecast ? "var(--chart-forecast)" : "var(--chart-actual)"}
+                  strokeWidth="1.2"
+                  opacity="0.35"
+                />
+              )}
+              <circle
+                cx={cx}
+                cy={cy}
+                r={isHovered ? 5.5 : 3.6}
+                className="talmo-chart-dot"
+                style={dotStyle}
+                fill={isForecast ? "var(--bg-surface)" : "var(--chart-actual)"}
+                stroke={isForecast ? "var(--chart-forecast)" : "var(--bg-surface)"}
+                strokeWidth="1.8"
+              />
+            </g>
           );
         })}
       </svg>
 
       {hoveredPoint && (
         <div
+          className="talmo-chart-tooltip"
           style={{
             position: "absolute",
             right: 8,

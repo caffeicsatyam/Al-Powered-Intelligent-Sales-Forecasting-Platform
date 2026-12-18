@@ -1,27 +1,71 @@
 AI-Powered-Intelligent-Sales-Infosys/
+
+# Environment & secrets
 .env
-.venv
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python & testing
+.venv/
+venv/
+env/
 __pycache__/
 *.py[cod]
 *$py.class
-sales.db
-.streamlit
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Local editor and AI harness configuration
+# Database, uploads & logs
+sales.db
+*.db
+*.sqlite
+*.sqlite3
+app/uploads/
+*.log
+
+# Streamlit
+.streamlit/
+
+# Local editor, OS & AI harness configuration
 .codex/
 .impeccable/
 .vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
 
 # Frontend tooling
+node_modules/
 frontend/node_modules/
 frontend/.vite/
 frontend/dist/
+*.tsbuildinfo
+.eslintcache
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Skills & Agent Tooling
 skills/
 skills-lock.json
 .agents/
+AGENTS.md
+GEMINI.md
+MEMORY.md
+DECISIONS.md
+WORKFLOWS.md
 data/
 !frontend/src/data/
 !frontend/src/data/**/*.ts
@@ -77,4 +121,4 @@ data/
 .zcode/
 .zencoder/
 
-.streamlit/
+agents.collaboration.json
