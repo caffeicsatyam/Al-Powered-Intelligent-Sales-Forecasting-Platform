@@ -33,13 +33,13 @@ export interface ScoringPreset {
 export interface WorkflowStageItem {
   step: string;
   title: string;
-  endpoint: string;
+  moduleTag: string;
   summary: string;
   outcome: string;
 }
 
-export interface ArchitectureSpecItem {
-  layer: string;
+export interface PlatformCapabilityItem {
+  pillar: string;
   detail: string;
 }
 
@@ -80,8 +80,7 @@ export function formatExactUsd(value: number): string {
 }
 
 /**
- * Mirrors app/services/revenue_service.py OLS Linear Regression over monthly totals
- * from SAMPLE_SALES_RECORDS so the landing specimen matches real model math.
+ * Computes illustrative 3/6/12-month revenue projections over SAMPLE_SALES_RECORDS.
  */
 export function computeSampleForecast(horizonMonths: 3 | 6 | 12): ForecastComputation {
   const monthlyMap = new Map<string, number>();
@@ -253,7 +252,7 @@ export const SCORING_PRESETS: ScoringPreset[] = [
   },
 ];
 
-/** Mirrors app/services/scoring_service.py score calculation and priority thresholds. */
+/** Computes 0–100 deal priority score and win-probability band across 5 buyer factors. */
 export function evaluateFactors(factors: ScoreRequest): {
   totalScore: number;
   priority: "High" | "Medium" | "Low";
@@ -282,61 +281,61 @@ export const WORKFLOW_STAGES: WorkflowStageItem[] = [
   {
     step: "1",
     title: "Prospect ledger & HubSpot sync",
-    endpoint: "/api/leads · /api/crm",
+    moduleTag: "Pipeline & CRM",
     summary:
-      "Maintain B2B company records, technology stacks, and pipeline stages, or run pull, push, and bidirectional HubSpot synchronization.",
+      "Maintain B2B company records, buyer contacts, and pipeline stages, or run pull, push, and bidirectional HubSpot synchronization.",
     outcome: "Single account record",
   },
   {
     step: "2",
     title: "Company briefs & call intelligence",
-    endpoint: "/api/analysis · /api/conversations",
+    moduleTag: "Account Intelligence",
     summary:
-      "Generate structured company needs and opportunities, and upload meeting audio for transcription, summary, and action extraction.",
+      "Generate structured company needs and opportunities, and upload meeting audio for instant transcription, summary, and action items.",
     outcome: "Verified account context",
   },
   {
     step: "3",
     title: "Conversion scoring & outreach drafts",
-    endpoint: "/api/scoring · /api/outreach",
+    moduleTag: "Scoring & Outreach",
     summary:
-      "Rate five qualification factors through the RandomForest classifier, then draft tailored emails by tone and service offering.",
+      "Rate five qualification factors to prioritize high-intent buyers, then draft tailored outreach emails by tone and offering.",
     outcome: "Prioritized follow-up queue",
   },
   {
     step: "4",
-    title: "Linear Regression outlook & AI Analyst",
-    endpoint: "/api/revenue · /api/chat",
+    title: "Revenue outlook & AI Analyst",
+    moduleTag: "Forecast & Analyst",
     summary:
-      "Fit closed monthly revenue across 3, 6, or 12 months, rank rep performance, and query live pipeline data through LangGraph.",
+      "Project closed monthly revenue across 3, 6, or 12 months, track rep performance, and query live pipeline deals in plain English.",
     outcome: "Defensible quarterly call",
   },
 ];
 
-export const ARCHITECTURE_SPECS: ArchitectureSpecItem[] = [
+export const PLATFORM_CAPABILITIES: PlatformCapabilityItem[] = [
   {
-    layer: "Revenue forecasting",
-    detail: "scikit-learn LinearRegression fitted on closed monthly sales (3+ months history)",
+    pillar: "Revenue forecasting",
+    detail: "Multi-horizon 3, 6, and 12-month revenue projections calibrated from closed deal history",
   },
   {
-    layer: "Conversion probability",
-    detail: "RandomForestClassifier (conversion_model.joblib) over 5 scored deal dimensions",
+    pillar: "Conversion probability",
+    detail: "Automated 5-factor prospect scoring and win-probability bands for every active account",
   },
   {
-    layer: "Agentic analyst",
-    detail: "LangGraph stateful workflow backed by Google GenAI and Groq with account citations",
+    pillar: "AI Sales Analyst",
+    detail: "Conversational pipeline assistant delivering grounded deal insights and account citations",
   },
   {
-    layer: "API & data layer",
-    detail: "FastAPI routers, Pydantic schema validation, SQLAlchemy ORM, and PostgreSQL",
+    pillar: "CRM synchronization",
+    detail: "Bidirectional HubSpot sync keeping contacts, deal stages, and pipeline updates aligned",
   },
   {
-    layer: "CRM & meeting intake",
-    detail: "HubSpot bidirectional sync and audio transcription up to 25 MB (.mp3, .wav, .m4a, .flac)",
+    pillar: "Call intelligence",
+    detail: "Sales call audio transcription up to 25 MB (.mp3, .wav, .m4a, .flac) with action extraction",
   },
   {
-    layer: "Client interface",
-    detail: "React 19, TypeScript, TanStack Query & Table, and Astryx neutral design tokens",
+    pillar: "Tailored outreach",
+    detail: "Context-aware cold email generation and follow-up recommendations matched to buyer needs",
   },
 ];
 

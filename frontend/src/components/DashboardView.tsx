@@ -3,7 +3,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowRight, Plus } from "lucide-react";
+import { Plus, ArrowRight } from "lucide-react";
 import { useDashboardFilters, type ForecastHorizon } from "../hooks/useDashboardFilters";
 import {
   useRevenueForecastQuery,
@@ -87,24 +87,31 @@ export function DashboardView({
   const forecast = forecastQuery.data ?? null;
   const performance = performanceQuery.data;
 
+  const invalidCustomRange =
+    filters.window === "custom" &&
+    Boolean(filters.start && filters.end && filters.start > filters.end);
+
   const loggedMonthsCount = useMemo(
     () => new Set(salesRecords.map((r) => r.sale_date.slice(0, 7))).size,
     [salesRecords]
   );
 
-  const scopedLeads = useMemo(() => {
+  const searchScopedLeads = useMemo(() => {
     const q = filters.q.trim().toLowerCase();
-    return leads.filter((lead) => {
-      if (filters.stage !== "All" && lead.status !== filters.stage) return false;
-      if (!q) return true;
-      return (
+    if (!q) return leads;
+    return leads.filter(
+      (lead) =>
         lead.company_name.toLowerCase().includes(q) ||
         lead.industry.toLowerCase().includes(q) ||
         (lead.contact_person ?? "").toLowerCase().includes(q) ||
         (lead.email ?? "").toLowerCase().includes(q)
-      );
-    });
-  }, [leads, filters.stage, filters.q]);
+    );
+  }, [leads, filters.q]);
+
+  const scopedLeads = useMemo(() => {
+    if (filters.stage === "All") return searchScopedLeads;
+    return searchScopedLeads.filter((lead) => lead.status === filters.stage);
+  }, [searchScopedLeads, filters.stage]);
 
   const stats = useMemo(() => {
     const activeLeads = scopedLeads.filter((l) => l.status !== "Lost");
@@ -235,6 +242,8 @@ export function DashboardView({
         matchingCount={stats.total}
         totalCount={leads.length}
         windowLabel={windowLabel}
+        searchQuery={filters.q}
+        onSearchChange={setSearchQuery}
         onDateWindowChange={setDateWindow}
         onCustomDatesChange={setCustomDates}
         onStageChange={setStage}
@@ -245,7 +254,7 @@ export function DashboardView({
       />
 
       <KpiSummaryStrip
-        loading={loading && salesRecordsQuery.isPending}
+        loading={loading || salesRecordsQuery.isPending}
         forecastMonths={filters.horizon}
         loggedMonthsCount={loggedMonthsCount}
         forecast={forecast}
@@ -258,7 +267,7 @@ export function DashboardView({
         scoredCount={stats.scoredCount}
       />
 
-      <section className="forecast-primary-grid" aria-label="Revenue outlook and attention queue">
+      <section className="forecast-primary-grid" aria-label="Revenue outlook and pipeline composition">
         <VStack className="forecast-analysis-column" gap={4}>
           <QueryErrorBoundary title="Revenue Forecast">
             <Card className="forecast-chart-card" aria-label="Revenue trajectory and linear forecast">
@@ -269,16 +278,6 @@ export function DashboardView({
                     Closed revenue alongside your modelled {filters.horizon}-month outlook
                   </CardDescription>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() =>
-                    onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
-                  }
-                >
-                  <Plus size={13} aria-hidden="true" />
-                  Log sale
-                </button>
               </CardHeader>
               <CardContent>
                 <RevenueForecastChart
@@ -305,23 +304,10 @@ export function DashboardView({
           </QueryErrorBoundary>
         </VStack>
 
-        <VStack as="aside" className="forecast-attention-rail" gap={4} aria-label="Forecast attention queue">
-          <QueryErrorBoundary title="Accounts needing attention">
-            <PrioritySpotlightCard
-              leads={scopedLeads}
-              totalLeadsCount={leads.length}
-              intelligence={intelligence}
-              analyzingLeadIds={analyzingLeadIds}
-              onOpenLead={onOpenLead}
-              onRunQuickAnalysis={onRunQuickAnalysis}
-              onOpenCreateDrawer={onOpenCreateDrawer}
-              onResetFilters={resetFilters}
-            />
-          </QueryErrorBoundary>
-
+        <VStack as="aside" className="forecast-performance-rail" gap={4} aria-label="Pipeline composition">
           <QueryErrorBoundary title="Pipeline health">
             <WeightedPipelineCard
-              leads={leads}
+              leads={searchScopedLeads}
               activeStageFilter={filters.stage}
               totalMatching={stats.total}
               activeCount={stats.activeCount}
@@ -339,7 +325,7 @@ export function DashboardView({
         </VStack>
       </section>
 
-      <section className="forecast-inspection-grid" aria-label="Pipeline calibration and team performance">
+      <section className="forecast-inspection-grid" aria-label="Pipeline calibration and priority account">
         <QueryErrorBoundary title="Pipeline Calibration">
           <Card className="forecast-calibration-card" aria-label="Pipeline trajectory and probability matrix">
             <CardHeader className="forecast-card-header">
@@ -360,7 +346,7 @@ export function DashboardView({
             </CardHeader>
             <CardContent>
               <PipelineForecastChart
-                leads={leads}
+                leads={scopedLeads}
                 intelligence={intelligence}
                 activeStageFilter={filters.stage}
                 onSelectStage={setStage}
@@ -370,19 +356,34 @@ export function DashboardView({
           </Card>
         </QueryErrorBoundary>
 
-        <VStack className="forecast-performance-rail" gap={2}>
-          <QueryErrorBoundary title="Salesperson Leaderboard">
-            <SalesLeaderboardPanel
-              performance={performance}
-              isLoading={performanceQuery.isPending}
-              windowLabel={windowLabel}
-              onOpenLogSale={() =>
-                onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
-              }
+        <VStack as="aside" className="forecast-performance-rail" gap={4} aria-label="Priority account review">
+          <QueryErrorBoundary title="Accounts needing attention">
+            <PrioritySpotlightCard
+              leads={scopedLeads}
+              totalLeadsCount={leads.length}
+              intelligence={intelligence}
+              analyzingLeadIds={analyzingLeadIds}
+              onOpenLead={onOpenLead}
+              onRunQuickAnalysis={onRunQuickAnalysis}
+              onOpenCreateDrawer={onOpenCreateDrawer}
+              onResetFilters={resetFilters}
             />
           </QueryErrorBoundary>
         </VStack>
       </section>
+
+      <QueryErrorBoundary title="Salesperson Leaderboard">
+        <SalesLeaderboardPanel
+          performance={performance}
+          isLoading={!invalidCustomRange && performanceQuery.isPending}
+          invalidRange={invalidCustomRange}
+          windowLabel={windowLabel}
+          onResetRange={() => setDateWindow("all")}
+          onOpenLogSale={() =>
+            onOpenPipelineLedger({ tab: "sales", openSaleForm: true })
+          }
+        />
+      </QueryErrorBoundary>
 
       <QueryErrorBoundary title="Pipeline Accounts Table">
         <PaginatedLeadsTable

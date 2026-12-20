@@ -2,6 +2,7 @@ import { existsSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 function cleanStaticAssetsPlugin(): Plugin {
   let isBuild = false;
@@ -28,7 +29,12 @@ function cleanStaticAssetsPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), cleanStaticAssetsPlugin()],
+  plugins: [react(), tailwindcss(), cleanStaticAssetsPlugin()],
+  resolve: {
+    alias: {
+      "@": resolve(__dirname, "./src"),
+    },
+  },
   server: {
     port: 5173,
     proxy: {

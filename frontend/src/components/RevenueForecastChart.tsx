@@ -1,4 +1,12 @@
-import { memo, useMemo, useState, type CSSProperties } from "react";
+import { memo, useMemo, useState } from "react";
+import {
+  EChartsAreaChart,
+} from "@/components/evilcharts/charts/echarts-area-chart";
+import {
+  EChartsComposedChart,
+  type ChartConfig,
+  type EChartsRenderer,
+} from "@/components/evilcharts/charts/echarts-composed-chart";
 import type { RevenueForecastResponse } from "../types/sales";
 import { PlusIcon } from "./Icons";
 
@@ -20,6 +28,31 @@ interface PlottedMonth {
   kind: "historical" | "forecast";
 }
 
+type RevenueChartRow = {
+  monthLabel: string;
+  isoMonth: string;
+  recorded: number | null;
+  projected: number | null;
+  trend: number;
+};
+
+type RevenueViewMode = "composed" | "area";
+
+const SHORT_MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
 function formatAxisCurrency(value: number): string {
   if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `$${Math.round(value / 1_000)}k`;
@@ -37,22 +70,8 @@ function formatExactCurrency(value: number): string {
 function formatShortMonth(ym: string): string {
   const [year, month] = ym.split("-");
   const idx = Number(month) - 1;
-  const names = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
   if (!Number.isFinite(idx) || idx < 0 || idx > 11 || !year) return ym;
-  return `${names[idx]} '${year.slice(-2)}`;
+  return `${SHORT_MONTH_NAMES[idx]} '${year.slice(-2)}`;
 }
 
 export const RevenueForecastChart = memo(function RevenueForecastChart({
@@ -66,7 +85,8 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
   onSeedSamples,
   onOpenLogSale,
 }: RevenueForecastChartProps) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [viewMode, setViewMode] = useState<RevenueViewMode>("composed");
+  const [renderer, setRenderer] = useState<EChartsRenderer>("canvas");
 
   const series = useMemo<PlottedMonth[]>(() => {
     if (!forecast) return [];
@@ -82,21 +102,81 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
     ];
   }, [forecast]);
 
-  if (loading) {
-    return (
-      <div style={{ padding: "8px 0" }}>
-        <div className="skeleton" style={{ height: 220, width: "100%" }} />
-      </div>
-    );
-  }
+  const chartData = useMemo<RevenueChartRow[]>(
+    () =>
+      series.map((pt) => ({
+        monthLabel: formatShortMonth(pt.month),
+        isoMonth: pt.month,
+        recorded: pt.kind === "historical" ? pt.revenue : null,
+        projected: pt.kind === "forecast" ? pt.revenue : null,
+        trend: pt.revenue,
+      })),
+    [series]
+  );
 
-  if (!forecast || series.length === 0) {
+  const historicalTotal = useMemo(() => {
+    if (!forecast) return 0;
+    return forecast.historical_data.reduce((sum, pt) => sum + pt.revenue, 0);
+  }, [forecast]);
+
+  const forecastLabel = forecast
+    ? `${forecast.model} (${forecast.forecast_months}M)`
+    : `Forecast (${months}M)`;
+
+  const composedConfig = useMemo<ChartConfig>(
+    () => ({
+      recorded: {
+        label: "Recorded revenue",
+        colors: {
+          light: ["#28334A", "#64748B"],
+          dark: ["#94B8CD", "#1C3B4D"],
+        },
+      },
+      projected: {
+        label: forecastLabel,
+        colors: {
+          light: ["#114A63", "#1E6B8A"],
+          dark: ["#2DD4BF", "#0E7490"],
+        },
+      },
+      trend: {
+        label: "Trajectory",
+        colors: {
+          light: ["#F26B1D"],
+          dark: ["#FF8A3D"],
+        },
+      },
+    }),
+    [forecastLabel]
+  );
+
+  const areaConfig = useMemo<ChartConfig>(
+    () => ({
+      recorded: {
+        label: "Recorded revenue",
+        colors: {
+          light: ["#28334A", "#64748B"],
+          dark: ["#38BDF8", "#0E7490"],
+        },
+      },
+      projected: {
+        label: forecastLabel,
+        colors: {
+          light: ["#114A63", "#1E6B8A"],
+          dark: ["#2DD4BF", "#0F766E"],
+        },
+      },
+    }),
+    [forecastLabel]
+  );
+
+  if (!loading && (!forecast || series.length === 0)) {
     return (
       <div className="revenue-empty-box">
-        <div style={{ maxWidth: 480 }}>
+        <div className="max-w-[480px]">
           <h3
+            className="m-0 mb-1.5 font-semibold"
             style={{
-              margin: "0 0 6px",
               fontSize: "var(--text-md)",
               color: "var(--ink-primary)",
             }}
@@ -106,17 +186,16 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
               : `${loggedMonthsCount} of 3 required months logged`}
           </h3>
           <p
+            className="m-0 mb-4 leading-relaxed"
             style={{
-              margin: "0 0 16px",
               fontSize: "var(--text-sm)",
               color: "var(--ink-secondary)",
-              lineHeight: 1.55,
             }}
           >
             {forecastError ||
               "Linear Regression revenue forecasting unlocks automatically once sales records span at least 3 calendar months."}
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -141,318 +220,205 @@ export const RevenueForecastChart = memo(function RevenueForecastChart({
     );
   }
 
-  const maxRevenue = Math.max(1, ...series.map((pt) => pt.revenue));
-  const yCeiling = Math.ceil((maxRevenue * 1.15) / 1000) * 1000 || 1000;
-
-  const plotLeft = 58;
-  const plotRight = 626;
-  const plotTop = 24;
-  const plotBottom = 204;
-  const plotW = plotRight - plotLeft;
-  const plotH = plotBottom - plotTop;
-  const slotW = plotW / series.length;
-  const barW = Math.min(34, Math.max(10, slotW * 0.56));
-
-  const mapX = (index: number) => plotLeft + slotW * index + slotW / 2;
-  const mapY = (value: number) =>
-    plotBottom - (Math.max(0, value) / yCeiling) * plotH;
-
-  const historicalCount = forecast.historical_data.length;
-  const splitX =
-    historicalCount > 0 && historicalCount < series.length
-      ? plotLeft + slotW * historicalCount
-      : null;
-
-  const historicalPath = series
-    .slice(0, historicalCount)
-    .map((pt, idx) => `${idx === 0 ? "M" : "L"} ${mapX(idx)} ${mapY(pt.revenue)}`)
-    .join(" ");
-
-  const forecastStartIdx = Math.max(0, historicalCount - 1);
-  const forecastPath = series
-    .slice(forecastStartIdx)
-    .map(
-      (pt, offset) =>
-        `${offset === 0 ? "M" : "L"} ${mapX(forecastStartIdx + offset)} ${mapY(pt.revenue)}`
-    )
-    .join(" ");
-
-  const hoveredPoint =
-    hoveredIndex !== null && series[hoveredIndex] ? series[hoveredIndex] : null;
-
-  const labelStep = series.length > 10 ? 2 : 1;
-  const animKey = `${forecast.forecast_months}-${series.length}-${Math.round(forecast.total_predicted_revenue)}`;
-
   return (
-    <div style={{ position: "relative" }}>
-      <div className="revenue-chart-meta">
-        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: 2,
-                background: "var(--chart-actual)",
-                display: "inline-block",
-              }}
-            />
-            Recorded revenue
-          </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: 2,
-                background: "var(--chart-forecast-fill)",
-                border: "1.5px dashed var(--chart-forecast)",
-                display: "inline-block",
-              }}
-            />
-            {forecast.model} ({forecast.forecast_months}M)
-          </span>
+    <div className="relative flex flex-col gap-3">
+      <div className="revenue-chart-meta mb-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="panel-tabs" role="group" aria-label="Chart view mode">
+            <button
+              type="button"
+              className={`panel-tab ${viewMode === "composed" ? "is-active" : ""}`}
+              aria-pressed={viewMode === "composed"}
+              style={{ height: 26, padding: "0 10px" }}
+              onClick={() => setViewMode("composed")}
+            >
+              Bars + Trend
+            </button>
+            <button
+              type="button"
+              className={`panel-tab ${viewMode === "area" ? "is-active" : ""}`}
+              aria-pressed={viewMode === "area"}
+              style={{ height: 26, padding: "0 10px" }}
+              onClick={() => setViewMode("area")}
+            >
+              Area Trajectory
+            </button>
+          </div>
         </div>
 
-        <div className="panel-tabs" role="group" aria-label="Forecast horizon">
-          {[3, 6, 12].map((horizon) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="panel-tabs" role="group" aria-label="Chart renderer">
             <button
-              key={horizon}
               type="button"
-              className={`panel-tab ${months === horizon ? "is-active" : ""}`}
-              aria-pressed={months === horizon}
-              style={{ height: 26, padding: "0 10px" }}
-              onClick={() => onChangeMonths(horizon)}
+              className={`panel-tab ${renderer === "canvas" ? "is-active" : ""}`}
+              aria-pressed={renderer === "canvas"}
+              style={{ height: 26, padding: "0 9px" }}
+              onClick={() => setRenderer("canvas")}
             >
-              {horizon}M
+              Canvas
             </button>
-          ))}
+            <button
+              type="button"
+              className={`panel-tab ${renderer === "svg" ? "is-active" : ""}`}
+              aria-pressed={renderer === "svg"}
+              style={{ height: 26, padding: "0 9px" }}
+              onClick={() => setRenderer("svg")}
+            >
+              SVG
+            </button>
+          </div>
+
+          <div className="panel-tabs" role="group" aria-label="Forecast horizon">
+            {[3, 6, 12].map((horizon) => (
+              <button
+                key={horizon}
+                type="button"
+                className={`panel-tab ${months === horizon ? "is-active" : ""}`}
+                aria-pressed={months === horizon}
+                style={{ height: 26, padding: "0 10px" }}
+                onClick={() => onChangeMonths(horizon)}
+              >
+                {horizon}M
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <svg
-        key={animKey}
-        width="100%"
-        viewBox="0 0 644 236"
-        role="img"
-        aria-label="Monthly historical sales revenue and Linear Regression forecast chart"
-        style={{ display: "block", overflow: "visible" }}
-      >
-        {[0, 0.33, 0.66, 1].map((ratio, idx) => {
-          const val = yCeiling * ratio;
-          const y = mapY(val);
-          return (
-            <g key={idx}>
-              <line
-                x1={plotLeft}
-                y1={y}
-                x2={plotRight}
-                y2={y}
-                stroke={idx === 0 ? "var(--border-strong)" : "var(--chart-grid)"}
-                strokeWidth={idx === 0 ? "1.2" : "1"}
-              />
-              <text
-                x={plotLeft - 8}
-                y={y + 3.5}
-                textAnchor="end"
-                fontSize="10"
-                fill="var(--chart-axis)"
-                style={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {formatAxisCurrency(val)}
-              </text>
-            </g>
-          );
-        })}
-
-        {splitX !== null && (
-          <g className="talmo-chart-split">
-            <line
-              x1={splitX}
-              y1={plotTop}
-              x2={splitX}
-              y2={plotBottom}
-              stroke="var(--border-strong)"
-              strokeDasharray="3 3"
-              strokeWidth="1.2"
+      {viewMode === "composed" ? (
+        <EChartsComposedChart
+          data={chartData}
+          config={composedConfig}
+          renderer={renderer}
+          xDataKey="monthLabel"
+          curveType="monotone"
+          isLoading={loading}
+          className="h-[310px] w-full"
+        >
+          <EChartsComposedChart.Grid />
+          <EChartsComposedChart.XAxis dataKey="monthLabel" />
+          <EChartsComposedChart.YAxis tickFormatter={formatAxisCurrency} />
+          <EChartsComposedChart.Legend
+            variant="rounded-square"
+            align="left"
+            verticalAlign="top"
+            isClickable
+          />
+          <EChartsComposedChart.Tooltip
+            variant="frosted-glass"
+            roundness="lg"
+            valueFormatter={(v) => formatExactCurrency(v)}
+          />
+          <EChartsComposedChart.Bar
+            dataKey="recorded"
+            variant="gradient"
+            radius={6}
+            isClickable
+            barProps={{ stack: "revenue" }}
+          />
+          <EChartsComposedChart.Bar
+            dataKey="projected"
+            variant="hatched"
+            radius={6}
+            isClickable
+            barProps={{ stack: "revenue" }}
+          />
+          <EChartsComposedChart.Line
+            dataKey="trend"
+            strokeVariant="animated-dashed"
+            curveType="monotone"
+            connectNulls
+            glow
+          >
+            <EChartsComposedChart.Dot variant="border" />
+            <EChartsComposedChart.ActiveDot variant="ping" />
+          </EChartsComposedChart.Line>
+          {series.length > 8 && (
+            <EChartsComposedChart.Brush
+              height={32}
+              formatLabel={(val) => val}
             />
-            <text
-              x={splitX + 8}
-              y={plotTop + 11}
-              fontSize="9.5"
-              fontWeight="600"
-              fill="var(--accent-ink)"
-            >
-              Projected window
-            </text>
-          </g>
-        )}
-
-        {hoveredIndex !== null && series[hoveredIndex] && (
-          <line
-            x1={mapX(hoveredIndex)}
-            y1={plotTop}
-            x2={mapX(hoveredIndex)}
-            y2={plotBottom}
-            stroke="var(--border-strong)"
-            strokeDasharray="2 2"
-            strokeWidth="1"
-            pointerEvents="none"
+          )}
+        </EChartsComposedChart>
+      ) : (
+        <EChartsAreaChart
+          data={chartData}
+          config={areaConfig}
+          renderer={renderer}
+          xDataKey="monthLabel"
+          curveType="monotone"
+          enableHoverReveal
+          isLoading={loading}
+          className="h-[300px] w-full"
+        >
+          <EChartsAreaChart.Grid />
+          <EChartsAreaChart.XAxis dataKey="monthLabel" />
+          <EChartsAreaChart.YAxis tickFormatter={formatAxisCurrency} />
+          <EChartsAreaChart.Legend
+            variant="rounded-square"
+            align="left"
+            verticalAlign="top"
+            isClickable
           />
-        )}
-
-        {series.map((pt, idx) => {
-          const cx = mapX(idx);
-          const y = mapY(pt.revenue);
-          const height = Math.max(2, plotBottom - y);
-          const isForecast = pt.kind === "forecast";
-          const isHovered = hoveredIndex === idx;
-          const barStyle = {
-            "--bar-delay": `${Math.min(idx, 12) * 24}ms`,
-          } as CSSProperties;
-
-          return (
-            <g
-              key={`${pt.month}-${pt.kind}`}
-              style={{ cursor: "pointer" }}
-              onMouseEnter={() => setHoveredIndex(idx)}
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              <rect
-                x={plotLeft + slotW * idx}
-                y={plotTop}
-                width={slotW}
-                height={plotH}
-                fill="transparent"
-              />
-              <rect
-                x={cx - barW / 2}
-                y={y}
-                width={barW}
-                height={height}
-                rx="3"
-                className="talmo-chart-bar"
-                style={barStyle}
-                fill={
-                  isForecast
-                    ? isHovered
-                      ? "var(--chart-forecast-hover)"
-                      : "var(--chart-forecast-fill)"
-                    : isHovered
-                      ? "var(--chart-actual-bar-hover)"
-                      : "var(--chart-actual-bar)"
-                }
-                stroke={isForecast ? "var(--chart-forecast)" : "none"}
-                strokeWidth={isForecast ? "1.4" : "0"}
-                strokeDasharray={isForecast ? "4 3" : undefined}
-              />
-              {idx % labelStep === 0 && (
-                <text
-                  x={cx}
-                  y={plotBottom + 16}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fontWeight={isHovered ? "700" : "500"}
-                  fill={isForecast ? "var(--accent-ink)" : "var(--chart-axis)"}
-                >
-                  {formatShortMonth(pt.month)}
-                </text>
-              )}
-            </g>
-          );
-        })}
-
-        {historicalPath && (
-          <path
-            d={historicalPath}
-            pathLength={1}
-            className="talmo-chart-line-draw"
-            fill="none"
-            stroke="var(--chart-actual)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            pointerEvents="none"
+          <EChartsAreaChart.Tooltip
+            variant="frosted-glass"
+            roundness="lg"
+            valueFormatter={(v) => formatExactCurrency(v)}
           />
-        )}
-
-        {forecastPath && (
-          <path
-            d={forecastPath}
-            className="talmo-chart-forecast-draw"
-            fill="none"
-            stroke="var(--chart-forecast)"
-            strokeWidth="2.2"
-            strokeDasharray="5 4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            pointerEvents="none"
+          <EChartsAreaChart.Area
+            dataKey="recorded"
+            variant="gradient"
+            strokeVariant="solid"
+            strokeWidth={2}
+            connectNulls={false}
           />
-        )}
+          <EChartsAreaChart.Area
+            dataKey="projected"
+            variant="hatched"
+            strokeVariant="dashed"
+            strokeWidth={2}
+            connectNulls={false}
+          />
+          {series.length > 8 && (
+            <EChartsAreaChart.Brush
+              height={32}
+              formatLabel={(val) => val}
+            />
+          )}
+        </EChartsAreaChart>
+      )}
 
-        {series.map((pt, idx) => {
-          const cx = mapX(idx);
-          const cy = mapY(pt.revenue);
-          const isForecast = pt.kind === "forecast";
-          const isHovered = hoveredIndex === idx;
-          const dotStyle = {
-            "--dot-delay": `${Math.min(idx, 12) * 24 + 140}ms`,
-          } as CSSProperties;
-
-          return (
-            <g key={`dot-${pt.month}-${pt.kind}`} pointerEvents="none">
-              {isHovered && (
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={9}
-                  fill="none"
-                  stroke={isForecast ? "var(--chart-forecast)" : "var(--chart-actual)"}
-                  strokeWidth="1.2"
-                  opacity="0.35"
-                />
-              )}
-              <circle
-                cx={cx}
-                cy={cy}
-                r={isHovered ? 5.5 : 3.6}
-                className="talmo-chart-dot"
-                style={dotStyle}
-                fill={isForecast ? "var(--bg-surface)" : "var(--chart-actual)"}
-                stroke={isForecast ? "var(--chart-forecast)" : "var(--bg-surface)"}
-                strokeWidth="1.8"
-              />
-            </g>
-          );
-        })}
-      </svg>
-
-      {hoveredPoint && (
+      {!loading && forecast && (
         <div
-          className="talmo-chart-tooltip"
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t pt-3 text-xs"
           style={{
-            position: "absolute",
-            right: 8,
-            top: 38,
-            background: "var(--chart-tooltip-bg)",
-            color: "var(--chart-tooltip-fg)",
-            border: "1px solid var(--border-strong)",
-            padding: "8px 11px",
-            borderRadius: "var(--radius-md)",
-            fontSize: "var(--text-xs)",
-            pointerEvents: "none",
-            boxShadow: "var(--shadow-popover)",
+            borderColor: "var(--border-hairline)",
+            color: "var(--ink-secondary)",
           }}
         >
-          <div style={{ fontWeight: 700 }}>{formatShortMonth(hoveredPoint.month)}</div>
-          <div className="tabular" style={{ marginTop: 2, fontWeight: 700 }}>
-            {formatExactCurrency(hoveredPoint.revenue)}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span className="inline-flex items-baseline gap-1.5">
+              <span>Historical total</span>
+              <strong
+                className="tabular-nums font-semibold"
+                style={{ color: "var(--ink-primary)" }}
+              >
+                {formatExactCurrency(historicalTotal)}
+              </strong>
+            </span>
+            <span className="inline-flex items-baseline gap-1.5">
+              <span>Projected ({forecast.forecast_months}M)</span>
+              <strong
+                className="tabular-nums font-semibold"
+                style={{ color: "var(--accent-ink)" }}
+              >
+                {formatExactCurrency(forecast.total_predicted_revenue)}
+              </strong>
+            </span>
           </div>
-          <div style={{ opacity: 0.78, marginTop: 2 }}>
-            {hoveredPoint.kind === "forecast"
-              ? "Linear Regression projection"
-              : "Recorded monthly revenue"}
-          </div>
+          <span className="tabular-nums" style={{ color: "var(--ink-muted)" }}>
+            Model: {forecast.model}
+          </span>
         </div>
       )}
     </div>

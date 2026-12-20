@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type DragEvent } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import {
   LEAD_STATUSES,
   type Lead,
@@ -35,12 +36,12 @@ interface DirectoryViewProps {
 type SortKey = "company" | "stage" | "analysis" | "score" | "probability";
 
 const STAGE_DOT_COLOR: Record<string, string> = {
-  New: "var(--signal-neutral)",
-  Contacted: "var(--signal-info)",
-  Qualified: "var(--accent)",
-  Proposal: "var(--signal-caution)",
-  Won: "var(--signal-positive)",
-  Lost: "var(--signal-critical)",
+  New: "var(--stage-new-dot)",
+  Contacted: "var(--stage-contacted-dot)",
+  Qualified: "var(--stage-qualified-dot)",
+  Proposal: "var(--stage-proposal-dot)",
+  Won: "var(--stage-won-dot)",
+  Lost: "var(--stage-lost-dot)",
 };
 
 function escapeCsv(value: string | number | null | undefined): string {
@@ -51,9 +52,47 @@ function escapeCsv(value: string | number | null | undefined): string {
   return str;
 }
 
-function stageClass(status: string): string {
-  return `stage-badge stage-${status.toLowerCase().replace(/\s+/g, "-")}`;
-}
+const STAGE_TONE: Record<
+  string,
+  { bg: string; color: string; border: string; dot: string }
+> = {
+  New: {
+    bg: "var(--signal-neutral-bg)",
+    color: "var(--signal-neutral)",
+    border: "var(--signal-neutral-border)",
+    dot: "var(--stage-new-dot)",
+  },
+  Contacted: {
+    bg: "var(--signal-neutral-bg)",
+    color: "var(--ink-primary)",
+    border: "var(--border-strong)",
+    dot: "var(--stage-contacted-dot)",
+  },
+  Qualified: {
+    bg: "var(--signal-info-bg)",
+    color: "var(--signal-info)",
+    border: "var(--signal-info-border)",
+    dot: "var(--stage-qualified-dot)",
+  },
+  Proposal: {
+    bg: "var(--accent-tint)",
+    color: "var(--accent-ink)",
+    border: "var(--accent-tint-border)",
+    dot: "var(--stage-proposal-dot)",
+  },
+  Won: {
+    bg: "var(--signal-positive-bg)",
+    color: "var(--signal-positive)",
+    border: "var(--signal-positive-border)",
+    dot: "var(--stage-won-dot)",
+  },
+  Lost: {
+    bg: "var(--signal-critical-bg)",
+    color: "var(--signal-critical)",
+    border: "var(--signal-critical-border)",
+    dot: "var(--stage-lost-dot)",
+  },
+};
 
 function priorityClass(priority: string): string {
   const norm = priority.toLowerCase();
@@ -166,6 +205,33 @@ export function DirectoryView({
       setSortKey(nextKey);
       setSortDir(nextKey === "company" || nextKey === "stage" ? "asc" : "desc");
     }
+  };
+
+  const renderSortHeader = (key: SortKey, label: string) => {
+    const isSorted = sortKey === key;
+    const ariaSort: "ascending" | "descending" | "none" = isSorted
+      ? sortDir === "asc"
+        ? "ascending"
+        : "descending"
+      : "none";
+
+    return (
+      <th className="is-sortable" aria-sort={ariaSort}>
+        <button
+          type="button"
+          className="table-sort-btn"
+          onClick={() => toggleSort(key)}
+        >
+          <span>{label}</span>
+          {isSorted &&
+            (sortDir === "asc" ? (
+              <ArrowUp size={12} aria-hidden="true" />
+            ) : (
+              <ArrowDown size={12} aria-hidden="true" />
+            ))}
+        </button>
+      </th>
+    );
   };
 
   const handleMoveStage = async (lead: Lead, nextStage: string) => {
@@ -603,6 +669,7 @@ export function DirectoryView({
                   <button
                     key={st}
                     type="button"
+                    aria-pressed={stageFilter === st}
                     className={`filter-pill ${stageFilter === st ? "is-active" : ""}`}
                     onClick={() => setStageFilter(st)}
                   >
@@ -623,22 +690,12 @@ export function DirectoryView({
             <table className="data-table">
               <thead>
                 <tr>
-                  <th className="is-sortable" onClick={() => toggleSort("company")}>
-                    Account {sortKey === "company" ? (sortDir === "asc" ? "↑" : "↓") : ""}
-                  </th>
+                  {renderSortHeader("company", "Account")}
                   <th>Contact &amp; Channels</th>
-                  <th className="is-sortable" onClick={() => toggleSort("stage")}>
-                    Stage {sortKey === "stage" ? (sortDir === "asc" ? "↑" : "↓") : ""}
-                  </th>
-                  <th className="is-sortable" onClick={() => toggleSort("analysis")}>
-                    AI Intel {sortKey === "analysis" ? (sortDir === "asc" ? "↑" : "↓") : ""}
-                  </th>
-                  <th className="is-sortable" onClick={() => toggleSort("score")}>
-                    Lead Score {sortKey === "score" ? (sortDir === "asc" ? "↑" : "↓") : ""}
-                  </th>
-                  <th className="is-sortable" onClick={() => toggleSort("probability")}>
-                    ML Conv. Prob. {sortKey === "probability" ? (sortDir === "asc" ? "↑" : "↓") : ""}
-                  </th>
+                  {renderSortHeader("stage", "Stage")}
+                  {renderSortHeader("analysis", "AI Intel")}
+                  {renderSortHeader("score", "Lead Score")}
+                  {renderSortHeader("probability", "ML Conv. Prob.")}
                   <th style={{ textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
@@ -691,21 +748,62 @@ export function DirectoryView({
                       </td>
 
                       <td>
-                        <select
-                          aria-label={`Pipeline stage for ${lead.company_name}`}
-                          className="stage-select"
-                          value={lead.status}
-                          onChange={(e) => void handleMoveStage(lead, e.target.value)}
-                        >
-                          {LEAD_STATUSES.map((st) => (
-                            <option key={st} value={st}>
-                              {st}
-                            </option>
-                          ))}
-                        </select>
-                        <div style={{ marginTop: 4 }}>
-                          <span className={stageClass(lead.status)}>{lead.status}</span>
-                        </div>
+                        {(() => {
+                          const tone = STAGE_TONE[lead.status] ?? STAGE_TONE.New;
+                          return (
+                            <div
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 6,
+                                paddingLeft: 9,
+                                borderRadius: "var(--radius-pill)",
+                                border: `1px solid ${tone.border}`,
+                                backgroundColor: tone.bg,
+                                color: tone.color,
+                              }}
+                            >
+                              <span
+                                aria-hidden="true"
+                                style={{
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: "50%",
+                                  backgroundColor: tone.dot,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <select
+                                aria-label={`Pipeline stage for ${lead.company_name}`}
+                                className="stage-select"
+                                style={{
+                                  border: "none",
+                                  backgroundColor: "transparent",
+                                  color: "inherit",
+                                  paddingLeft: 0,
+                                  paddingRight: 8,
+                                  height: 26,
+                                  cursor: "pointer",
+                                }}
+                                value={lead.status}
+                                onChange={(e) => void handleMoveStage(lead, e.target.value)}
+                              >
+                                {LEAD_STATUSES.map((st) => (
+                                  <option
+                                    key={st}
+                                    value={st}
+                                    style={{
+                                      backgroundColor: "var(--bg-surface)",
+                                      color: "var(--ink-primary)",
+                                    }}
+                                  >
+                                    {st}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       <td>

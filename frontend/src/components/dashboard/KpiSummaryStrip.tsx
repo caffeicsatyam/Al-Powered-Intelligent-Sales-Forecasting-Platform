@@ -72,16 +72,24 @@ export function KpiSummaryStrip({
     );
   }
 
+  const hasEnoughHistory = loggedMonthsCount >= 3;
+  const remainingMonths = Math.max(0, 3 - loggedMonthsCount);
   const projectedValue =
     forecast && animatedProjected !== null
       ? formatCompactCurrency(animatedProjected)
-      : "Forecast pending";
+      : hasEnoughHistory
+        ? "Updating model…"
+        : "Forecast pending";
   const forecastLabel = forecast
     ? `${forecastMonths}-month modelled revenue`
-    : `Record ${Math.max(0, 3 - loggedMonthsCount)} more month${Math.max(0, 3 - loggedMonthsCount) === 1 ? "" : "s"} to model revenue`;
+    : hasEnoughHistory
+      ? `${forecastMonths}-month forecast recalculating`
+      : `Record ${remainingMonths} more month${remainingMonths === 1 ? "" : "s"} to model revenue`;
   const forecastDetail = forecast
     ? `${forecast.model} uses ${forecast.historical_data.length} months of closed revenue.`
-    : `${loggedMonthsCount} of 3 minimum months are available. Keep logging closed revenue to unlock the model.`;
+    : hasEnoughHistory
+      ? `Linear Regression is recalculating across ${loggedMonthsCount} months of closed revenue.`
+      : `${loggedMonthsCount} of 3 minimum months are available. Keep logging closed revenue to unlock the model.`;
 
   return (
     <Card className="forecast-decision-deck" aria-label="Forecast decision briefing">
@@ -102,7 +110,7 @@ export function KpiSummaryStrip({
             <span className="forecast-decision-kicker" id="forecast-outlook-heading">
               {forecastLabel}
             </span>
-            <span className={forecast ? "forecast-decision-value tabular" : "forecast-decision-value is-pending"}>
+            <span className={forecast ? "forecast-decision-value tabular" : "forecast-decision-value tabular is-pending"}>
               {projectedValue}
             </span>
             <p className="forecast-decision-detail">{forecastDetail}</p>
@@ -128,7 +136,7 @@ export function KpiSummaryStrip({
               <span>{wonCount} won · {totalLeads} accounts in view</span>
             </div>
             <div className="forecast-evidence-item">
-              <dt><ArrowUpRight size={15} aria-hidden="true" /> Model confidence</dt>
+              <dt><ArrowUpRight size={15} aria-hidden="true" /> Avg. conversion prob.</dt>
               <dd className="tabular">
                 {meanProb !== null && animatedMeanProb !== null
                   ? `${animatedMeanProb.toFixed(0)}%`

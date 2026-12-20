@@ -1,17 +1,34 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowRight, Menu, X } from "lucide-react";
+import {
+  ArrowRight,
+  Home,
+  Layers,
+  LayoutGrid,
+  Menu,
+  Moon,
+  SlidersHorizontal,
+  Sun,
+  TrendingUp,
+  User,
+  X,
+} from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 import type { WorkspaceView } from "../types/sales";
 import { BrandEmblem } from "./Icons";
-import { ThemeToggle } from "./ThemeToggle";
 import { ForecastSpecimenCard } from "./landing/ForecastSpecimenCard";
+import { HeroSection } from "./landing/HeroSection";
 import { ScoringCalibrationSection } from "./landing/ScoringCalibrationSection";
 import { WorkspacePreviewSection } from "./landing/WorkspacePreviewSection";
-import { ARCHITECTURE_SPECS, WORKFLOW_STAGES } from "./landing/landingData";
+import {
+  PLATFORM_CAPABILITIES,
+  WORKFLOW_STAGES,
+  computeSampleForecast,
+} from "./landing/landingData";
 
 interface LandingPageProps {
   apiStatus: "checking" | "online" | "degraded";
@@ -24,16 +41,21 @@ interface LandingPageProps {
 }
 
 const API_STATUS_COPY: Record<LandingPageProps["apiStatus"], string> = {
-  online: "API online",
-  checking: "Checking API",
-  degraded: "Preview mode",
+  online: "Workspace ready",
+  checking: "Preparing workspace",
+  degraded: "Interactive preview",
 };
 
-const NAV_LINKS: Array<{ id: string; label: string }> = [
-  { id: "scoring", label: "Scoring" },
-  { id: "workflow", label: "Workflow" },
-  { id: "workspace", label: "Workspace" },
-  { id: "architecture", label: "Architecture" },
+const NAV_LINKS: Array<{
+  id: string;
+  label: string;
+  Icon: typeof Home;
+}> = [
+  { id: "home", label: "Overview", Icon: Home },
+  { id: "forecast", label: "Forecast", Icon: TrendingUp },
+  { id: "scoring", label: "Scoring", Icon: SlidersHorizontal },
+  { id: "workflow", label: "Workflow", Icon: Layers },
+  { id: "workspace", label: "Workspace", Icon: LayoutGrid },
 ];
 
 export function LandingPage({
@@ -45,9 +67,14 @@ export function LandingPage({
   onEnterWorkspace,
   onOpenLogin,
 }: LandingPageProps) {
+  const { setThemeMode } = useTheme();
+  const [landingTone, setLandingTone] = useState<"dark" | "light">("dark");
+  const [activeNavId, setActiveNavId] = useState<string>("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [workEmail, setWorkEmail] = useState(operatorEmail ?? "");
   const [emailError, setEmailError] = useState<string | null>(null);
+
+  const sampleForecast = useMemo(() => computeSampleForecast(3), []);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -57,12 +84,42 @@ export function LandingPage({
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const sectionIds = NAV_LINKS.map((item) => item.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveNavId(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -55% 0px", threshold: [0.15, 0.4] }
+    );
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const scrollToSection = (sectionId: string) => {
     setMenuOpen(false);
+    setActiveNavId(sectionId);
     document.getElementById(sectionId)?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
+  };
+
+  const toggleLandingTheme = () => {
+    const nextTone = landingTone === "dark" ? "light" : "dark";
+    setLandingTone(nextTone);
+    setThemeMode(nextTone);
   };
 
   const handleHeroSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -77,7 +134,9 @@ export function LandingPage({
       return;
     }
     if (!trimmed.includes("@") || !trimmed.includes(".")) {
-      setEmailError("Enter a valid work email address, or leave blank to open sign-in.");
+      setEmailError(
+        "Enter a valid work email address, or leave blank to open sign-in."
+      );
       return;
     }
     setEmailError(null);
@@ -90,7 +149,11 @@ export function LandingPage({
       : `${API_STATUS_COPY[apiStatus]} · Sample dataset ready`;
 
   return (
-    <div className="salesgenie-landing">
+    <div
+      className={`salesgenie-landing ${
+        landingTone === "light" ? "is-daylight" : "is-cosmic-dark"
+      }`}
+    >
       <header className="landing-masthead">
         <div className="landing-container landing-masthead-inner">
           <button
@@ -99,49 +162,90 @@ export function LandingPage({
             onClick={() => scrollToSection("home")}
             aria-label="SalesGenie AI home"
           >
-            <BrandEmblem size={30} />
+            <BrandEmblem size={30} variant="cosmic" />
             <span className="landing-brand-name">SalesGenie AI</span>
           </button>
 
           <nav className="landing-nav-links" aria-label="Primary navigation">
-            {NAV_LINKS.map((item) => (
+            {NAV_LINKS.map(({ id, label, Icon }) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
-                onClick={() => scrollToSection(item.id)}
+                className={activeNavId === id ? "is-active" : ""}
+                onClick={() => scrollToSection(id)}
               >
-                {item.label}
+                <Icon size={14} aria-hidden="true" />
+                <span>{label}</span>
               </button>
             ))}
           </nav>
 
           <div className="landing-nav-actions">
-            <ThemeToggle compact />
             <button
               type="button"
               className="landing-login-link"
-              onClick={onOpenLogin}
-            >
-              {operatorEmail ? operatorEmail : "Sign in"}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
               onClick={() =>
                 operatorEmail ? onEnterWorkspace("dashboard") : onOpenLogin()
               }
             >
-              Open workspace
-              <ArrowRight size={14} aria-hidden="true" />
+              Open dashboard
+            </button>
+
+            <button
+              type="button"
+              className="landing-theme-circle"
+              onClick={toggleLandingTheme}
+              aria-label={
+                landingTone === "dark"
+                  ? "Switch to light surface"
+                  : "Switch to dark cosmic surface"
+              }
+              title={
+                landingTone === "dark"
+                  ? "Switch to light surface"
+                  : "Switch to dark cosmic surface"
+              }
+            >
+              {landingTone === "dark" ? (
+                <Sun size={15} aria-hidden="true" />
+              ) : (
+                <Moon size={15} aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="landing-signin-pill"
+              onClick={onOpenLogin}
+            >
+              <User size={14} aria-hidden="true" />
+              <span>{operatorEmail ? operatorEmail : "Sign in"}</span>
             </button>
           </div>
 
           <HStack gap={2} vAlign="center" className="landing-mobile-controls">
-            <ThemeToggle compact />
+            <button
+              type="button"
+              className="landing-theme-circle"
+              onClick={toggleLandingTheme}
+              aria-label={
+                landingTone === "dark"
+                  ? "Switch to light surface"
+                  : "Switch to dark cosmic surface"
+              }
+            >
+              {landingTone === "dark" ? (
+                <Sun size={15} aria-hidden="true" />
+              ) : (
+                <Moon size={15} aria-hidden="true" />
+              )}
+            </button>
             <button
               type="button"
               className="landing-menu-btn"
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                menuOpen ? "Close navigation menu" : "Open navigation menu"
+              }
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
             >
@@ -152,13 +256,13 @@ export function LandingPage({
 
         {menuOpen && (
           <nav className="landing-mobile-menu" aria-label="Mobile navigation">
-            {NAV_LINKS.map((item) => (
+            {NAV_LINKS.map(({ id, label }) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
-                onClick={() => scrollToSection(item.id)}
+                onClick={() => scrollToSection(id)}
               >
-                {item.label}
+                {label}
               </button>
             ))}
             <Divider variant="subtle" />
@@ -180,76 +284,72 @@ export function LandingPage({
       </header>
 
       <main>
-        <section id="home" className="landing-hero" aria-labelledby="landing-hero-title">
-          <div className="landing-container landing-hero-grid">
+        <HeroSection
+          apiStatus={apiStatus}
+          leadCount={leadCount}
+          scoredCount={scoredCount}
+          totalClosedSample={sampleForecast.totalClosed}
+          operatorEmail={operatorEmail}
+          workEmail={workEmail}
+          emailError={emailError}
+          onWorkEmailChange={setWorkEmail}
+          onClearEmailError={() => setEmailError(null)}
+          onSubmitEmail={handleHeroSubmit}
+          onEnterWorkspace={onEnterWorkspace}
+          onOpenLogin={onOpenLogin}
+          onScrollToSection={scrollToSection}
+        />
+
+        <section
+          id="forecast"
+          className="landing-band"
+          aria-labelledby="forecast-heading"
+        >
+          <div className="landing-container landing-forecast-grid">
             <VStack gap={4} className="landing-hero-copy">
               <div className="landing-status-line" role="status" aria-live="polite">
                 <i className={`landing-status-dot is-${apiStatus}`} aria-hidden="true" />
                 <span className="mono tabular">{statusMeta}</span>
               </div>
 
-              <Heading level={1} id="landing-hero-title" className="landing-hero-title">
+              <Heading level={2} id="forecast-heading" className="landing-section-title">
                 Call the quarter from closed revenue, not pipeline guesswork
               </Heading>
 
-              <Text as="p" color="secondary" className="landing-hero-sub">
-                SalesGenie AI pairs Linear Regression revenue modelling with
-                5-factor RandomForest conversion scoring, company intelligence
-                briefs, call transcription, and HubSpot sync.
+              <Text as="p" color="secondary" className="landing-section-lead">
+                SalesGenie AI pairs closed-deal revenue forecasting with
+                5-factor conversion scoring, company intelligence briefs, call
+                transcription, and HubSpot sync.
               </Text>
 
-              <form
-                className="landing-email-launcher"
-                onSubmit={handleHeroSubmit}
-                noValidate
-              >
-                <input
-                  type="email"
-                  className="landing-email-input"
-                  aria-label="Work email to launch workspace"
-                  placeholder="name@company.com"
-                  value={workEmail}
-                  onChange={(event) => {
-                    setWorkEmail(event.target.value);
-                    if (emailError) setEmailError(null);
-                  }}
-                />
-                <button type="submit" className="btn btn-primary landing-hero-submit">
-                  {operatorEmail ? "Continue to workspace" : "Enter workspace"}
-                  <ArrowRight size={15} aria-hidden="true" />
+              <HStack gap={3} vAlign="center" wrap="wrap">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() =>
+                    operatorEmail ? onEnterWorkspace("dashboard") : onOpenLogin()
+                  }
+                >
+                  Open revenue forecast
+                  <ArrowRight size={14} aria-hidden="true" />
                 </button>
-              </form>
-
-              {emailError ? (
-                <p className="landing-email-error" role="alert">
-                  {emailError}
-                </p>
-              ) : (
-                <HStack gap={3} vAlign="center" wrap="wrap" className="landing-hero-links">
-                  <button
-                    type="button"
-                    className="landing-text-action"
-                    onClick={() => scrollToSection("scoring")}
-                  >
-                    Try the 5-factor scorer
-                  </button>
-                  <span aria-hidden="true" className="landing-sep">·</span>
-                  <button
-                    type="button"
-                    className="landing-text-action"
-                    onClick={() => scrollToSection("workspace")}
-                  >
-                    Inspect workspace views
-                  </button>
-                </HStack>
-              )}
+                <button
+                  type="button"
+                  className="landing-text-action"
+                  onClick={() => scrollToSection("scoring")}
+                >
+                  Try the 5-factor scorer
+                </button>
+              </HStack>
             </VStack>
 
             <ForecastSpecimenCard />
           </div>
         </section>
 
-        <ScoringCalibrationSection onOpenWorkbench={() => onEnterWorkspace("workbench")} />
+        <ScoringCalibrationSection
+          onOpenWorkbench={() => onEnterWorkspace("workbench")}
+        />
 
         <section
           id="workflow"
@@ -262,8 +362,8 @@ export function LandingPage({
                 From prospect record to defended revenue call
               </Heading>
               <Text as="p" color="secondary" className="landing-section-lead">
-                Four connected modules share one PostgreSQL database and FastAPI
-                service layer—without spreadsheet exports between stages.
+                Four connected modules keep every prospect record, call note,
+                and forecast aligned—without spreadsheet exports between stages.
               </Text>
             </VStack>
 
@@ -278,8 +378,8 @@ export function LandingPage({
                     <p>{item.summary}</p>
                   </div>
                   <div className="landing-ledger-meta">
-                    <span className="landing-ledger-endpoint mono">
-                      {item.endpoint}
+                    <span className="landing-ledger-endpoint">
+                      {item.moduleTag}
                     </span>
                     <span className="landing-ledger-outcome">{item.outcome}</span>
                   </div>
@@ -292,19 +392,23 @@ export function LandingPage({
         <WorkspacePreviewSection onOpenView={(view) => onEnterWorkspace(view)} />
 
         <section
-          id="architecture"
+          id="capabilities"
           className="landing-band landing-band-alt"
-          aria-labelledby="architecture-heading"
+          aria-labelledby="capabilities-heading"
         >
           <div className="landing-container landing-arch-grid">
             <VStack gap={3} className="landing-copy-col">
-              <Heading level={2} id="architecture-heading" className="landing-section-title">
-                Inspectable models, typed contracts, and local control
+              <Heading
+                level={2}
+                id="capabilities-heading"
+                className="landing-section-title"
+              >
+                Built for transparent scoring, CRM alignment, and team control
               </Heading>
               <Text as="p" color="secondary" className="landing-section-lead">
-                Every score, transcript summary, and monthly forecast runs on
-                documented Python and TypeScript modules you can verify in tests
-                and inspect through OpenAPI at /docs.
+                Every deal score, call summary, and monthly revenue projection
+                stays inspectable inside one unified workspace for sales reps and
+                revenue leaders.
               </Text>
               <div>
                 <button
@@ -312,17 +416,17 @@ export function LandingPage({
                   className="btn btn-secondary"
                   onClick={() => onEnterWorkspace("crm")}
                 >
-                  Inspect CRM integration
+                  Explore CRM integration
                   <ArrowRight size={14} aria-hidden="true" />
                 </button>
               </div>
             </VStack>
 
             <dl className="landing-spec-ledger">
-              {ARCHITECTURE_SPECS.map((spec) => (
-                <div key={spec.layer} className="landing-spec-row">
-                  <dt>{spec.layer}</dt>
-                  <dd>{spec.detail}</dd>
+              {PLATFORM_CAPABILITIES.map((item) => (
+                <div key={item.pillar} className="landing-spec-row">
+                  <dt>{item.pillar}</dt>
+                  <dd>{item.detail}</dd>
                 </div>
               ))}
             </dl>
@@ -369,12 +473,15 @@ export function LandingPage({
         <div className="landing-container landing-footer-grid">
           <div className="landing-footer-brand">
             <div className="landing-brand">
-              <BrandEmblem size={28} />
+              <BrandEmblem
+                size={28}
+                variant={landingTone === "light" ? "default" : "cosmic"}
+              />
               <span className="landing-brand-name">SalesGenie AI</span>
             </div>
             <p>
-              Lead intelligence, ML conversion scoring, and revenue forecasting
-              built on FastAPI, scikit-learn, and LangGraph.
+              AI lead intelligence, deal conversion scoring, and revenue
+              forecasting for modern B2B sales teams.
             </p>
           </div>
 

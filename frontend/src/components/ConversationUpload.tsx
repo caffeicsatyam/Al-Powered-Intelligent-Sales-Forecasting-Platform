@@ -89,7 +89,7 @@ export function ConversationUpload({
         </div>
       </div>
 
-      <div className="panel-body" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 18 }}>
+      <div className="panel-body two-col-grid">
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div className="form-field">
             <span className="form-label">Prospect</span>

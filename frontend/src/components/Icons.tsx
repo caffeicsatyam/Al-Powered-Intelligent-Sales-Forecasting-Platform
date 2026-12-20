@@ -16,7 +16,14 @@ const baseProps = (size: number): SVGProps<SVGSVGElement> => ({
   "aria-hidden": true,
 });
 
-export function BrandEmblem({ size = 28 }: { size?: number }) {
+export function BrandEmblem({
+  size = 28,
+  variant = "default",
+}: {
+  size?: number;
+  variant?: "default" | "cosmic";
+}) {
+  const isCosmic = variant === "cosmic";
   return (
     <svg
       width={size}
@@ -29,26 +36,40 @@ export function BrandEmblem({ size = 28 }: { size?: number }) {
         width="32"
         height="32"
         rx="8"
-        fill="#18181B"
-        stroke="#3F3F46"
+        fill={isCosmic ? "#0B171E" : "#114A63"}
+        stroke={isCosmic ? "rgba(45, 212, 191, 0.34)" : "#1E6B8A"}
         strokeWidth="1"
       />
       <path
         d="M7 22.5H25"
-        stroke="#71717A"
+        stroke={isCosmic ? "#5B7687" : "#93B2C4"}
         strokeWidth="1.2"
         strokeLinecap="round"
       />
       <path
         d="M7.5 20L13 14.5L17.5 17.5L24 9.5"
-        stroke="#F4F3EE"
+        stroke={isCosmic ? "#2DD4BF" : "#FFFFFF"}
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="13" cy="14.5" r="2" fill="#18181B" stroke="#F4F3EE" strokeWidth="1.6" />
-      <circle cx="17.5" cy="17.5" r="2" fill="#18181B" stroke="#F4F3EE" strokeWidth="1.6" />
-      <circle cx="24" cy="9.5" r="2.6" fill="#F4F3EE" />
+      <circle
+        cx="13"
+        cy="14.5"
+        r="2"
+        fill={isCosmic ? "#0B171E" : "#114A63"}
+        stroke={isCosmic ? "#2DD4BF" : "#FFFFFF"}
+        strokeWidth="1.6"
+      />
+      <circle
+        cx="17.5"
+        cy="17.5"
+        r="2"
+        fill={isCosmic ? "#0B171E" : "#114A63"}
+        stroke={isCosmic ? "#2DD4BF" : "#FFFFFF"}
+        strokeWidth="1.6"
+      />
+      <circle cx="24" cy="9.5" r="2.6" fill="#F26B1D" />
     </svg>
   );
 }

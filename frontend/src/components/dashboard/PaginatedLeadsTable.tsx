@@ -68,9 +68,47 @@ const columnHelper = createColumnHelper<
   LeadTableRow
 >();
 
-function stageClass(status: string): string {
-  return `stage-badge stage-${status.toLowerCase().replace(/\s+/g, "-")}`;
-}
+const STAGE_TONE: Record<
+  string,
+  { bg: string; color: string; border: string; dot: string }
+> = {
+  New: {
+    bg: "var(--signal-neutral-bg)",
+    color: "var(--signal-neutral)",
+    border: "var(--signal-neutral-border)",
+    dot: "var(--stage-new-dot)",
+  },
+  Contacted: {
+    bg: "var(--signal-neutral-bg)",
+    color: "var(--ink-primary)",
+    border: "var(--border-strong)",
+    dot: "var(--stage-contacted-dot)",
+  },
+  Qualified: {
+    bg: "var(--signal-info-bg)",
+    color: "var(--signal-info)",
+    border: "var(--signal-info-border)",
+    dot: "var(--stage-qualified-dot)",
+  },
+  Proposal: {
+    bg: "var(--accent-tint)",
+    color: "var(--accent-ink)",
+    border: "var(--accent-tint-border)",
+    dot: "var(--stage-proposal-dot)",
+  },
+  Won: {
+    bg: "var(--signal-positive-bg)",
+    color: "var(--signal-positive)",
+    border: "var(--signal-positive-border)",
+    dot: "var(--stage-won-dot)",
+  },
+  Lost: {
+    bg: "var(--signal-critical-bg)",
+    color: "var(--signal-critical)",
+    border: "var(--signal-critical-border)",
+    dot: "var(--stage-lost-dot)",
+  },
+};
 
 function priorityClass(priority: string): string {
   const norm = priority.toLowerCase();
@@ -108,18 +146,23 @@ export function PaginatedLeadsTable({
   onOpenLead,
   onResetFilters,
 }: PaginatedLeadsTableProps) {
-  const filteredAndSorted = useMemo<LeadTableRow[]>(() => {
+  const searchFilteredLeads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matched = leads.filter((lead) => {
-      if (stageFilter !== "All" && lead.status !== stageFilter) return false;
-      if (!q) return true;
-      return (
+    if (!q) return leads;
+    return leads.filter(
+      (lead) =>
         lead.company_name.toLowerCase().includes(q) ||
         lead.industry.toLowerCase().includes(q) ||
         (lead.contact_person ?? "").toLowerCase().includes(q) ||
         (lead.email ?? "").toLowerCase().includes(q)
-      );
-    });
+    );
+  }, [leads, searchQuery]);
+
+  const filteredAndSorted = useMemo<LeadTableRow[]>(() => {
+    const matched =
+      stageFilter === "All"
+        ? searchFilteredLeads
+        : searchFilteredLeads.filter((lead) => lead.status === stageFilter);
 
     return [...matched]
       .sort((a, b) => {
@@ -145,7 +188,7 @@ export function PaginatedLeadsTable({
         return sortDir === "asc" ? cmp : -cmp;
       })
       .map((lead) => ({ lead, intel: intelligence[lead.id] }));
-  }, [leads, intelligence, stageFilter, searchQuery, sortKey, sortDir]);
+  }, [searchFilteredLeads, intelligence, stageFilter, sortKey, sortDir]);
 
   const totalCount = filteredAndSorted.length;
   const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -208,23 +251,58 @@ export function PaginatedLeadsTable({
         header: () => "Stage",
         cell: ({ row }) => {
           const { lead } = row.original;
+          const tone = STAGE_TONE[lead.status] ?? STAGE_TONE.New;
           return (
-            <div>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                paddingLeft: 9,
+                borderRadius: "var(--radius-pill)",
+                border: `1px solid ${tone.border}`,
+                backgroundColor: tone.bg,
+                color: tone.color,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  backgroundColor: tone.dot,
+                  flexShrink: 0,
+                }}
+              />
               <select
                 aria-label={`Pipeline stage for ${lead.company_name}`}
                 className="stage-select"
+                style={{
+                  border: "none",
+                  backgroundColor: "transparent",
+                  color: "inherit",
+                  paddingLeft: 0,
+                  paddingRight: 8,
+                  height: 26,
+                  cursor: "pointer",
+                }}
                 value={lead.status}
                 onChange={(e) => void onUpdateStage(lead.id, e.target.value)}
               >
                 {LEAD_STATUSES.map((st) => (
-                  <option key={st} value={st}>
+                  <option
+                    key={st}
+                    value={st}
+                    style={{
+                      backgroundColor: "var(--bg-surface)",
+                      color: "var(--ink-primary)",
+                    }}
+                  >
                     {st}
                   </option>
                 ))}
               </select>
-              <div style={{ marginTop: 4 }}>
-                <span className={stageClass(lead.status)}>{lead.status}</span>
-              </div>
             </div>
           );
         },
@@ -385,12 +463,13 @@ export function PaginatedLeadsTable({
           {["All", ...LEAD_STATUSES].map((stage) => {
             const count =
               stage === "All"
-                ? leads.length
-                : leads.filter((l) => l.status === stage).length;
+                ? searchFilteredLeads.length
+                : searchFilteredLeads.filter((l) => l.status === stage).length;
             return (
               <button
                 key={stage}
                 type="button"
+                aria-pressed={stageFilter === stage}
                 className={`filter-pill ${stageFilter === stage ? "is-active" : ""}`}
                 onClick={() => onStageFilterChange(stage)}
               >

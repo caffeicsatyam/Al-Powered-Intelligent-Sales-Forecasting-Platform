@@ -1,139 +1,170 @@
+import { useMemo } from "react";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import {
+  EChartsRadialChart,
+  type ChartConfig,
+} from "@/components/evilcharts/charts/echarts-radial-chart";
+
 interface QualificationArcGaugeProps {
   score: number;
   label?: string;
+}
+
+type GaugeDatum = {
+  name: string;
+  value: number;
+};
+
+type QualificationTier = {
+  bandLabel: string;
+  colors: { light: string[]; dark: string[] };
+};
+
+const TIER_STRONG_FIT: QualificationTier = {
+  bandLabel: "Strong fit",
+  colors: { light: ["#0F766E", "#1E9E93"], dark: ["#2DD4BF", "#0D9488"] },
+};
+
+const TIER_QUALIFIED: QualificationTier = {
+  bandLabel: "Qualified prospect",
+  colors: { light: ["#1E6B8A", "#3891B3"], dark: ["#38BDF8", "#0284C7"] },
+};
+
+const TIER_NEEDS_DISCOVERY: QualificationTier = {
+  bandLabel: "Needs discovery",
+  colors: { light: ["#F26B1D", "#F9904E"], dark: ["#FB7D2E", "#C2410C"] },
+};
+
+const TIER_EARLY_STAGE: QualificationTier = {
+  bandLabel: "Early stage",
+  colors: { light: ["#BE3A2B", "#DA5F50"], dark: ["#F87171", "#B91C1C"] },
+};
+
+function getQualificationTier(score: number): QualificationTier {
+  if (score >= 75) return TIER_STRONG_FIT;
+  if (score >= 50) return TIER_QUALIFIED;
+  if (score >= 35) return TIER_NEEDS_DISCOVERY;
+  return TIER_EARLY_STAGE;
 }
 
 export function QualificationArcGauge({
   score,
   label = "Qualification",
 }: QualificationArcGaugeProps) {
-  const clamped = Math.max(0, Math.min(100, score));
-  const cx = 110;
-  const cy = 96;
-  const radius = 78;
-  const startAngle = Math.PI;
-  const endAngle = 0;
-  const currentAngle = Math.PI - (clamped / 100) * Math.PI;
+  const safeScore = Number.isFinite(score) ? score : 0;
+  const clamped = Math.max(0, Math.min(100, safeScore));
+  const tier = getQualificationTier(clamped);
 
-  const arcPoint = (angle: number, r: number) => ({
-    x: cx + r * Math.cos(angle),
-    y: cy - r * Math.sin(angle),
-  });
+  const data = useMemo<GaugeDatum[]>(
+    () => [{ name: "score", value: clamped }],
+    [clamped],
+  );
 
-  const trackStart = arcPoint(startAngle, radius);
-  const trackEnd = arcPoint(endAngle, radius);
-  const valueEnd = arcPoint(currentAngle, radius);
-  const largeArc = clamped > 100 ? 1 : 0;
-
-  const toneColor =
-    clamped >= 75
-      ? "var(--signal-positive)"
-      : clamped >= 50
-        ? "var(--chart-forecast)"
-        : clamped >= 35
-          ? "var(--signal-caution)"
-          : "var(--signal-critical)";
-
-  const bandLabel =
-    clamped >= 75
-      ? "Strong fit"
-      : clamped >= 50
-        ? "Qualified prospect"
-        : "Needs discovery";
-
-  const ticks = [0, 20, 40, 60, 80, 100];
+  const config = useMemo<ChartConfig>(
+    () => ({
+      score: {
+        label,
+        colors: tier.colors,
+      },
+    }),
+    [label, tier.colors],
+  );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <svg
-        width="220"
-        height="132"
-        viewBox="0 0 220 132"
-        role="img"
-        aria-label={`${label} score ${clamped} out of 100 (${bandLabel})`}
+    <VStack
+      gap={0}
+      hAlign="center"
+      width="100%"
+      className="relative"
+      role="img"
+      aria-label={`${label} score ${clamped} out of 100 (${tier.bandLabel})`}
+    >
+      <EChartsRadialChart
+        data={data}
+        config={config}
+        nameKey="name"
+        variant="semi"
+        max={100}
+        innerRadius="68%"
+        outerRadius="100%"
+        className="h-[195px] w-full"
       >
-        {/* Outer calibrated ticks */}
-        {ticks.map((tick) => {
-          const angle = Math.PI - (tick / 100) * Math.PI;
-          const p1 = arcPoint(angle, radius + 7);
-          const p2 = arcPoint(angle, radius + 12);
-          const lbl = arcPoint(angle, radius + 21);
-          return (
-            <g key={tick}>
-              <line
-                x1={p1.x}
-                y1={p1.y}
-                x2={p2.x}
-                y2={p2.y}
-                stroke="var(--border-strong)"
-                strokeWidth="1.4"
-              />
-              <text
-                x={lbl.x}
-                y={lbl.y + 3}
-                textAnchor="middle"
-                fontSize="9.5"
-                fontWeight="600"
-                fill="var(--chart-axis)"
-              >
-                {tick}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Track Arc */}
-        <path
-          d={`M ${trackStart.x} ${trackStart.y} A ${radius} ${radius} 0 0 1 ${trackEnd.x} ${trackEnd.y}`}
-          fill="none"
-          stroke="var(--bg-surface-active)"
-          strokeWidth="12"
-          strokeLinecap="round"
+        <EChartsRadialChart.RadialBar
+          dataKey="value"
+          cornerRadius={10}
+          barSize={16}
+          showBackground
         />
-
-        {/* Value Arc */}
-        {clamped > 0 && (
-          <path
-            d={`M ${trackStart.x} ${trackStart.y} A ${radius} ${radius} 0 ${largeArc} 1 ${valueEnd.x} ${valueEnd.y}`}
-            fill="none"
-            stroke={toneColor}
-            strokeWidth="12"
-            strokeLinecap="round"
-          />
-        )}
-
-        {/* Needle indicator dot */}
-        <circle
-          cx={valueEnd.x}
-          cy={valueEnd.y}
-          r="5"
-          fill="var(--bg-surface)"
-          stroke={toneColor}
-          strokeWidth="2.5"
+        <EChartsRadialChart.Tooltip
+          variant="frosted-glass"
+          roundness="lg"
+          valueFormatter={(v) => `${v}/100`}
         />
+      </EChartsRadialChart>
 
-        <text
-          x={cx}
-          y={cy - 16}
-          textAnchor="middle"
-          fontSize="30"
-          fontWeight="700"
-          fill="var(--ink-primary)"
-          style={{ fontVariantNumeric: "tabular-nums" }}
+      <VStack
+        gap={0.5}
+        hAlign="center"
+        className="pointer-events-none absolute inset-x-0 bottom-[31%] z-[5] select-none"
+        aria-hidden="true"
+      >
+        <Text
+          size="3xl"
+          weight="bold"
+          hasTabularNumbers
+          style={{ color: "var(--ink-primary)", lineHeight: 1 }}
         >
           {clamped}
-        </text>
-        <text
-          x={cx}
-          y={cy + 3}
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="600"
-          fill="var(--chart-axis)"
+        </Text>
+        <Text
+          type="supporting"
+          size="sm"
+          weight="semibold"
+          justify="center"
+          style={{ color: "var(--chart-axis)" }}
         >
-          of 100 · {bandLabel}
-        </text>
-      </svg>
-    </div>
+          of 100 · {tier.bandLabel}
+        </Text>
+      </VStack>
+
+      <HStack
+        hAlign="between"
+        vAlign="center"
+        width="100%"
+        maxWidth={184}
+        className="pointer-events-none absolute left-1/2 top-[77%] z-[5] -translate-x-1/2 select-none"
+        aria-hidden="true"
+      >
+        <Text
+          type="supporting"
+          size="sm"
+          weight="semibold"
+          hasTabularNumbers
+          style={{ color: "var(--chart-axis)" }}
+        >
+          0
+        </Text>
+        <Text
+          type="supporting"
+          size="sm"
+          weight="semibold"
+          hasTabularNumbers
+          style={{ color: "var(--chart-axis)" }}
+        >
+          50
+        </Text>
+        <Text
+          type="supporting"
+          size="sm"
+          weight="semibold"
+          hasTabularNumbers
+          style={{ color: "var(--chart-axis)" }}
+        >
+          100
+        </Text>
+      </HStack>
+    </VStack>
   );
 }

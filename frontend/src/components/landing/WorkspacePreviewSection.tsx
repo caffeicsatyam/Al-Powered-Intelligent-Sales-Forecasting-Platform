@@ -27,7 +27,7 @@ const PREVIEW_TABS: PreviewTabMeta[] = [
     label: "Revenue forecast",
     viewTarget: "dashboard",
     heading: "Forecast decision briefing",
-    caption: "Closed revenue, Linear Regression horizon, and priority account queue in one ledger.",
+    caption: "Closed revenue, projected revenue horizon, and priority account queue in one ledger.",
   },
   {
     id: "workbench",
@@ -47,7 +47,7 @@ const PREVIEW_TABS: PreviewTabMeta[] = [
     id: "analyst",
     label: "AI Sales Analyst",
     viewTarget: "dashboard",
-    heading: "LangGraph pipeline assistant",
+    heading: "AI pipeline assistant",
     caption: "Ask natural-language questions grounded in your leads, scores, and closed sales.",
   },
 ];
@@ -74,7 +74,7 @@ export function WorkspacePreviewSection({
             </Heading>
             <Text as="p" color="secondary" className="landing-section-lead">
               Switch between views to inspect how forecasting, account research,
-              call summaries, and the LangGraph analyst share one data model.
+              call summaries, and the AI Sales Analyst work together in one workspace.
             </Text>
           </VStack>
 
@@ -144,7 +144,7 @@ export function WorkspacePreviewSection({
                   <div className="landing-mini-deck-main">
                     <span>3-month modelled revenue</span>
                     <strong className="tabular">{formatCompactUsd(sampleModel.totalProjected)}</strong>
-                    <small>Linear Regression over {sampleModel.historical.length} months of closed deals</small>
+                    <small>Projected outlook over {sampleModel.historical.length} months of closed deals</small>
                   </div>
                   <div className="landing-mini-deck-cols">
                     <div>
@@ -249,7 +249,7 @@ export function WorkspacePreviewSection({
                   <div className="landing-mini-list">
                     <span>Lead #3 · Meridian Health Group (Proposal)</span>
                     <span>Lead #1 · NovaTech Solutions (Qualified)</span>
-                    <span>Revenue model · Linear Regression (3M window)</span>
+                    <span>Revenue outlook · 3M forecast window</span>
                   </div>
                 </div>
               </div>

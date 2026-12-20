@@ -59,10 +59,9 @@ export function ScoringCalibrationSection({
               Five deal signals scored before a manager review
             </Heading>
             <Text as="p" color="secondary" className="landing-section-lead">
-              Every prospect is rated 0 to 10 on growth, industry fit, stack
-              compatibility, urgency, and engagement. The deterministic rubric
-              outputs a 0–100 priority score alongside a trained scikit-learn
-              RandomForest conversion probability.
+              Rate each prospect 0 to 10 across growth, industry fit, stack
+              compatibility, urgency, and engagement to generate a 0–100
+              priority score alongside a calibrated win-probability band.
             </Text>
           </VStack>
 

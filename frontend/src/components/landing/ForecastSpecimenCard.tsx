@@ -1,66 +1,105 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { HStack } from "@astryxdesign/core/HStack";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Text } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
+import {
+  EChartsComposedChart,
+  type ChartConfig,
+} from "@/components/evilcharts/charts/echarts-composed-chart";
 import {
   computeSampleForecast,
   formatCompactUsd,
   formatExactUsd,
 } from "./landingData";
 
+type SpecimenDatum = {
+  monthLabel: string;
+  recorded: number | null;
+  projected: number | null;
+  trend: number;
+};
+
 export function ForecastSpecimenCard() {
+  const cardRef = useRef<HTMLElement>(null);
   const [horizon, setHorizon] = useState<3 | 6 | 12>(3);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [isDarkSurface, setIsDarkSurface] = useState<boolean>(true);
+
+  useLayoutEffect(() => {
+    const landingRoot = cardRef.current?.closest(".salesgenie-landing");
+    const syncSurfaceTone = () => {
+      if (landingRoot) {
+        setIsDarkSurface(landingRoot.classList.contains("is-cosmic-dark"));
+      } else {
+        setIsDarkSurface(document.documentElement.classList.contains("dark"));
+      }
+    };
+
+    syncSurfaceTone();
+
+    const observer = new MutationObserver(syncSurfaceTone);
+    if (landingRoot) {
+      observer.observe(landingRoot, { attributes: true, attributeFilter: ["class"] });
+    } else {
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   const model = useMemo(() => computeSampleForecast(horizon), [horizon]);
   const series = useMemo(
     () => [...model.historical, ...model.forecast],
-    [model]
+    [model],
+  );
+  const historicalCount = model.historical.length;
+
+  const chartData = useMemo<SpecimenDatum[]>(
+    () =>
+      series.map((pt) => ({
+        monthLabel: pt.label,
+        recorded: pt.kind === "historical" ? pt.revenue : null,
+        projected: pt.kind === "forecast" ? pt.revenue : null,
+        trend: pt.revenue,
+      })),
+    [series],
   );
 
-  const maxRev = Math.max(1, ...series.map((pt) => pt.revenue));
-  const yCeiling = Math.ceil((maxRev * 1.15) / 1000) * 1000 || 1000;
-
-  const plotLeft = 52;
-  const plotRight = 604;
-  const plotTop = 22;
-  const plotBottom = 196;
-  const plotW = plotRight - plotLeft;
-  const plotH = plotBottom - plotTop;
-  const slotW = plotW / Math.max(1, series.length);
-  const barW = Math.min(30, Math.max(10, slotW * 0.56));
-
-  const mapX = (index: number) => plotLeft + slotW * index + slotW / 2;
-  const mapY = (value: number) =>
-    plotBottom - (Math.max(0, value) / yCeiling) * plotH;
-
-  const historicalCount = model.historical.length;
-  const splitX =
-    historicalCount > 0 && historicalCount < series.length
-      ? plotLeft + slotW * historicalCount
-      : null;
-
-  const historicalPath = series
-    .slice(0, historicalCount)
-    .map((pt, idx) => `${idx === 0 ? "M" : "L"} ${mapX(idx)} ${mapY(pt.revenue)}`)
-    .join(" ");
-
-  const forecastStartIdx = Math.max(0, historicalCount - 1);
-  const forecastPath = series
-    .slice(forecastStartIdx)
-    .map(
-      (pt, offset) =>
-        `${offset === 0 ? "M" : "L"} ${mapX(forecastStartIdx + offset)} ${mapY(pt.revenue)}`
-    )
-    .join(" ");
-
-  const activePoint =
-    hoveredIdx !== null && series[hoveredIdx] ? series[hoveredIdx] : null;
-  const labelStep = series.length > 10 ? 2 : 1;
+  const chartConfig = useMemo<ChartConfig>(
+    () => ({
+      recorded: {
+        label: `Recorded (${historicalCount} mo)`,
+        colors: {
+          light: ["#28334A", "#64748B"],
+          dark: ["#94B8CD", "#1C3B4D"],
+        },
+      },
+      projected: {
+        label: `Projected (${horizon} mo)`,
+        colors: {
+          light: ["#114A63", "#1E6B8A"],
+          dark: ["#2DD4BF", "#0E7490"],
+        },
+      },
+      trend: {
+        label: "Trajectory",
+        colors: {
+          light: ["#F26B1D"],
+          dark: ["#FF8A3D"],
+        },
+      },
+    }),
+    // Re-resolve CSS variables inside EChartsComposedChart whenever landing surface tone flips.
+    [historicalCount, horizon, isDarkSurface],
+  );
 
   return (
     <aside
+      ref={cardRef}
       className="landing-specimen-card"
       aria-label="Interactive revenue forecast specimen"
     >
@@ -69,7 +108,7 @@ export function ForecastSpecimenCard() {
           <HStack gap={1} vAlign="center">
             <span className="forecast-status-dot" aria-hidden="true" />
             <Text type="label" weight="semibold" color="primary">
-              Linear Regression outlook
+              Revenue trajectory outlook
             </Text>
           </HStack>
 
@@ -78,7 +117,6 @@ export function ForecastSpecimenCard() {
             onChange={(val) => {
               const next = Number(val);
               setHorizon(next === 6 || next === 12 ? next : 3);
-              setHoveredIdx(null);
             }}
             label="Sample forecast horizon"
             size="sm"
@@ -115,178 +153,62 @@ export function ForecastSpecimenCard() {
       </div>
 
       <div className="landing-specimen-chart-wrap">
-        <div className="landing-specimen-legend">
-          <div className="landing-legend-items">
-            <span>
-              <i className="landing-swatch-actual" aria-hidden="true" />
-              Recorded ({historicalCount} mo)
-            </span>
-            <span>
-              <i className="landing-swatch-forecast" aria-hidden="true" />
-              Projected ({horizon} mo)
-            </span>
-          </div>
-          <span className="landing-hover-readout mono tabular" aria-live="polite">
-            {activePoint
-              ? `${activePoint.label} · ${formatExactUsd(activePoint.revenue)}`
-              : "Hover a month to inspect"}
-          </span>
-        </div>
-
-        <svg
+        <VStack
+          gap={0}
           width="100%"
-          viewBox="0 0 620 222"
-          role="img"
-          aria-label={`Sample ${horizon}-month Linear Regression revenue forecast chart`}
-          className="landing-specimen-svg"
+          role="region"
+          aria-label={`Sample ${horizon}-month revenue forecast chart`}
+          className={isDarkSurface ? "dark min-w-0" : "min-w-0"}
         >
-          {[0, 0.33, 0.66, 1].map((ratio, idx) => {
-            const val = yCeiling * ratio;
-            const y = mapY(val);
-            return (
-              <g key={idx}>
-                <line
-                  x1={plotLeft}
-                  y1={y}
-                  x2={plotRight}
-                  y2={y}
-                  stroke={idx === 0 ? "var(--border-strong)" : "var(--chart-grid)"}
-                  strokeWidth={idx === 0 ? 1.2 : 1}
-                />
-                <text
-                  x={plotLeft - 8}
-                  y={y + 3.5}
-                  textAnchor="end"
-                  fontSize="10"
-                  fill="var(--chart-axis)"
-                  className="tabular"
-                >
-                  {formatCompactUsd(val)}
-                </text>
-              </g>
-            );
-          })}
-
-          {splitX !== null && (
-            <g>
-              <line
-                x1={splitX}
-                y1={plotTop}
-                x2={splitX}
-                y2={plotBottom}
-                stroke="var(--border-strong)"
-                strokeDasharray="3 3"
-                strokeWidth="1.2"
-              />
-              <text
-                x={splitX + 8}
-                y={plotTop + 11}
-                fontSize="10"
-                fontWeight="600"
-                fill="var(--accent-ink)"
-              >
-                Projected window
-              </text>
-            </g>
-          )}
-
-          {series.map((pt, idx) => {
-            const cx = mapX(idx);
-            const y = mapY(pt.revenue);
-            const height = Math.max(2, plotBottom - y);
-            const isForecast = pt.kind === "forecast";
-            const isHovered = hoveredIdx === idx;
-            return (
-              <g
-                key={`${pt.month}-${pt.kind}`}
-                className="landing-chart-col"
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
-              >
-                <rect
-                  x={plotLeft + slotW * idx}
-                  y={plotTop}
-                  width={slotW}
-                  height={plotH}
-                  fill="transparent"
-                />
-                <rect
-                  x={cx - barW / 2}
-                  y={y}
-                  width={barW}
-                  height={height}
-                  rx="3"
-                  fill={
-                    isForecast
-                      ? isHovered
-                        ? "var(--chart-forecast-hover)"
-                        : "var(--chart-forecast-fill)"
-                      : isHovered
-                        ? "var(--chart-actual-bar-hover)"
-                        : "var(--chart-actual-bar)"
-                  }
-                  stroke={isForecast ? "var(--chart-forecast)" : "none"}
-                  strokeWidth={isForecast ? 1.4 : 0}
-                  strokeDasharray={isForecast ? "4 3" : undefined}
-                />
-                {idx % labelStep === 0 && (
-                  <text
-                    x={cx}
-                    y={plotBottom + 16}
-                    textAnchor="middle"
-                    fontSize="10"
-                    fill={isHovered ? "var(--ink-primary)" : "var(--chart-axis)"}
-                    fontWeight={isHovered ? 600 : 400}
-                  >
-                    {pt.label}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-
-          {historicalPath && (
-            <path
-              d={historicalPath}
-              fill="none"
-              stroke="var(--chart-actual)"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              pointerEvents="none"
+          <VisuallyHidden>
+            {`${horizon}-month modelled revenue ${formatExactUsd(model.totalProjected)} based on ${historicalCount} months of closed actuals (${formatExactUsd(model.totalClosed)} total).`}
+          </VisuallyHidden>
+          <EChartsComposedChart
+            data={chartData}
+            config={chartConfig}
+            xDataKey="monthLabel"
+            className="h-[245px] w-full"
+          >
+            <EChartsComposedChart.Grid />
+            <EChartsComposedChart.XAxis dataKey="monthLabel" />
+            <EChartsComposedChart.YAxis tickFormatter={(v) => formatCompactUsd(v)} />
+            <EChartsComposedChart.Bar
+              dataKey="recorded"
+              variant="gradient"
+              radius={6}
+              isClickable
+              barProps={{ stack: "revenue" }}
             />
-          )}
-
-          {forecastPath && (
-            <path
-              d={forecastPath}
-              fill="none"
-              stroke="var(--chart-forecast)"
-              strokeWidth="2.1"
-              strokeDasharray="5 4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              pointerEvents="none"
+            <EChartsComposedChart.Bar
+              dataKey="projected"
+              variant="hatched"
+              radius={6}
+              isClickable
+              barProps={{ stack: "revenue" }}
             />
-          )}
-
-          {series.map((pt, idx) => {
-            const isForecast = pt.kind === "forecast";
-            const isHovered = hoveredIdx === idx;
-            return (
-              <circle
-                key={`dot-${pt.month}-${pt.kind}`}
-                cx={mapX(idx)}
-                cy={mapY(pt.revenue)}
-                r={isHovered ? 4.5 : 3}
-                fill={isForecast ? "var(--bg-surface)" : "var(--chart-actual)"}
-                stroke={isForecast ? "var(--chart-forecast)" : "var(--bg-surface)"}
-                strokeWidth="1.6"
-                pointerEvents="none"
-              />
-            );
-          })}
-        </svg>
+            <EChartsComposedChart.Line
+              dataKey="trend"
+              strokeVariant="animated-dashed"
+              curveType="monotone"
+              connectNulls
+              glow
+            >
+              <EChartsComposedChart.Dot variant="border" />
+              <EChartsComposedChart.ActiveDot variant="ping" />
+            </EChartsComposedChart.Line>
+            <EChartsComposedChart.Legend
+              variant="rounded-square"
+              align="left"
+              verticalAlign="top"
+              isClickable
+            />
+            <EChartsComposedChart.Tooltip
+              variant="frosted-glass"
+              roundness="lg"
+              valueFormatter={(v) => formatExactUsd(v)}
+            />
+          </EChartsComposedChart>
+        </VStack>
       </div>
 
       <p className="landing-specimen-note">
@@ -296,4 +218,3 @@ export function ForecastSpecimenCard() {
     </aside>
   );
 }
-

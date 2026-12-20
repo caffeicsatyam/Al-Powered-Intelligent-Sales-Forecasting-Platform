@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { api } from "./api/client";
 import { DashboardView } from "./components/DashboardView";
+import { QueryErrorBoundary } from "./components/QueryErrorBoundary";
 import {
   DirectoryView,
   type DirectoryDisplayMode,
@@ -122,14 +124,6 @@ export function App() {
       }
       return next;
     });
-  }, []);
-
-  const isBlankSpaceTarget = useCallback((target: EventTarget | null): boolean => {
-    if (!(target instanceof Element)) return false;
-    if (window.getSelection()?.toString().trim()) return false;
-    return !target.closest(
-      "button, a, input, textarea, select, label, [role='button'], [role='listbox'], [role='option'], .panel, .drawer-backdrop, .analyst-sidebar, .analyst-launcher, .search-dropdown, .toast-stack, .rail-nav, .rail-footer, .rail-brand-btn, .topbar-actions, .topbar-title"
-    );
   }, []);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -622,11 +616,6 @@ export function App() {
       <aside
         className={`app-rail ${mobileRailOpen ? "is-open" : ""}`}
         aria-label="Primary workspace navigation"
-        onClick={(event) => {
-          if (isBlankSpaceTarget(event.target)) {
-            toggleSidebarCollapsed();
-          }
-        }}
       >
         <div style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
           <button
@@ -646,6 +635,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "dashboard" ? "is-active" : ""}`}
+              aria-current={activeView === "dashboard" ? "page" : undefined}
               title="Dashboard"
               onClick={() => navigate("dashboard")}
             >
@@ -658,6 +648,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "directory" ? "is-active" : ""}`}
+              aria-current={activeView === "directory" ? "page" : undefined}
               title="Prospect Directory"
               onClick={() => openDirectory({ mode: "board", stage: "All" })}
             >
@@ -671,6 +662,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "pipeline" ? "is-active" : ""}`}
+              aria-current={activeView === "pipeline" ? "page" : undefined}
               title="Revenue Ledger"
               onClick={() =>
                 openPipelineLedger({
@@ -688,6 +680,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "workbench" ? "is-active" : ""}`}
+              aria-current={activeView === "workbench" ? "page" : undefined}
               title="Account Workbench"
               onClick={() => navigate("workbench")}
             >
@@ -700,6 +693,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "conversations" ? "is-active" : ""}`}
+              aria-current={activeView === "conversations" ? "page" : undefined}
               title="Conversation Intelligence"
               onClick={() => navigate("conversations")}
             >
@@ -712,6 +706,7 @@ export function App() {
             <button
               type="button"
               className={`rail-nav-btn ${activeView === "crm" ? "is-active" : ""}`}
+              aria-current={activeView === "crm" ? "page" : undefined}
               title="CRM Integration"
               onClick={() => navigate("crm")}
             >
@@ -765,17 +760,45 @@ export function App() {
             </span>
             <LogOutIcon size={13} />
           </button>
+
+          <button
+            type="button"
+            className="rail-nav-btn"
+            onClick={toggleSidebarCollapsed}
+            aria-label={
+              sidebarCollapsed
+                ? "Expand navigation sidebar"
+                : "Collapse navigation sidebar"
+            }
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <span className="rail-nav-btn-inner">
+              {sidebarCollapsed ? (
+                <PanelLeftOpen
+                  size={17}
+                  className="rail-nav-icon"
+                  aria-hidden="true"
+                />
+              ) : (
+                <PanelLeftClose
+                  size={17}
+                  className="rail-nav-icon"
+                  aria-hidden="true"
+                />
+              )}
+              <span>
+                {sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              </span>
+            </span>
+          </button>
+
+          <ThemeToggle />
         </div>
       </aside>
 
       {/* Main Content Workspace */}
-      <div
-        className="app-main"
-        onClick={(event) => {
-          if (!isBlankSpaceTarget(event.target)) return;
-          toggleSidebarCollapsed();
-        }}
-      >
+      <div className="app-main">
         <header className="topbar">
           <div className="topbar-left">
             <button
@@ -786,11 +809,17 @@ export function App() {
             >
               <MenuIcon size={18} />
             </button>
-            <h1 className="topbar-title">
-              {activeView === "workbench" && selectedLead
-                ? `${VIEW_TITLES[activeView]} — ${selectedLead.company_name}`
-                : VIEW_TITLES[activeView]}
-            </h1>
+            {activeView === "dashboard" ? (
+              <span className="topbar-title">
+                {VIEW_TITLES[activeView]}
+              </span>
+            ) : (
+              <h1 className="topbar-title">
+                {activeView === "workbench" && selectedLead
+                  ? `${VIEW_TITLES[activeView]} — ${selectedLead.company_name}`
+                  : VIEW_TITLES[activeView]}
+              </h1>
+            )}
           </div>
 
           <div className="topbar-actions">
@@ -846,8 +875,6 @@ export function App() {
               )}
             </div>
 
-            <ThemeToggle compact />
-
             <button
               type="button"
               className="btn btn-primary"
@@ -881,33 +908,37 @@ export function App() {
           )}
 
           {activeView === "dashboard" && (
-            <DashboardView
-              leads={leads}
-              intelligence={intelligence}
-              loading={loading}
-              seedingSamples={seedingSamples}
-              analyzingLeadIds={analyzingLeadIds}
-              onOpenLead={(id) => openLeadInWorkbench(id)}
-              onUpdateStage={handleUpdateStage}
-              onRunQuickAnalysis={handleRunAnalysis}
-              onOpenCreateDrawer={() => {
-                setEditingLead(null);
-                setDrawerError(null);
-                setDrawerOpen(true);
-              }}
-              onSeedSamples={handleSeedSamples}
-              onOpenDirectory={openDirectory}
-              onOpenPipelineLedger={openPipelineLedger}
-              onNotify={notify}
-            />
+            <QueryErrorBoundary title="Dashboard">
+              <DashboardView
+                leads={leads}
+                intelligence={intelligence}
+                loading={loading}
+                seedingSamples={seedingSamples}
+                analyzingLeadIds={analyzingLeadIds}
+                onOpenLead={(id) => openLeadInWorkbench(id)}
+                onUpdateStage={handleUpdateStage}
+                onRunQuickAnalysis={handleRunAnalysis}
+                onOpenCreateDrawer={() => {
+                  setEditingLead(null);
+                  setDrawerError(null);
+                  setDrawerOpen(true);
+                }}
+                onSeedSamples={handleSeedSamples}
+                onOpenDirectory={openDirectory}
+                onOpenPipelineLedger={openPipelineLedger}
+                onNotify={notify}
+              />
+            </QueryErrorBoundary>
           )}
 
           {activeView === "pipeline" && (
-            <PipelineLedgerView
-              initialShowSaleForm={pipelineOpenSaleForm}
-              prefillDescription={salePrefillDescription}
-              onNotify={notify}
-            />
+            <QueryErrorBoundary title="Revenue Ledger">
+              <PipelineLedgerView
+                initialShowSaleForm={pipelineOpenSaleForm}
+                prefillDescription={salePrefillDescription}
+                onNotify={notify}
+              />
+            </QueryErrorBoundary>
           )}
 
           {activeView === "directory" && (

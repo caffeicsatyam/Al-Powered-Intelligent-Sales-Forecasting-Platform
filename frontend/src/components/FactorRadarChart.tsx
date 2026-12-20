@@ -1,9 +1,22 @@
+import { useMemo } from "react";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { VStack } from "@astryxdesign/core/VStack";
+import {
+  EChartsRadarChart,
+  type ChartConfig,
+} from "@/components/evilcharts/charts/echarts-radar-chart";
 import type { ScoreRequest } from "../types/sales";
 
 interface FactorRadarChartProps {
   draft: ScoreRequest;
   baseline?: ScoreRequest | null;
 }
+
+type RadarDatum = {
+  factor: string;
+  draft: number;
+  baseline?: number;
+};
 
 const AXES: Array<{ key: keyof ScoreRequest; label: string }> = [
   { key: "company_growth", label: "Growth" },
@@ -13,143 +26,88 @@ const AXES: Array<{ key: keyof ScoreRequest; label: string }> = [
   { key: "engagement_level", label: "Engagement" },
 ];
 
+const RADAR_CHART_CONFIG: ChartConfig = {
+  draft: {
+    label: "Current sliders",
+    colors: {
+      light: ["#F26B1D", "#F9904E"],
+      dark: ["#FF8A3D", "#E05A10"],
+    },
+  },
+  baseline: {
+    label: "Saved ML baseline",
+    colors: {
+      light: ["#0F766E", "#1E6B8A"],
+      dark: ["#2DD4BF", "#0E7490"],
+    },
+  },
+};
+
 export function FactorRadarChart({ draft, baseline }: FactorRadarChartProps) {
-  const cx = 160;
-  const cy = 148;
-  const maxR = 96;
-  const levels = [2, 4, 6, 8, 10];
+  const data = useMemo<RadarDatum[]>(
+    () =>
+      AXES.map((axis) => ({
+        factor: axis.label,
+        draft: draft[axis.key],
+        ...(baseline ? { baseline: baseline[axis.key] } : {}),
+      })),
+    [draft, baseline],
+  );
 
-  const vertexPoint = (index: number, value: number) => {
-    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / AXES.length;
-    const r = (Math.max(0, Math.min(10, value)) / 10) * maxR;
-    return {
-      x: cx + r * Math.cos(angle),
-      y: cy + r * Math.sin(angle),
-    };
-  };
-
-  const toPolygonPoints = (values: ScoreRequest) =>
-    AXES.map((axis, idx) => {
-      const pt = vertexPoint(idx, values[axis.key]);
-      return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
-    }).join(" ");
+  const srSummary = useMemo(() => {
+    const draftSummary = AXES.map(
+      (axis) => `${axis.label} ${draft[axis.key]} out of 10`,
+    ).join(", ");
+    if (!baseline) {
+      return `Current sliders: ${draftSummary}.`;
+    }
+    const baselineSummary = AXES.map(
+      (axis) => `${axis.label} ${baseline[axis.key]} out of 10`,
+    ).join(", ");
+    return `Current sliders: ${draftSummary}. Saved ML baseline: ${baselineSummary}.`;
+  }, [draft, baseline]);
 
   return (
-    <svg
+    <VStack
+      gap={0}
       width="100%"
-      viewBox="0 0 320 296"
-      role="img"
+      role="region"
       aria-label="Five-factor lead scoring footprint comparison"
-      style={{ maxWidth: 340, display: "block", margin: "0 auto" }}
     >
-      {/* Concentric pentagon grid rings */}
-      {levels.map((level) => {
-        const pts = AXES.map((_, idx) => {
-          const pt = vertexPoint(idx, level);
-          return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
-        }).join(" ");
-        return (
-          <polygon
-            key={level}
-            points={pts}
-            fill={level === 10 ? "var(--bg-surface-subtle)" : "none"}
-            stroke="var(--border-hairline)"
-            strokeWidth="1"
-          />
-        );
-      })}
-
-      {/* Axis spokes & labels */}
-      {AXES.map((axis, idx) => {
-        const edge = vertexPoint(idx, 10);
-        const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / AXES.length;
-        const labelR = maxR + 22;
-        const lx = cx + labelR * Math.cos(angle);
-        const ly = cy + labelR * Math.sin(angle);
-        const anchor =
-          Math.abs(Math.cos(angle)) < 0.25
-            ? "middle"
-            : Math.cos(angle) > 0
-              ? "start"
-              : "end";
-
-        return (
-          <g key={axis.key}>
-            <line
-              x1={cx}
-              y1={cy}
-              x2={edge.x}
-              y2={edge.y}
-              stroke="var(--border-hairline)"
-              strokeWidth="1"
-            />
-            <text
-              x={lx}
-              y={ly + 4}
-              textAnchor={anchor}
-              fontSize="11"
-              fontWeight="600"
-              fill="var(--ink-secondary)"
-            >
-              {axis.label}
-            </text>
-          </g>
-        );
-      })}
-
-      {/* Scale annotations along top spoke */}
-      {[4, 8, 10].map((tick) => {
-        const pt = vertexPoint(0, tick);
-        return (
-          <text
-            key={tick}
-            x={pt.x + 5}
-            y={pt.y + 3}
-            fontSize="9"
-            fontWeight="600"
-            fill="var(--ink-muted)"
-          >
-            {tick}
-          </text>
-        );
-      })}
-
-      {/* Persisted baseline polygon if present */}
-      {baseline && (
-        <polygon
-          points={toPolygonPoints(baseline)}
-          fill="var(--chart-baseline-fill)"
-          stroke="var(--ink-muted)"
-          strokeWidth="1.5"
-          strokeDasharray="4 3"
+      <VisuallyHidden>{srSummary}</VisuallyHidden>
+      <EChartsRadarChart
+        data={data}
+        config={RADAR_CHART_CONFIG}
+        indicatorMax={10}
+        className="h-[300px] w-full"
+      >
+        <EChartsRadarChart.PolarGrid gridType="polygon" />
+        <EChartsRadarChart.PolarAngleAxis dataKey="factor" />
+        <EChartsRadarChart.PolarRadiusAxis />
+        {baseline && (
+          <EChartsRadarChart.Radar dataKey="baseline" variant="lines" isClickable />
+        )}
+        <EChartsRadarChart.Radar
+          dataKey="draft"
+          variant="filled"
+          fillOpacity={0.28}
+          isClickable
+        >
+          <EChartsRadarChart.Dot variant="border" />
+          <EChartsRadarChart.ActiveDot variant="colored-border" />
+        </EChartsRadarChart.Radar>
+        <EChartsRadarChart.Tooltip
+          variant="frosted-glass"
+          roundness="lg"
+          valueFormatter={(v) => `${v}/10`}
         />
-      )}
-
-      {/* Active draft polygon */}
-      <polygon
-        points={toPolygonPoints(draft)}
-        fill="var(--chart-draft-fill)"
-        stroke="var(--chart-forecast)"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Interactive vertex dots */}
-      {AXES.map((axis, idx) => {
-        const pt = vertexPoint(idx, draft[axis.key]);
-        return (
-          <g key={axis.key}>
-            <circle
-              cx={pt.x}
-              cy={pt.y}
-              r="4.2"
-              fill="var(--bg-surface)"
-              stroke="var(--chart-forecast)"
-              strokeWidth="2.2"
-            />
-          </g>
-        );
-      })}
-    </svg>
+        <EChartsRadarChart.Legend
+          variant="rounded-square"
+          align="center"
+          verticalAlign="bottom"
+          isClickable
+        />
+      </EChartsRadarChart>
+    </VStack>
   );
 }

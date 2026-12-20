@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SAMPLE_PROSPECTS } from "../data/sampleProspects";
 import { LEAD_STATUSES, type Lead, type LeadCreatePayload } from "../types/sales";
 import { AlertIcon, CloseIcon } from "./Icons";
@@ -36,6 +36,7 @@ export function LeadFormDrawer({
 }: LeadFormDrawerProps) {
   const [form, setForm] = useState<LeadCreatePayload>(EMPTY_FORM);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const companyInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -57,7 +58,20 @@ export function LeadFormDrawer({
     } else {
       setForm(EMPTY_FORM);
     }
+    companyInputRef.current?.focus();
   }, [open, editingLead]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !saving) {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, saving, onClose]);
 
   if (!open) return null;
 
@@ -183,6 +197,7 @@ export function LeadFormDrawer({
             <label className="form-field is-full">
               <span className="form-label">Company name *</span>
               <input
+                ref={companyInputRef}
                 className="form-input"
                 type="text"
                 required

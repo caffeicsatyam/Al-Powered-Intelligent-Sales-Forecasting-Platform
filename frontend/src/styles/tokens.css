@@ -1,69 +1,100 @@
 :root {
   color-scheme: light;
 
-  /* Forecast book: paper, ink, cobalt, and a small amount of signal colour */
-  --bg-canvas: #F3F1EB;
-  --bg-rail: #ECE9E0;
-  --bg-surface: #FCFBF8;
-  --bg-surface-subtle: #F6F4EE;
-  --bg-surface-hover: #F0EDE5;
-  --bg-surface-active: #E7E2D7;
-  --bg-topbar: rgba(243, 241, 235, 0.93);
-  --bg-backdrop: rgba(31, 28, 23, 0.36);
+  /* Scalable CRISPR Discovery (Light): crisp alabaster canvas, pure white sheets, deep petrol teal & surgical orange */
+  --bg-canvas: #F3F6F9;
+  --bg-rail: #ECF0F4;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F7F9FB;
+  --bg-surface-hover: #EDF2F6;
+  --bg-surface-active: #E2E9EF;
+  --bg-topbar: rgba(243, 246, 249, 0.84);
+  --bg-backdrop: rgba(15, 29, 38, 0.38);
 
   /* Typographic ink scale (WCAG AA >= 4.5:1) */
-  --ink-primary: #1F1C17;
-  --ink-secondary: #575246;
-  --ink-muted: #6E685B;
+  --ink-primary: #16222E;
+  --ink-secondary: #425365;
+  --ink-muted: #5F7184;
   --ink-inverse: #FFFFFF;
 
   /* Structural hairline dividers & focus */
-  --border-hairline: #DEDACE;
-  --border-strong: #C3BEAF;
-  --focus-ring: #2B4E9B;
+  --border-hairline: #DCE4EC;
+  --border-strong: #B8C7D4;
+  --focus-ring: #F26B1D;
 
-  /* Cobalt is an interaction colour, not an all-purpose status colour. */
-  --accent: #2B4E9B;
-  --accent-hover: #203E82;
-  --accent-active: #173269;
-  --accent-tint: #E9EDF8;
-  --accent-tint-border: #BBC7E4;
-  --accent-ink: #243F80;
+  /* Surgical CRISPR orange accent (primary actions, focus, live trajectory, Proposal stage) */
+  --accent: #F26B1D;
+  --accent-hover: #DA5910;
+  --accent-active: #BF4A09;
+  --accent-tint: #FFF2EA;
+  --accent-tint-border: #F9C8AA;
+  --accent-ink: #B8470B;
 
-  /* Desaturated semantic state signals (WCAG AA compliant) */
-  --signal-positive: #2E6B3F;
-  --signal-positive-bg: #EDF5EE;
-  --signal-positive-border: #BED7C2;
+  /* Deep petrol teal & distinct semantic signals (WCAG AA compliant) */
+  --signal-positive: #0F766E;
+  --signal-positive-bg: #E6F4F2;
+  --signal-positive-border: #A8D6D1;
 
-  --signal-caution: #8A6A0F;
-  --signal-caution-bg: #FBF4DE;
-  --signal-caution-border: #E4D19A;
+  --signal-caution: #B45309;
+  --signal-caution-bg: #FEF5E6;
+  --signal-caution-border: #F3D19B;
 
-  --signal-critical: #A8392B;
-  --signal-critical-bg: #F9ECEA;
-  --signal-critical-border: #E5BBB5;
+  --signal-critical: #BE3A2B;
+  --signal-critical-bg: #FDEEEC;
+  --signal-critical-border: #F2BDB6;
 
-  --signal-info: #2B4E9B;
-  --signal-info-bg: #E9EDF8;
-  --signal-info-border: #BBC7E4;
+  --signal-info: #114A63;
+  --signal-info-bg: #E8F2F6;
+  --signal-info-border: #B2D0DD;
 
-  --signal-neutral: #686154;
-  --signal-neutral-bg: #F0EDE5;
-  --signal-neutral-border: #D5CFC1;
+  --signal-neutral: #5B6C7D;
+  --signal-neutral-bg: #EEF2F6;
+  --signal-neutral-border: #CBD5E1;
 
-  /* Actuals use ink; modelled values use cobalt; amber flags need attention. */
-  --chart-actual: #1F1C17;
-  --chart-actual-bar: #DAD5C9;
-  --chart-actual-bar-hover: #696154;
-  --chart-forecast: #2B4E9B;
-  --chart-forecast-fill: #E4E9F6;
-  --chart-forecast-hover: #D4DDF1;
-  --chart-grid: #E7E2D7;
-  --chart-axis: #6E685B;
-  --chart-tooltip-bg: #1F1C17;
+  /* Pipeline stage tokens — single source of truth shared by dots & charts */
+  --stage-new-dot: #7E91A4;
+  --stage-contacted-dot: #28334A;
+  --stage-qualified-dot: #1E6B8A;
+  --stage-proposal-dot: #F26B1D;
+  --stage-won-dot: #0F766E;
+  --stage-lost-dot: #BE3A2B;
+
+  /* Chart tokens */
+  --chart-actual: #28334A;
+  --chart-actual-bar: #CBD6DF;
+  --chart-actual-bar-hover: #64748B;
+  --chart-forecast: #114A63;
+  --chart-forecast-fill: #E6F2F6;
+  --chart-forecast-hover: #CCE4ED;
+  --chart-grid: #E2E9F0;
+  --chart-axis: #5F7184;
+  --chart-tooltip-bg: #16222E;
   --chart-tooltip-fg: #FFFFFF;
-  --chart-baseline-fill: rgba(75, 75, 82, 0.08);
-  --chart-draft-fill: rgba(71, 85, 105, 0.14);
+  --chart-baseline-fill: rgba(40, 51, 74, 0.06);
+  --chart-draft-fill: rgba(17, 74, 99, 0.14);
+
+  /* shadcn/ui + EvilCharts semantic CSS tokens */
+  --background: var(--bg-surface);
+  --foreground: var(--ink-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--ink-primary);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--ink-primary);
+  --primary: var(--accent);
+  --primary-foreground: var(--ink-inverse);
+  --secondary: var(--bg-surface-subtle);
+  --secondary-foreground: var(--ink-primary);
+  --muted: var(--bg-surface-subtle);
+  --muted-foreground: var(--ink-muted);
+  --accent-surface: var(--accent-tint);
+  --accent-surface-foreground: var(--accent-ink);
+  --border: var(--border-hairline);
+  --ring: var(--focus-ring);
+  --chart-1: #F26B1D;
+  --chart-2: #0F766E;
+  --chart-3: #114A63;
+  --chart-4: #28334A;
+  --chart-5: #7E91A4;
 
   /* Typography */
   --font-display: Georgia, "Times New Roman", serif;
@@ -85,9 +116,10 @@
   --radius-lg: 14px;
   --radius-pill: 9999px;
 
-  /* Elevation (reserved strictly for transient floating drawers & menus) */
-  --shadow-overlay: 0 16px 40px -12px rgba(24, 24, 27, 0.16), 0 4px 12px -4px rgba(24, 24, 27, 0.08);
-  --shadow-popover: 0 10px 24px -6px rgba(24, 24, 27, 0.12);
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 29, 38, 0.04), 0 8px 24px -18px rgba(15, 29, 38, 0.16);
+  --shadow-overlay: 0 16px 40px -12px rgba(15, 29, 38, 0.14), 0 4px 12px -4px rgba(15, 29, 38, 0.08);
+  --shadow-popover: 0 10px 24px -6px rgba(15, 29, 38, 0.12);
 
   /* Layout metrics */
   --rail-width: 244px;
@@ -103,69 +135,103 @@
 .dark {
   color-scheme: dark;
 
-  /* Night mode keeps the report palette, rather than recolouring the product green. */
-  --bg-canvas: #1C1A17;
-  --bg-rail: #211F1B;
-  --bg-surface: #27241F;
-  --bg-surface-subtle: #2F2C26;
-  --bg-surface-hover: #37332B;
-  --bg-surface-active: #433E34;
-  --bg-topbar: rgba(28, 26, 23, 0.91);
-  --bg-backdrop: rgba(0, 0, 0, 0.64);
+  /* Obsidian-Teal & CRISPR Orange (Dark): deep true-dark canvas, smoked obsidian cards, luminous teal data & surgical orange accent */
+  --bg-canvas: #050C10;
+  --bg-rail: #071117;
+  --bg-surface: #0B171E;
+  --bg-surface-subtle: #102029;
+  --bg-surface-hover: #162B37;
+  --bg-surface-active: #1D3746;
+  --bg-topbar: rgba(5, 12, 16, 0.78);
+  --bg-backdrop: rgba(2, 6, 9, 0.78);
 
   /* Ink scale (WCAG AA >= 4.5:1) */
-  --ink-primary: #F3EFE6;
-  --ink-secondary: #CEC6B7;
-  --ink-muted: #AAA293;
-  --ink-inverse: #1C1A17;
+  --ink-primary: #F1F7FA;
+  --ink-secondary: #A9C2CE;
+  --ink-muted: #7E9CAB;
+  --ink-inverse: #FFFFFF;
 
-  /* Structural dividers & focus */
-  --border-hairline: #454037;
-  --border-strong: #625A4E;
-  --focus-ring: #A9BDF5;
+  /* Translucent glass hairline dividers & focus */
+  --border-hairline: rgba(126, 178, 199, 0.14);
+  --border-strong: rgba(126, 178, 199, 0.26);
+  --focus-ring: #F26B1D;
 
-  --accent: #A9BDF5;
-  --accent-hover: #C1D0FB;
-  --accent-active: #8EA6E9;
-  --accent-tint: rgba(169, 189, 245, 0.14);
-  --accent-tint-border: rgba(169, 189, 245, 0.34);
-  --accent-ink: #C8D5FB;
+  /* Surgical CRISPR orange accent */
+  --accent: #F26B1D;
+  --accent-hover: #FF8238;
+  --accent-active: #D9570E;
+  --accent-tint: rgba(242, 107, 29, 0.13);
+  --accent-tint-border: rgba(242, 107, 29, 0.36);
+  --accent-ink: #FF9E64;
 
-  /* Desaturated semantic state signals */
-  --signal-positive: #83C993;
-  --signal-positive-bg: rgba(131, 201, 147, 0.12);
-  --signal-positive-border: rgba(131, 201, 147, 0.30);
+  /* Luminous petrol-teal / cyan analytics signals + honest distinct semantics */
+  --signal-positive: #2DD4BF;
+  --signal-positive-bg: rgba(45, 212, 191, 0.12);
+  --signal-positive-border: rgba(45, 212, 191, 0.30);
 
-  --signal-caution: #E4C46F;
-  --signal-caution-bg: rgba(228, 196, 111, 0.12);
-  --signal-caution-border: rgba(228, 196, 111, 0.30);
+  --signal-caution: #FBBF24;
+  --signal-caution-bg: rgba(251, 191, 36, 0.12);
+  --signal-caution-border: rgba(251, 191, 36, 0.30);
 
-  --signal-critical: #E58A7E;
-  --signal-critical-bg: rgba(229, 138, 126, 0.12);
-  --signal-critical-border: rgba(229, 138, 126, 0.30);
+  --signal-critical: #F87171;
+  --signal-critical-bg: rgba(248, 113, 113, 0.12);
+  --signal-critical-border: rgba(248, 113, 113, 0.30);
 
-  --signal-info: #A9BDF5;
-  --signal-info-bg: rgba(169, 189, 245, 0.12);
-  --signal-info-border: rgba(169, 189, 245, 0.30);
+  --signal-info: #38BDF8;
+  --signal-info-bg: rgba(56, 189, 248, 0.12);
+  --signal-info-border: rgba(56, 189, 248, 0.30);
 
-  --signal-neutral: #B8B0A2;
-  --signal-neutral-bg: rgba(184, 176, 162, 0.12);
-  --signal-neutral-border: rgba(184, 176, 162, 0.26);
+  --signal-neutral: #94B4C6;
+  --signal-neutral-bg: rgba(148, 180, 198, 0.10);
+  --signal-neutral-border: rgba(148, 180, 198, 0.24);
+
+  /* Pipeline stage tokens — single source of truth shared by dots & charts */
+  --stage-new-dot: #5B7687;
+  --stage-contacted-dot: #94B8CD;
+  --stage-qualified-dot: #38BDF8;
+  --stage-proposal-dot: #F26B1D;
+  --stage-won-dot: #2DD4BF;
+  --stage-lost-dot: #F87171;
 
   /* Chart tokens */
-  --chart-actual: #F3EFE6;
-  --chart-actual-bar: #544E43;
-  --chart-actual-bar-hover: #746C5F;
-  --chart-forecast: #A9BDF5;
-  --chart-forecast-fill: rgba(169, 189, 245, 0.15);
-  --chart-forecast-hover: rgba(169, 189, 245, 0.27);
-  --chart-grid: #3A362F;
-  --chart-axis: #AAA293;
-  --chart-tooltip-bg: #161411;
-  --chart-tooltip-fg: #F3EFE6;
-  --chart-baseline-fill: rgba(184, 176, 162, 0.12);
-  --chart-draft-fill: rgba(169, 189, 245, 0.20);
+  --chart-actual: #94B8CD;
+  --chart-actual-bar: #1A3746;
+  --chart-actual-bar-hover: #285268;
+  --chart-forecast: #2DD4BF;
+  --chart-forecast-fill: rgba(45, 212, 191, 0.16);
+  --chart-forecast-hover: rgba(45, 212, 191, 0.28);
+  --chart-grid: rgba(126, 178, 199, 0.11);
+  --chart-axis: #7E9CAB;
+  --chart-tooltip-bg: #07141A;
+  --chart-tooltip-fg: #F1F7FA;
+  --chart-baseline-fill: rgba(148, 184, 205, 0.10);
+  --chart-draft-fill: rgba(45, 212, 191, 0.18);
 
-  --shadow-overlay: 0 18px 42px -12px rgba(0, 0, 0, 0.60), 0 4px 12px -4px rgba(0, 0, 0, 0.40);
-  --shadow-popover: 0 10px 24px -6px rgba(0, 0, 0, 0.50);
+  /* shadcn/ui + EvilCharts semantic CSS tokens (dark) */
+  --background: var(--bg-surface);
+  --foreground: var(--ink-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--ink-primary);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--ink-primary);
+  --primary: var(--accent);
+  --primary-foreground: var(--ink-inverse);
+  --secondary: var(--bg-surface-subtle);
+  --secondary-foreground: var(--ink-primary);
+  --muted: var(--bg-surface-subtle);
+  --muted-foreground: var(--ink-muted);
+  --accent-surface: var(--accent-tint);
+  --accent-surface-foreground: var(--accent-ink);
+  --border: var(--border-hairline);
+  --ring: var(--focus-ring);
+  --chart-1: #F26B1D;
+  --chart-2: #2DD4BF;
+  --chart-3: #38BDF8;
+  --chart-4: #94B8CD;
+  --chart-5: #5B7687;
+
+  /* Rich smoked-glass elevation */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 18px 40px -24px rgba(0, 0, 0, 0.82);
+  --shadow-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 22px 48px -16px rgba(0, 0, 0, 0.80);
+  --shadow-popover: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px -10px rgba(0, 0, 0, 0.72);
 }

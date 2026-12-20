@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Plus, Sparkles } from "lucide-react";
-import { useAnimatedNumber } from "../../hooks/useAnimatedNumber";
 import type { Lead, LeadIntelligenceBundle } from "../../types/sales";
+import { EChartsRadialChart, type ChartConfig } from "../evilcharts/charts/echarts-radial-chart";
 import { Card, CardDescription, CardHeader, CardTitle } from "../ui/Card";
 
 interface PrioritySpotlightCardProps {
@@ -35,6 +35,21 @@ function getInitials(name: string): string {
 function stageClass(status: string): string {
   return `stage-badge stage-${status.toLowerCase().replace(/\s+/g, "-")}`;
 }
+
+const GAUGE_CHART_CONFIG = {
+  high: {
+    label: "High readiness",
+    colors: { light: ["#0F766E", "#1E9E93"], dark: ["#2DD4BF", "#0D9488"] },
+  },
+  medium: {
+    label: "Moderate readiness",
+    colors: { light: ["#F26B1D", "#F9904E"], dark: ["#FB7D2E", "#C2410C"] },
+  },
+  low: {
+    label: "Early readiness",
+    colors: { light: ["#BE3A2B", "#DA5F50"], dark: ["#F87171", "#B91C1C"] },
+  },
+} satisfies ChartConfig;
 
 export function PrioritySpotlightCard({
   leads,
@@ -99,17 +114,21 @@ export function PrioritySpotlightCard({
   }, [activeIndex, queue.length]);
 
   const current = queue[activeIndex] ?? null;
-  const gaugePercent =
+  const rawPercent =
     current?.probability ??
     (current?.heuristicScore !== null && current?.heuristicScore !== undefined
       ? current.heuristicScore
       : 0);
-  const animatedGauge = useAnimatedNumber(current ? gaugePercent : 0, 560) ?? 0;
-
-  const radius = 30;
-  const circumference = 2 * Math.PI * radius;
-  const clampedGauge = Math.max(0, Math.min(100, animatedGauge));
-  const strokeDashoffset = circumference - (clampedGauge / 100) * circumference;
+  const gaugePercent = Math.max(0, Math.min(100, rawPercent));
+  const hasScore =
+    current !== null &&
+    (current.probability !== null || current.heuristicScore !== null);
+  const tier =
+    gaugePercent >= 75 ? "high" : gaugePercent >= 40 ? "medium" : "low";
+  const gaugeData = useMemo(
+    () => [{ tier, value: hasScore ? gaugePercent : 0 }],
+    [tier, hasScore, gaugePercent]
+  );
 
   const handleStep = (dir: "prev" | "next") => {
     if (queue.length <= 1) return;
@@ -219,6 +238,7 @@ export function PrioritySpotlightCard({
 
             <div
               className="talmo-ring-wrap"
+              style={{ width: 88, height: 88 }}
               title={
                 current.probability !== null
                   ? "RandomForest conversion probability"
@@ -227,40 +247,26 @@ export function PrioritySpotlightCard({
                     : "Not yet scored"
               }
             >
-              <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
-                <circle
-                  cx="37"
-                  cy="37"
-                  r={radius}
-                  fill="none"
-                  stroke="var(--bg-surface-active)"
-                  strokeWidth="5"
+              <EChartsRadialChart
+                data={gaugeData}
+                config={GAUGE_CHART_CONFIG}
+                nameKey="tier"
+                variant="full"
+                max={100}
+                innerRadius="72%"
+                outerRadius="100%"
+                className="h-[88px] w-[88px]"
+              >
+                <EChartsRadialChart.RadialBar
+                  dataKey="value"
+                  cornerRadius={6}
+                  barSize={7}
+                  showBackground
                 />
-                <circle
-                  cx="37"
-                  cy="37"
-                  r={radius}
-                  fill="none"
-                  stroke={
-                    clampedGauge >= 75
-                      ? "var(--accent)"
-                      : clampedGauge >= 40
-                        ? "var(--signal-caution)"
-                        : "var(--signal-critical)"
-                  }
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  transform="rotate(-90 37 37)"
-                  className="talmo-ring-progress"
-                />
-              </svg>
-              <div className="talmo-ring-label">
+              </EChartsRadialChart>
+              <div className="talmo-ring-label" style={{ zIndex: 20 }}>
                 <span className="talmo-ring-value tabular">
-                  {current.probability !== null || current.heuristicScore !== null
-                    ? `${Math.round(clampedGauge)}%`
-                    : "—"}
+                  {hasScore ? `${Math.round(gaugePercent)}%` : "—"}
                 </span>
                 <span className="talmo-ring-caption">
                   {current.probability !== null ? "ML Prob" : "Qual"}

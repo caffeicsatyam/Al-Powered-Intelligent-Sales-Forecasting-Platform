@@ -5,7 +5,7 @@ import {
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Plus, RotateCcw, X } from "lucide-react";
+import { Plus, RotateCcw, Search, X } from "lucide-react";
 import type {
   DashboardFilterState,
   DateWindowPreset,
@@ -18,6 +18,8 @@ interface TopFilterBarProps {
   matchingCount?: number;
   totalCount?: number;
   windowLabel?: string;
+  searchQuery: string;
+  onSearchChange: (q: string) => void;
   onDateWindowChange: (preset: DateWindowPreset) => void;
   onCustomDatesChange: (start: string, end: string) => void;
   onStageChange: (stage: string) => void;
@@ -38,6 +40,8 @@ export function TopFilterBar({
   matchingCount,
   totalCount,
   windowLabel,
+  searchQuery,
+  onSearchChange,
   onDateWindowChange,
   onCustomDatesChange,
   onStageChange,
@@ -52,14 +56,20 @@ export function TopFilterBar({
     <VStack as="section" className="forecast-toolbar" gap={2} aria-label="Forecast review filters">
       <HStack className="forecast-toolbar-row" hAlign="between" vAlign="center" wrap="wrap" gap={3}>
         <HStack gap={2} vAlign="center" wrap="wrap">
-          {typeof matchingCount === "number" && typeof totalCount === "number" && (
+          {typeof matchingCount === "number" && (
             <span className="forecast-scope-summary" aria-live="polite">
               <span className="forecast-live-dot" aria-hidden="true" />
               <span className="tabular">
-                {matchingCount}
-                {matchingCount !== totalCount ? ` of ${totalCount}` : ""} accounts
+                {matchingCount} accounts matching
+                {typeof totalCount === "number" && matchingCount !== totalCount
+                  ? ` of ${totalCount}`
+                  : ""}
               </span>
-              {windowLabel && <span className="forecast-scope-window">{windowLabel}</span>}
+              {windowLabel && (
+                <span className="forecast-scope-window">
+                  Sales window: {windowLabel}
+                </span>
+              )}
             </span>
           )}
 
@@ -75,6 +85,33 @@ export function TopFilterBar({
         </HStack>
 
         <HStack className="forecast-filter-controls" gap={2} vAlign="center" wrap="wrap">
+          <div className="dashboard-search-wrap talmo-table-search">
+            <Search
+              size={13}
+              className="dashboard-search-icon"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              className="form-input talmo-table-search-input"
+              style={{ height: "2.125rem" }}
+              placeholder="Search accounts..."
+              aria-label="Search accounts across dashboard"
+              value={searchQuery}
+              onChange={(event) => onSearchChange(event.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="talmo-search-clear"
+                aria-label="Clear account search"
+                onClick={() => onSearchChange("")}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
           <select
             aria-label="Filter dashboard by pipeline stage"
             className="form-select forecast-stage-select"

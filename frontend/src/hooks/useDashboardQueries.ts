@@ -1,7 +1,12 @@
 import { useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
-import { SAMPLE_SALES_RECORDS } from "../data/sampleSales";
+import { buildSampleSalesRecords } from "../data/sampleSales";
 import { dashboardKeys } from "../lib/queryKeys";
 import type { SalesRecordCreatePayload } from "../types/sales";
 import type { DashboardFilterState } from "./useDashboardFilters";
@@ -20,12 +25,14 @@ export function useSalesRecordsQuery(limit = 200) {
   return useQuery({
     queryKey: dashboardKeys.salesRecords(limit),
     queryFn: () => api.listSalesRecords(limit),
+    throwOnError: true,
   });
 }
 
 export function useRevenueForecastQuery(months: number) {
   return useQuery({
     queryKey: dashboardKeys.revenueForecast(months),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       try {
         return await api.getRevenueForecast(months);
@@ -115,7 +122,7 @@ export function useSeedSampleSalesMutation() {
 
   return useMutation({
     mutationFn: async () => {
-      for (const sample of SAMPLE_SALES_RECORDS) {
+      for (const sample of buildSampleSalesRecords()) {
         await api.createSalesRecord(sample);
       }
     },
