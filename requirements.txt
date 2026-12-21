@@ -1,17 +1,35 @@
+# Web API & Server
 fastapi
 uvicorn[standard]
+python-multipart
+
+# Database & Validation
 sqlalchemy
+psycopg[binary]
 psycopg2-binary
 pydantic[email]
 python-dotenv
+
+# Authentication & Security
+PyJWT
+pwdlib[argon2]
+
+# HTTP Client (CRM Integration)
+requests
+
+# AI, LLM & Agentic Orchestration
 google-genai
-pandas
-numpy
-scikit-learn
-joblib
 groq
 langgraph>=1.0.0
 langchain-core>=1.0.0
 langchain-google-genai>=4.0.0
-PyJWT
-pwdlib[argon2]
+
+# Data & Machine Learning
+pandas
+numpy
+scikit-learn
+joblib
+
+# Testing & Local Verification
+pytest
+httpx

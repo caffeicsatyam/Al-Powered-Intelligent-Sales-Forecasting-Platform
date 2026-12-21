@@ -53,6 +53,13 @@ Modern sales teams spend a significant amount of time researching prospects, ana
 - Monitor conversion rates, pipeline status, and outreach effectiveness.
 - Generate sales intelligence and performance reports.
 
+### 7. Authentication & Session Security
+
+- Operator registration and sign-in backed by Argon2id password hashing and JWT access/refresh tokens.
+- Rotating SHA-256-hashed refresh tokens with replay-attack session revocation and idempotent sign-out.
+- Explicit post-registration confirmation prompting operators to proceed to sign in.
+- Protected workspace API routes enforcing `Authorization: Bearer` tokens and explicit `CORS_ORIGINS`.
+
 ## 5. Week-wise Module Implementation & High-Level Requirements
 
 ### Milestone 1 (Weeks 1–2) — Lead Management & Intelligence Engine
@@ -107,9 +114,9 @@ Modern sales teams spend a significant amount of time researching prospects, ana
 
 ![SalesGenie AI workflow diagram](static/workflow-diagram.png)
 
-## 8. Architecture Diagram
+## 8. Architecture Reference
 
-![SalesGenie AI architecture diagram](static/architecture-diagram.png)
+See [references/architecture.md](references/architecture.md) for the current system architecture, authentication flow, and frontend/backend boundaries.
 
 ## 9. Database Schema
 

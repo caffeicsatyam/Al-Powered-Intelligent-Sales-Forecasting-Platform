@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import { useTheme } from "../context/ThemeContext";
 import type { AuthUser } from "../types/sales";
@@ -28,6 +28,8 @@ export function LoginPage({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [createdEmail, setCreatedEmail] = useState<string | null>(null);
+  const [signupNotice, setSignupNotice] = useState<string | null>(null);
 
   const isDark = resolvedTheme === "dark";
   const isRegister = mode === "register";
@@ -35,6 +37,16 @@ export function LoginPage({
   const switchMode = (nextMode: AuthMode): void => {
     setMode(nextMode);
     setError(null);
+    if (nextMode === "register") {
+      setSignupNotice(null);
+      setCreatedEmail(null);
+    }
+    if (nextMode === "login" && createdEmail) {
+      setEmail(createdEmail);
+      setPassword("");
+      setSignupNotice(`Account created for ${createdEmail}. Sign in to continue.`);
+      setCreatedEmail(null);
+    }
   };
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -61,14 +73,20 @@ export function LoginPage({
 
     setSubmitting(true);
     setError(null);
+    setSignupNotice(null);
 
     try {
       if (isRegister) {
-        await api.register({
+        const created = await api.register({
           name: trimmedName,
           email: trimmedEmail,
           password,
         });
+        setName("");
+        setPassword("");
+        setShowPassword(false);
+        setCreatedEmail(created.email);
+        return;
       }
       const session = await api.login({
         email: trimmedEmail,
@@ -180,31 +198,81 @@ export function LoginPage({
             <div
               className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border"
               style={{
-                backgroundColor: "var(--accent-tint)",
-                borderColor: "var(--accent-tint-border)",
-                color: "var(--accent-ink)",
+                backgroundColor: createdEmail
+                  ? "var(--signal-positive-bg)"
+                  : "var(--accent-tint)",
+                borderColor: createdEmail
+                  ? "var(--signal-positive-border)"
+                  : "var(--accent-tint-border)",
+                color: createdEmail ? "var(--signal-positive)" : "var(--accent-ink)",
               }}
             >
-              <Lock size={17} aria-hidden="true" />
+              {createdEmail ? (
+                <CheckCircle2 size={18} aria-hidden="true" />
+              ) : (
+                <Lock size={17} aria-hidden="true" />
+              )}
             </div>
             <h1
               id="login-title"
               className="text-2xl font-semibold tracking-[-0.025em]"
               style={{ color: "var(--ink-primary)" }}
             >
-              {isRegister ? "Create your workspace account" : "Sign in to your workspace"}
+              {createdEmail
+                ? "Account created"
+                : isRegister
+                  ? "Create your workspace account"
+                  : "Sign in to your workspace"}
             </h1>
             <p
               className="mt-2 text-sm leading-relaxed"
               style={{ color: "var(--ink-secondary)" }}
             >
-              {isRegister
-                ? "Register with your work email to access live scoring, forecasts, and CRM sync."
-                : "Use your registered email and password to continue to SalesGenie AI."}
+              {createdEmail
+                ? `Your account for ${createdEmail} is ready. Go to sign in to access your workspace.`
+                : isRegister
+                  ? "Register with your work email to access live scoring, forecasts, and CRM sync."
+                  : "Use your registered email and password to continue to SalesGenie AI."}
             </p>
           </div>
 
+          {createdEmail ? (
+            <div className="space-y-4" role="status" aria-live="polite">
+              <div
+                className="rounded-xl border px-4 py-3 text-sm"
+                style={{
+                  backgroundColor: "var(--signal-positive-bg)",
+                  borderColor: "var(--signal-positive-border)",
+                  color: "var(--signal-positive)",
+                }}
+              >
+                Registration complete. You can now sign in with your email and password.
+              </div>
+              <button
+                type="button"
+                onClick={() => switchMode("login")}
+                className="sg-cta-orange inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold"
+              >
+                Go to sign in
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
           <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
+            {signupNotice && !isRegister && (
+              <div
+                className="rounded-xl border px-3.5 py-2.5 text-xs font-medium"
+                style={{
+                  backgroundColor: "var(--signal-positive-bg)",
+                  borderColor: "var(--signal-positive-border)",
+                  color: "var(--signal-positive)",
+                }}
+                role="status"
+                aria-live="polite"
+              >
+                {signupNotice}
+              </div>
+            )}
             {isRegister && (
               <div>
                 <label
@@ -355,6 +423,7 @@ export function LoginPage({
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
+          )}
 
           <div
             className="mt-6 flex items-center justify-between border-t pt-4 text-xs"
