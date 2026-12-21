@@ -2,12 +2,14 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from .. import schemas
+from ..core.security import get_current_user
 from ..database import get_db
 from ..services import chat_service
 
 router = APIRouter(
     prefix="/api/chat",
     tags=["AI Analyst Chat"],
+    dependencies=[Depends(get_current_user)],
 )
 
 

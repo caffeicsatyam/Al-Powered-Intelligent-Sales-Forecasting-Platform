@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
+from ..core.security import get_current_user
 from ..database import get_db
 from ..services.revenue_service import forecast_revenue
 
@@ -9,6 +10,7 @@ from ..services.revenue_service import forecast_revenue
 router = APIRouter(
     prefix="/api/revenue",
     tags=["Revenue Forecasting"],
+    dependencies=[Depends(get_current_user)],
 )
 
 

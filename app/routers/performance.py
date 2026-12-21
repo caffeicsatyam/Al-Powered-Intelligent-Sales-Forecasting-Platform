@@ -3,6 +3,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from ..core.security import get_current_user
 from ..database import get_db
 from ..schemas import SalesPerformanceResponse
 from ..services.performance_service import analyze_sales_performance
@@ -11,6 +12,7 @@ from ..services.performance_service import analyze_sales_performance
 router = APIRouter(
     prefix="/api/performance",
     tags=["Sales Performance"],
+    dependencies=[Depends(get_current_user)],
 )
 
 

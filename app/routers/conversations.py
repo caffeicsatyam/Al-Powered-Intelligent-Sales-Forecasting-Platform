@@ -12,11 +12,13 @@ import os
 
 from ..database import get_db
 from .. import models
+from ..core.security import get_current_user
 from ..services.transcription_service import transcribe_audio
 
 router = APIRouter(
     prefix="/api/conversations",
     tags=["Conversations"],
+    dependencies=[Depends(get_current_user)],
 )
 
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "conversations"

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { api } from "./api/client";
+import {
+  api,
+  clearStoredAuth,
+  getStoredAccessToken,
+  setUnauthorizedHandler,
+} from "./api/client";
 import { DashboardView } from "./components/DashboardView";
 import { QueryErrorBoundary } from "./components/QueryErrorBoundary";
 import {
@@ -37,6 +42,7 @@ import { AnalystSidebar } from "./components/chat/AnalystSidebar";
 import { FloatingAnalystLauncher } from "./components/chat/FloatingAnalystLauncher";
 import { SAMPLE_PROSPECTS } from "./data/sampleProspects";
 import type {
+  AuthUser,
   Lead,
   LeadCreatePayload,
   LeadIntelligenceBundle,
@@ -89,19 +95,15 @@ export function App() {
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   const initialRoute = useMemo(() => parseHashState(), []);
-  const [operatorEmail, setOperatorEmail] = useState<string | null>(() => {
-    try {
-      return window.sessionStorage.getItem("salesgenie_operator_email");
-    } catch {
-      return null;
-    }
-  });
-  const [isEntered, setIsEntered] = useState<boolean>(
-    initialRoute.entered && Boolean(operatorEmail)
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [authChecking, setAuthChecking] = useState<boolean>(() =>
+    Boolean(getStoredAccessToken())
   );
+  const [isEntered, setIsEntered] = useState<boolean>(false);
   const [loginDestination, setLoginDestination] = useState<WorkspaceView | null>(
-    initialRoute.entered && !operatorEmail ? initialRoute.view : null
+    initialRoute.entered && !getStoredAccessToken() ? initialRoute.view : null
   );
+  const operatorEmail = currentUser?.email ?? null;
   const [activeView, setActiveView] = useState<WorkspaceView>(initialRoute.view);
   const [selectedLeadId, setSelectedLeadId] = useState<number | null>(null);
   const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>("intelligence");
@@ -221,8 +223,58 @@ export function App() {
   }, [hydrateLeadIntel]);
 
   useEffect(() => {
-    void refreshWorkspace();
-  }, [refreshWorkspace]);
+    setUnauthorizedHandler(() => {
+      setCurrentUser(null);
+      setIsEntered(false);
+      setLeads([]);
+      setIntelligence({});
+      setLoginDestination(activeView);
+      notify("Your session expired. Please sign in again.");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [activeView, notify]);
+
+  useEffect(() => {
+    let active = true;
+    if (!getStoredAccessToken()) {
+      setAuthChecking(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    void api
+      .getMe()
+      .then((user) => {
+        if (!active) return;
+        setCurrentUser(user);
+        if (initialRoute.entered) {
+          setIsEntered(true);
+          setLoginDestination(null);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        clearStoredAuth();
+        setCurrentUser(null);
+        if (initialRoute.entered) {
+          setLoginDestination(initialRoute.view);
+        }
+      })
+      .finally(() => {
+        if (active) setAuthChecking(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [initialRoute]);
+
+  useEffect(() => {
+    if (isEntered && currentUser) {
+      void refreshWorkspace();
+    }
+  }, [isEntered, currentUser, refreshWorkspace]);
 
   // Keyboard shortcut: '/' or Ctrl/Cmd+K focuses search; Ctrl/Cmd+J toggles AI Analyst
   useEffect(() => {
@@ -490,18 +542,9 @@ export function App() {
   );
 
   const enterWorkspace = useCallback(
-    (view: WorkspaceView = "dashboard", signedEmail?: string | null) => {
-      if (signedEmail !== undefined) {
-        setOperatorEmail(signedEmail);
-        try {
-          if (signedEmail) {
-            window.sessionStorage.setItem("salesgenie_operator_email", signedEmail);
-          } else {
-            window.sessionStorage.removeItem("salesgenie_operator_email");
-          }
-        } catch {
-          // Ignore storage errors in restricted environments
-        }
+    (view: WorkspaceView = "dashboard", authenticatedUser?: AuthUser) => {
+      if (authenticatedUser) {
+        setCurrentUser(authenticatedUser);
       }
       setLoginDestination(null);
       setIsEntered(true);
@@ -521,19 +564,30 @@ export function App() {
   }, []);
 
   const requestWorkspace = useCallback(
-    (view: WorkspaceView = "dashboard", signedEmail?: string | null) => {
-      if (signedEmail) {
-        enterWorkspace(view, signedEmail);
-      } else if (operatorEmail) {
+    (view: WorkspaceView = "dashboard") => {
+      if (currentUser) {
         enterWorkspace(view);
       } else {
         openLogin(view);
       }
     },
-    [enterWorkspace, openLogin, operatorEmail]
+    [currentUser, enterWorkspace, openLogin]
   );
 
   const exitToLanding = useCallback(() => {
+    setIsEntered(false);
+    setLoginDestination(null);
+    setMobileRailOpen(false);
+    window.location.hash = "#/";
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    await api.logout();
+    setCurrentUser(null);
+    setLeads([]);
+    setIntelligence({});
+    setSelectedLeadId(null);
     setIsEntered(false);
     setLoginDestination(null);
     setMobileRailOpen(false);
@@ -553,25 +607,42 @@ export function App() {
   useEffect(() => {
     const onHashChange = () => {
       const next = parseHashState();
-      if (next.entered && operatorEmail) {
+      if (next.entered && currentUser) {
         setIsEntered(true);
         setLoginDestination(null);
         setActiveView(next.view);
-      } else if (next.entered) {
+      } else if (next.entered && !authChecking) {
         setIsEntered(false);
         setLoginDestination(next.view);
       }
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [operatorEmail]);
+  }, [authChecking, currentUser]);
+
+  if (authChecking) {
+    return (
+      <main
+        style={{
+          minHeight: "100vh",
+          display: "grid",
+          placeItems: "center",
+          backgroundColor: "var(--bg-canvas)",
+          color: "var(--ink-secondary)",
+          fontSize: "var(--text-sm)",
+        }}
+      >
+        Verifying session...
+      </main>
+    );
+  }
 
   if (loginDestination) {
     return (
       <LoginPage
         initialEmail={operatorEmail ?? ""}
         onBack={exitToLanding}
-        onContinue={(email) => enterWorkspace(loginDestination, email)}
+        onAuthenticated={(user) => enterWorkspace(loginDestination, user)}
       />
     );
   }
@@ -736,11 +807,12 @@ export function App() {
             type="button"
             className="btn btn-ghost btn-sm rail-collapse-hide"
             style={{ width: "100%", justifyContent: "space-between", padding: "0 8px" }}
-            onClick={exitToLanding}
-            title="Return to pre-login entry page"
+            onClick={() => void handleSignOut()}
+            title="Sign out"
+            aria-label="Sign out"
           >
             <span className="rail-lead-name">
-              {operatorEmail ? operatorEmail : "Exit to Entry Page"}
+              {currentUser ? currentUser.name : "Sign out"}
             </span>
             <LogOutIcon size={13} />
           </button>

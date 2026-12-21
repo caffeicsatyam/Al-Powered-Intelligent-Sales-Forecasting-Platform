@@ -7,6 +7,7 @@ from pydantic import (
     EmailStr,
     BaseModel,
     ConfigDict,
+    field_validator,
 )
 class LeadCreate(BaseModel):
     company_name: str = Field(min_length=1, max_length=200)
@@ -255,3 +256,72 @@ class ChatAskResponse(BaseModel):
     session: ChatSessionSummary
     user_message: ChatMessageOut
     assistant_message: ChatMessageOut
+
+
+# Authentication Schemas
+
+
+class UserRegister(BaseModel):
+    name: str = Field(min_length=2, max_length=150)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Name must contain at least 2 non-space characters.")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Password cannot be blank.")
+        return value
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    email: EmailStr
+    role: str
+    is_active: bool
+    created_at: datetime
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    user: UserOut
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(min_length=1)
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: Optional[str] = None
+
+
+class MessageResponse(BaseModel):
+    message: str

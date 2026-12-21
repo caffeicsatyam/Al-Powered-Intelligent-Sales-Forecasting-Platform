@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.security import get_current_user
 from app.database import Base, get_db
 from app import models
 from app.main import app
@@ -34,9 +35,21 @@ def override_get_db():
         db.close()
 
 
+def override_get_current_user() -> models.User:
+    return models.User(
+        id=1,
+        name="Test Operator",
+        email="test@example.com",
+        hashed_password="x",
+        role="member",
+        is_active=True,
+    )
+
+
 @pytest.fixture(autouse=True)
 def setup_db_and_env(monkeypatch):
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
     monkeypatch.setenv("HUBSPOT_SERVICE_KEY", "test-hubspot-token")
     with TestSession() as db:
         db.query(models.CRMSyncLog).delete()

@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Lock, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { api, ApiError } from "../api/client";
 import { useTheme } from "../context/ThemeContext";
+import type { AuthUser } from "../types/sales";
 import { BrandEmblem } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 import "./landing/unifiedBrand.css";
@@ -8,25 +10,81 @@ import "./landing/unifiedBrand.css";
 interface LoginPageProps {
   initialEmail: string;
   onBack: () => void;
-  onContinue: (email: string) => void;
+  onAuthenticated: (user: AuthUser) => void;
 }
 
-export function LoginPage({ initialEmail, onBack, onContinue }: LoginPageProps) {
+type AuthMode = "login" | "register";
+
+export function LoginPage({
+  initialEmail,
+  onBack,
+  onAuthenticated,
+}: LoginPageProps) {
   const { resolvedTheme } = useTheme();
+  const [mode, setMode] = useState<AuthMode>("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState(initialEmail);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const isDark = resolvedTheme === "dark";
+  const isRegister = mode === "register";
+
+  const switchMode = (nextMode: AuthMode): void => {
+    setMode(nextMode);
+    setError(null);
+  };
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setError("Enter a valid work email address to continue.");
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim().toLowerCase();
+
+    if (isRegister && trimmedName.length < 2) {
+      setError("Enter your full name (at least 2 characters).");
       return;
     }
-    onContinue(trimmedEmail);
-  }
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError("Enter a valid work email address.");
+      return;
+    }
+    if (isRegister && password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (!password) {
+      setError("Enter your password to continue.");
+      return;
+    }
 
-  const isDark = resolvedTheme === "dark";
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      if (isRegister) {
+        await api.register({
+          name: trimmedName,
+          email: trimmedEmail,
+          password,
+        });
+      }
+      const session = await api.login({
+        email: trimmedEmail,
+        password,
+      });
+      onAuthenticated(session.user);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.detail);
+      } else {
+        setError("Unable to reach the authentication server. Please try again.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <main className="sg-unified-page flex min-h-screen flex-col">
@@ -54,7 +112,6 @@ export function LoginPage({ initialEmail, onBack, onContinue }: LoginPageProps) 
       </header>
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-5 py-10 sm:px-8">
-        {/* Cohesive frosted glass sign-in card */}
         <section
           className="sg-glass-panel w-full max-w-md rounded-2xl p-7 sm:p-9"
           aria-labelledby="login-title"
@@ -68,16 +125,58 @@ export function LoginPage({ initialEmail, onBack, onContinue }: LoginPageProps) 
               >
                 SalesGenie AI
               </strong>
-              <span
-                className="text-xs"
-                style={{ color: "var(--ink-muted)" }}
-              >
+              <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
                 Revenue Forecasting Suite
               </span>
             </div>
           </div>
 
-          <div className="mt-7 mb-6">
+          <div
+            className="mt-6 grid grid-cols-2 rounded-xl border p-1"
+            style={{
+              backgroundColor: isDark ? "rgba(5, 12, 16, 0.55)" : "var(--bg-surface-subtle)",
+              borderColor: "var(--border-hairline)",
+            }}
+            role="tablist"
+            aria-label="Authentication mode"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isRegister}
+              onClick={() => switchMode("login")}
+              className="rounded-lg py-2 text-xs font-semibold transition-colors"
+              style={{
+                backgroundColor: !isRegister
+                  ? isDark
+                    ? "rgba(22, 43, 55, 0.95)"
+                    : "var(--bg-surface)"
+                  : "transparent",
+                color: !isRegister ? "var(--ink-primary)" : "var(--ink-muted)",
+              }}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isRegister}
+              onClick={() => switchMode("register")}
+              className="rounded-lg py-2 text-xs font-semibold transition-colors"
+              style={{
+                backgroundColor: isRegister
+                  ? isDark
+                    ? "rgba(22, 43, 55, 0.95)"
+                    : "var(--bg-surface)"
+                  : "transparent",
+                color: isRegister ? "var(--ink-primary)" : "var(--ink-muted)",
+              }}
+            >
+              Create account
+            </button>
+          </div>
+
+          <div className="mt-6 mb-5">
             <div
               className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border"
               style={{
@@ -93,18 +192,57 @@ export function LoginPage({ initialEmail, onBack, onContinue }: LoginPageProps) 
               className="text-2xl font-semibold tracking-[-0.025em]"
               style={{ color: "var(--ink-primary)" }}
             >
-              Enter your workspace
+              {isRegister ? "Create your workspace account" : "Sign in to your workspace"}
             </h1>
             <p
               className="mt-2 text-sm leading-relaxed"
               style={{ color: "var(--ink-secondary)" }}
             >
-              Sign in with your work email to continue. This starts a local demo
-              session until authentication is connected.
+              {isRegister
+                ? "Register with your work email to access live scoring, forecasts, and CRM sync."
+                : "Use your registered email and password to continue to SalesGenie AI."}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
+            {isRegister && (
+              <div>
+                <label
+                  htmlFor="operator-name"
+                  className="mb-1.5 block text-xs font-medium"
+                  style={{ color: "var(--ink-secondary)" }}
+                >
+                  Full name
+                </label>
+                <div className="relative flex items-center">
+                  <User
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5"
+                    style={{ color: "var(--ink-muted)" }}
+                  />
+                  <input
+                    id="operator-name"
+                    type="text"
+                    className="h-11 w-full rounded-xl border pl-10 pr-3.5 text-sm outline-none transition-colors"
+                    style={{
+                      backgroundColor: isDark ? "rgba(5, 12, 16, 0.7)" : "rgba(255, 255, 255, 0.9)",
+                      borderColor: "var(--border-strong)",
+                      color: "var(--ink-primary)",
+                    }}
+                    placeholder="Alex Rivera"
+                    value={name}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      setError(null);
+                    }}
+                    autoComplete="name"
+                    required
+                  />
+                </div>
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="operator-email"
@@ -126,7 +264,7 @@ export function LoginPage({ initialEmail, onBack, onContinue }: LoginPageProps) 
                   className="h-11 w-full rounded-xl border pl-10 pr-3.5 text-sm outline-none transition-colors"
                   style={{
                     backgroundColor: isDark ? "rgba(5, 12, 16, 0.7)" : "rgba(255, 255, 255, 0.9)",
-                    borderColor: error ? "var(--signal-critical)" : "var(--border-strong)",
+                    borderColor: "var(--border-strong)",
                     color: "var(--ink-primary)",
                   }}
                   placeholder="name@company.com"
@@ -136,25 +274,84 @@ export function LoginPage({ initialEmail, onBack, onContinue }: LoginPageProps) 
                     setError(null);
                   }}
                   autoComplete="email"
-                  autoFocus
+                  autoFocus={!isRegister}
+                  required
                 />
               </div>
-              {error && (
-                <p
-                  className="mt-2 text-xs font-medium"
-                  style={{ color: "var(--signal-critical)" }}
-                  role="alert"
-                >
-                  {error}
-                </p>
-              )}
             </div>
+
+            <div>
+              <label
+                htmlFor="operator-password"
+                className="mb-1.5 block text-xs font-medium"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                Password
+              </label>
+              <div className="relative flex items-center">
+                <Lock
+                  size={16}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5"
+                  style={{ color: "var(--ink-muted)" }}
+                />
+                <input
+                  id="operator-password"
+                  type={showPassword ? "text" : "password"}
+                  className="h-11 w-full rounded-xl border pl-10 pr-10 text-sm outline-none transition-colors"
+                  style={{
+                    backgroundColor: isDark ? "rgba(5, 12, 16, 0.7)" : "rgba(255, 255, 255, 0.9)",
+                    borderColor: "var(--border-strong)",
+                    color: "var(--ink-primary)",
+                  }}
+                  placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setError(null);
+                  }}
+                  autoComplete={isRegister ? "new-password" : "current-password"}
+                  minLength={isRegister ? 8 : 1}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 p-1 transition-opacity hover:opacity-100"
+                  style={{ color: "var(--ink-muted)" }}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p
+                className="text-xs font-medium"
+                style={{ color: "var(--signal-critical)" }}
+                role="alert"
+              >
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
-              className="sg-cta-orange inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold"
+              disabled={submitting}
+              className="sg-cta-orange inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold disabled:opacity-60"
             >
-              Continue to workspace
+              {submitting
+                ? isRegister
+                  ? "Creating account..."
+                  : "Signing in..."
+                : isRegister
+                  ? "Create account"
+                  : "Sign in"}
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
@@ -166,7 +363,7 @@ export function LoginPage({ initialEmail, onBack, onContinue }: LoginPageProps) 
               color: "var(--ink-muted)",
             }}
           >
-            <span>Local session preview</span>
+            <span>JWT session · Argon2id</span>
             <button
               type="button"
               onClick={onBack}

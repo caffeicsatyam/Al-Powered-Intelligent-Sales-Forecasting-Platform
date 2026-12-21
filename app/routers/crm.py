@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from .. import models
+from ..core.security import get_current_user
 from ..services.crm_service import (
     apply_contact_update,
     backfill_missing_lead_fields,
@@ -32,6 +33,7 @@ from ..services.crm_service import (
 router = APIRouter(
     prefix="/api/crm",
     tags=["CRM Integration"],
+    dependencies=[Depends(get_current_user)],
 )
 
 HUBSPOT_SERVICE_KEY_ENV = "HUBSPOT_SERVICE_KEY"

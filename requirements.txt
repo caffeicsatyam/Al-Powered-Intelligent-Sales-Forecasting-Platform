@@ -13,3 +13,5 @@ groq
 langgraph>=1.0.0
 langchain-core>=1.0.0
 langchain-google-genai>=4.0.0
+PyJWT
+pwdlib[argon2]

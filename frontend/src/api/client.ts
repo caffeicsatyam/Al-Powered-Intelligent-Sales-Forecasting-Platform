@@ -1,4 +1,6 @@
 import type {
+  AuthTokenResponse,
+  AuthUser,
   ChatAskRequest,
   ChatAskResponse,
   ChatSessionDetail,
@@ -16,14 +18,60 @@ import type {
   LeadCreatePayload,
   LeadScoreRecord,
   LeadUpdatePayload,
+  LoginPayload,
   OutreachEmailRecord,
   OutreachRecommendationRecord,
+  RegisterPayload,
   RevenueForecastResponse,
   SalesPerformanceResponse,
   SalesRecord,
   SalesRecordCreatePayload,
   ScoreRequest,
 } from "../types/sales";
+
+const ACCESS_TOKEN_KEY = "salesgenie_access_token";
+const REFRESH_TOKEN_KEY = "salesgenie_refresh_token";
+
+let onUnauthorizedCallback: (() => void) | null = null;
+let inflightRefresh: Promise<boolean> | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorizedCallback = handler;
+}
+
+export function getStoredAccessToken(): string | null {
+  try {
+    return window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredRefreshToken(): string | null {
+  try {
+    return window.sessionStorage.getItem(REFRESH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAuth(tokens: Pick<AuthTokenResponse, "access_token" | "refresh_token">): void {
+  try {
+    window.sessionStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
+    window.sessionStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh_token);
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
+
+export function clearStoredAuth(): void {
+  try {
+    window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    window.sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -59,17 +107,84 @@ async function parseErrorDetail(response: Response): Promise<string> {
   }
 }
 
+async function tryRefreshTokens(): Promise<boolean> {
+  if (inflightRefresh) {
+    return inflightRefresh;
+  }
+
+  const refreshToken = getStoredRefreshToken();
+  if (!refreshToken) {
+    return false;
+  }
+
+  inflightRefresh = (async () => {
+    try {
+      const response = await fetch("/api/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      if (!response.ok) {
+        clearStoredAuth();
+        return false;
+      }
+      const data = (await response.json()) as AuthTokenResponse;
+      setStoredAuth(data);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      inflightRefresh = null;
+    }
+  })();
+
+  return inflightRefresh;
+}
+
+function buildAuthHeaders(extra?: HeadersInit, includeJson = true): Headers {
+  const headers = new Headers(extra);
+  if (includeJson && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const token = getStoredAccessToken();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  return headers;
+}
+
+async function authenticatedFetch(
+  url: string,
+  options?: RequestInit,
+  includeJson = true,
+  allowRefresh = true
+): Promise<Response> {
+  const isAuthEndpoint = url.startsWith("/api/auth/");
+  const doFetch = () =>
+    fetch(url, {
+      ...options,
+      headers: buildAuthHeaders(options?.headers, includeJson),
+    });
+
+  let response = await doFetch();
+  if (response.status === 401 && allowRefresh && !isAuthEndpoint) {
+    const refreshed = await tryRefreshTokens();
+    if (refreshed) {
+      response = await doFetch();
+    } else {
+      clearStoredAuth();
+      onUnauthorizedCallback?.();
+    }
+  }
+  return response;
+}
+
 async function requestJson<T>(
   url: string,
-  options?: RequestInit
+  options?: RequestInit,
+  allowRefresh = true
 ): Promise<T> {
-  const response = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options?.headers ?? {}),
-    },
-    ...options,
-  });
+  const response = await authenticatedFetch(url, options, true, allowRefresh);
 
   if (!response.ok) {
     const detail = await parseErrorDetail(response);
@@ -80,7 +195,7 @@ async function requestJson<T>(
 }
 
 async function requestOptionalJson<T>(url: string): Promise<T | null> {
-  const response = await fetch(url);
+  const response = await authenticatedFetch(url, undefined, false, true);
   if (response.status === 404) {
     return null;
   }
@@ -93,7 +208,73 @@ async function requestOptionalJson<T>(url: string): Promise<T | null> {
 
 export const api = {
   async checkHealth(): Promise<{ status: string }> {
-    return requestJson<{ status: string }>("/health");
+    return requestJson<{ status: string }>("/health", undefined, false);
+  },
+
+  /* ── Authentication ── */
+
+  async register(payload: RegisterPayload): Promise<AuthUser> {
+    return requestJson<AuthUser>(
+      "/api/auth/register",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+      false
+    );
+  },
+
+  async login(payload: LoginPayload): Promise<AuthTokenResponse> {
+    const data = await requestJson<AuthTokenResponse>(
+      "/api/auth/login",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+      false
+    );
+    setStoredAuth(data);
+    return data;
+  },
+
+  async refreshSession(refreshToken: string): Promise<AuthTokenResponse> {
+    const data = await requestJson<AuthTokenResponse>(
+      "/api/auth/refresh",
+      {
+        method: "POST",
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      },
+      false
+    );
+    setStoredAuth(data);
+    return data;
+  },
+
+  async logout(): Promise<void> {
+    const refreshToken = getStoredRefreshToken();
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+    } catch {
+      // Clear local session even if the server is momentarily unreachable.
+    } finally {
+      clearStoredAuth();
+    }
+  },
+
+  async getMe(): Promise<AuthUser> {
+    let response = await authenticatedFetch("/api/auth/me", undefined, false, false);
+    if (response.status === 401 && (await tryRefreshTokens())) {
+      response = await authenticatedFetch("/api/auth/me", undefined, false, false);
+    }
+    if (!response.ok) {
+      const detail = await parseErrorDetail(response);
+      throw new ApiError(response.status, detail);
+    }
+    return (await response.json()) as AuthUser;
   },
 
   async listLeads(params?: {
@@ -194,10 +375,15 @@ export const api = {
     form.append("meeting_title", meetingTitle);
     form.append("audio", audio);
 
-    const response = await fetch("/api/conversations/upload", {
-      method: "POST",
-      body: form,
-    });
+    const response = await authenticatedFetch(
+      "/api/conversations/upload",
+      {
+        method: "POST",
+        body: form,
+      },
+      false,
+      true
+    );
 
     if (!response.ok) {
       const detail = await parseErrorDetail(response);

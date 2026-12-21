@@ -5,13 +5,15 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 
 from .. import models, schemas
+from ..core.security import get_current_user
 
 from ..ai_service import analyze_company
 
 
 router = APIRouter(
     prefix="/api/analysis",
-    tags=["Company Intelligence"]
+    tags=["Company Intelligence"],
+    dependencies=[Depends(get_current_user)],
 )
 
 

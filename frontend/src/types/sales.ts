@@ -309,3 +309,33 @@ export interface ChatAskResponse {
   user_message: ChatMessageRecord;
   assistant_message: ChatMessageRecord;
 }
+
+/* ── Authentication ── */
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: "bearer";
+  expires_in: number;
+  user: AuthUser;
+}

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 
 from .. import models, schemas
+from ..core.security import get_current_user
 
 from ..services.ai_service import (
     generate_email,
@@ -18,7 +19,8 @@ from ..services.ai_service import (
 
 router = APIRouter(
     prefix="/api/outreach",
-    tags=["Outreach Generation"]
+    tags=["Outreach Generation"],
+    dependencies=[Depends(get_current_user)],
 )
 
 

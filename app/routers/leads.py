@@ -12,11 +12,13 @@ from sqlalchemy import or_
 from ..database import get_db
 
 from .. import models, schemas
+from ..core.security import get_current_user
 
 
 router = APIRouter(
     prefix="/api/leads",
-    tags=["Lead Management"]
+    tags=["Lead Management"],
+    dependencies=[Depends(get_current_user)],
 )
 
 

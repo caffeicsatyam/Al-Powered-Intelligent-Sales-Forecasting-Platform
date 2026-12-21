@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 
 from .. import models, schemas
+from ..core.security import get_current_user
 
 from ..services.scoring_service import (
     calculate_score,
@@ -17,7 +18,8 @@ from ..services.scoring_service import (
 
 router = APIRouter(
     prefix="/api/scoring",
-    tags=["Lead Scoring"]
+    tags=["Lead Scoring"],
+    dependencies=[Depends(get_current_user)],
 )
 
 
