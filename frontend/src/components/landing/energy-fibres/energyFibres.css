@@ -1,0 +1,921 @@
+/* Exact Energy Fibres styling scoped cleanly under .ef-root (no dashboard leaks). */
+
+body.ef-active,
+html.dark body.ef-active {
+  background: #0e0904;
+  color: #f5f4f7;
+  overflow-x: hidden;
+}
+
+body.ef-active::before,
+html.dark body.ef-active::before {
+  opacity: 0;
+}
+
+.ef-root {
+  --bg: #0e0904;
+  --hi: #f7e6c4;
+  --gold: #e7bd64;
+  --deep: #a56e36;
+  --ink: #f5f4f7;
+  --grey: rgba(245, 244, 247, 0.62);
+  --u: min(calc(100vw / 1440), calc(100vh / 900));
+
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Geist", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.ef-root *,
+.ef-root *::before,
+.ef-root *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.ef-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ef-root button {
+  font-family: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.ef-root :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ef-track {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+
+.ef-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-position: center;
+  background-size: cover;
+  z-index: 1;
+}
+
+.ef-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* nav */
+.ef-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(92 * var(--u));
+  display: flex;
+  align-items: center;
+  padding: 0 calc(42 * var(--u));
+  z-index: 20;
+}
+
+.ef-logo {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  font-size: max(13px, calc(19 * var(--u)));
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.ef-logo svg {
+  width: calc(28 * var(--u));
+  height: calc(18 * var(--u));
+  min-width: 20px;
+  min-height: 13px;
+  display: block;
+}
+
+.ef-links {
+  position: absolute;
+  left: calc(615 * var(--u));
+  display: flex;
+  gap: calc(36 * var(--u));
+  font-size: max(10px, calc(11.5 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.ef-links button {
+  opacity: 0.92;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+
+.ef-links button:hover {
+  opacity: 1;
+  color: var(--hi);
+}
+
+.ef-links .ef-plus {
+  margin-left: calc(7 * var(--u));
+  color: var(--gold);
+}
+
+.ef-navcta {
+  margin-left: auto;
+  height: calc(42 * var(--u));
+  min-height: 32px;
+  padding: 0 calc(24 * var(--u));
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(40, 36, 32, 0.82);
+  font-size: max(10px, calc(11 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 160ms ease;
+}
+
+.ef-navcta:hover {
+  background: rgba(58, 50, 40, 0.94);
+}
+
+/* text blocks */
+.ef-blk {
+  position: absolute;
+  z-index: 10;
+  will-change: transform, opacity;
+}
+
+.ef-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-size: max(10px, calc(12 * var(--u)));
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: rgba(245, 244, 247, 0.6);
+  text-transform: uppercase;
+}
+
+.ef-eyebrow i {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  min-width: 10px;
+  min-height: 10px;
+  border: 1.6px solid var(--gold);
+  border-radius: 50%;
+  flex: none;
+  display: block;
+}
+
+.ef-h {
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.ef-h .ln {
+  display: block;
+  white-space: pre;
+  min-height: 1.1em;
+}
+
+.ef-h .sc {
+  opacity: 0.45;
+}
+
+.ef-p {
+  color: var(--grey);
+  font-size: max(13px, calc(15.5 * var(--u)));
+  line-height: 1.48;
+  letter-spacing: -0.003em;
+}
+
+.ef-hero {
+  left: calc(71 * var(--u));
+  top: calc(50% - 185 * var(--u));
+}
+
+.ef-hero .ef-h {
+  font-size: calc(50 * var(--u));
+  margin-top: calc(26 * var(--u));
+}
+
+.ef-hero .ef-p {
+  margin-top: calc(24 * var(--u));
+  max-width: calc(560 * var(--u));
+}
+
+.ef-btns {
+  display: flex;
+  gap: calc(18 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+
+.ef-root .ef-btn {
+  height: calc(44 * var(--u));
+  min-height: 36px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  font-size: max(10px, calc(11.5 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ef-root .ef-btn.pri {
+  background: #fff;
+  color: #141008;
+  padding: 0 calc(8 * var(--u)) 0 calc(24 * var(--u));
+  gap: calc(16 * var(--u));
+  transition: background-color 160ms ease;
+}
+
+.ef-root .ef-btn.pri:hover {
+  background: var(--hi);
+}
+
+.ef-root .ef-btn.pri b {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f9d98c, #e7bd64 55%, #b9873f);
+  display: grid;
+  place-items: center;
+  font-weight: 500;
+  font-size: max(13px, calc(17 * var(--u)));
+  line-height: 1;
+  color: #3a2608;
+}
+
+.ef-root .ef-btn.sec {
+  background: rgba(40, 36, 32, 0.82);
+  padding: 0 calc(26 * var(--u));
+  transition: background-color 160ms ease;
+}
+
+.ef-root .ef-btn.sec:hover {
+  background: rgba(58, 50, 40, 0.94);
+}
+
+.ef-secB {
+  left: calc(71 * var(--u));
+  top: calc(50% + 66 * var(--u));
+}
+
+.ef-secB .ef-h {
+  font-size: calc(38 * var(--u));
+  margin-top: calc(22 * var(--u));
+}
+
+.ef-secB .ef-p {
+  margin-top: calc(20 * var(--u));
+}
+
+.ef-secC {
+  left: 0;
+  right: 0;
+  top: calc(50% + 168 * var(--u));
+  text-align: center;
+}
+
+.ef-secC .ef-eyebrow {
+  justify-content: center;
+}
+
+.ef-secC .ef-h {
+  font-size: calc(34 * var(--u));
+  margin-top: calc(20 * var(--u));
+}
+
+/* dashboard */
+.ef-dashWrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 250 * var(--u));
+  display: flex;
+  justify-content: center;
+  perspective: calc(1400 * var(--u));
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ef-dash {
+  width: calc(1262 * var(--u));
+  transform-origin: 50% 0;
+  border-radius: calc(16 * var(--u));
+  background: #151210;
+  border: 1px solid rgba(255, 240, 215, 0.06);
+  display: grid;
+  grid-template-columns: calc(220 * var(--u)) 1fr;
+  padding: calc(18 * var(--u));
+  gap: calc(18 * var(--u));
+  box-shadow: 0 calc(-30 * var(--u)) calc(80 * var(--u)) rgba(0, 0, 0, 0.6);
+  font-size: calc(13 * var(--u));
+  will-change: transform;
+}
+
+.ef-side {
+  border-right: 1px solid rgba(255, 240, 215, 0.06);
+  padding-right: calc(14 * var(--u));
+}
+
+.ef-side .ef-logo {
+  font-size: calc(14 * var(--u));
+  margin: calc(4 * var(--u)) 0 calc(28 * var(--u)) calc(10 * var(--u));
+}
+
+.ef-side .ef-logo svg {
+  width: calc(22 * var(--u));
+  height: calc(14 * var(--u));
+  min-width: 0;
+  min-height: 0;
+}
+
+.ef-root .ef-mi {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  height: calc(38 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  border-radius: calc(9 * var(--u));
+  color: rgba(245, 244, 247, 0.72);
+  font-size: calc(13 * var(--u));
+  margin-bottom: calc(4 * var(--u));
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ef-root .ef-mi:hover {
+  background: rgba(255, 240, 215, 0.05);
+  color: #fff;
+}
+
+.ef-root .ef-mi.on {
+  background: linear-gradient(90deg, rgba(231, 189, 100, 0.16), rgba(231, 189, 100, 0.05));
+  color: #fff;
+}
+
+.ef-mi svg {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  flex-shrink: 0;
+}
+
+.ef-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  min-width: 0;
+}
+
+.ef-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  align-items: start;
+  padding: calc(10 * var(--u)) calc(10 * var(--u)) 0;
+}
+
+.ef-kpi {
+  padding: 0 calc(20 * var(--u));
+  border-left: 1px solid rgba(255, 240, 215, 0.08);
+}
+
+.ef-kpi:first-child {
+  border-left: 0;
+  padding-left: calc(6 * var(--u));
+}
+
+.ef-kpi small {
+  display: block;
+  color: rgba(245, 244, 247, 0.5);
+  font-size: calc(12 * var(--u));
+}
+
+.ef-kpi strong {
+  display: block;
+  font-weight: 400;
+  font-size: calc(26 * var(--u));
+  letter-spacing: -0.02em;
+  margin-top: calc(6 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-kpi strong em {
+  font-style: normal;
+  font-size: calc(18 * var(--u));
+  color: rgba(245, 244, 247, 0.78);
+}
+
+.ef-tools {
+  display: flex;
+  gap: calc(8 * var(--u));
+}
+
+.ef-chip {
+  height: calc(32 * var(--u));
+  border-radius: 999px;
+  background: rgba(255, 240, 215, 0.05);
+  border: 1px solid rgba(255, 240, 215, 0.07);
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  font-size: calc(12 * var(--u));
+  white-space: nowrap;
+}
+
+.ef-dot {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: #4ccf72;
+}
+
+.ef-av {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  border-radius: 50%;
+  overflow: hidden;
+  display: block;
+  object-fit: cover;
+  background: radial-gradient(circle at 40% 35%, #e9c98a, #7a5527);
+}
+
+.ef-pay {
+  display: flex;
+  align-items: center;
+  height: calc(58 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: linear-gradient(90deg, rgba(255, 240, 215, 0.04), rgba(255, 240, 215, 0.025));
+  border: 1px solid rgba(255, 240, 215, 0.06);
+  padding: 0 calc(16 * var(--u));
+  gap: calc(14 * var(--u));
+}
+
+.ef-pay .ic {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  border-radius: 50%;
+  background: rgba(231, 189, 100, 0.18);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ef-pay .ic img {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  display: block;
+}
+
+.ef-pay .t small {
+  display: block;
+  color: rgba(245, 244, 247, 0.5);
+  font-size: calc(11 * var(--u));
+}
+
+.ef-pay .amt {
+  margin-left: calc(60 * var(--u));
+  color: var(--gold);
+  font-size: calc(19 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+
+.ef-root .ef-pay .rq {
+  margin-left: auto;
+  height: calc(32 * var(--u));
+  border-radius: 999px;
+  border: 1px solid rgba(231, 189, 100, 0.5);
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  font-size: calc(12 * var(--u));
+  color: var(--ink);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.ef-root .ef-pay .rq:hover {
+  background: rgba(231, 189, 100, 0.14);
+  border-color: var(--hi);
+}
+
+.ef-row {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: calc(12 * var(--u));
+}
+
+.ef-card {
+  border-radius: calc(12 * var(--u));
+  background: rgba(255, 240, 215, 0.025);
+  border: 1px solid rgba(255, 240, 215, 0.07);
+  padding: calc(16 * var(--u));
+}
+
+.ef-card h5 {
+  font-weight: 400;
+  font-size: calc(15 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ef-card h6 {
+  font-weight: 400;
+  font-size: calc(12.5 * var(--u));
+  color: rgba(245, 244, 247, 0.7);
+  margin-top: calc(2 * var(--u));
+}
+
+.ef-chart {
+  position: relative;
+  height: calc(150 * var(--u));
+  margin-top: calc(14 * var(--u));
+  padding-left: calc(28 * var(--u));
+}
+
+.ef-chart .ax {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: calc(20 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: rgba(245, 244, 247, 0.4);
+  font-size: calc(9.5 * var(--u));
+}
+
+.ef-bars {
+  position: absolute;
+  left: calc(40 * var(--u));
+  right: calc(16 * var(--u));
+  bottom: calc(22 * var(--u));
+  top: calc(10 * var(--u));
+  display: flex;
+  align-items: flex-end;
+}
+
+.ef-bars i {
+  flex: 1;
+  position: relative;
+  background: linear-gradient(180deg, #e9c574, #b48a42 70%, #7a5a2a);
+  border-top: calc(5 * var(--u)) solid #f4d898;
+  display: block;
+}
+
+.ef-bars i::after {
+  content: "";
+  position: absolute;
+  right: calc(-10 * var(--u));
+  top: calc(-5 * var(--u));
+  width: calc(10 * var(--u));
+  bottom: 0;
+  background: linear-gradient(180deg, #c99d52, #6d4f22);
+  clip-path: polygon(0 0, 100% calc(14 * var(--u)), 100% 100%, 0 100%);
+  z-index: 1;
+}
+
+.ef-chart .xl {
+  position: absolute;
+  left: calc(40 * var(--u));
+  right: calc(16 * var(--u));
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  color: rgba(245, 244, 247, 0.4);
+  font-size: calc(9.5 * var(--u));
+}
+
+.ef-news {
+  margin-top: calc(16 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+}
+
+.ef-news > div {
+  display: grid;
+  grid-template-columns: calc(14 * var(--u)) 1fr auto;
+  gap: calc(4 * var(--u));
+}
+
+.ef-news b {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: calc(6 * var(--u));
+  display: block;
+}
+
+.ef-news p {
+  font-size: calc(13 * var(--u));
+}
+
+.ef-news p small {
+  display: block;
+  color: rgba(245, 244, 247, 0.5);
+  font-size: calc(10.5 * var(--u));
+  line-height: 1.5;
+  margin-top: calc(5 * var(--u));
+}
+
+.ef-news span {
+  color: rgba(245, 244, 247, 0.45);
+  font-size: calc(10 * var(--u));
+  white-space: nowrap;
+}
+
+.ef-opp {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(12 * var(--u));
+  margin-top: calc(14 * var(--u));
+}
+
+.ef-root .ef-opp-tile {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  height: calc(66 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: rgba(255, 240, 215, 0.03);
+  border: 1px solid rgba(255, 240, 215, 0.06);
+  padding: 0 calc(12 * var(--u));
+  text-align: left;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ef-root .ef-opp-tile:hover {
+  border-color: rgba(231, 189, 100, 0.36);
+  background: rgba(255, 240, 215, 0.055);
+}
+
+.ef-opp-tile .th {
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: linear-gradient(160deg, #3b2e1d, #1c160f);
+  border: 1px solid rgba(231, 189, 100, 0.16);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ef-opp-tile .th img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ef-opp-tile p {
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.25;
+}
+
+.ef-opp-tile p small {
+  display: block;
+  color: rgba(245, 244, 247, 0.5);
+  font-size: calc(10.5 * var(--u));
+  margin-top: calc(2 * var(--u));
+}
+
+.ef-opp-tile em {
+  margin-left: auto;
+  color: var(--gold);
+  font-style: normal;
+}
+
+.ef-root .ef-vall {
+  font-size: calc(10.5 * var(--u));
+  color: rgba(245, 244, 247, 0.7);
+  transition: color 140ms ease;
+}
+
+.ef-root .ef-vall:hover {
+  color: var(--hi);
+}
+
+.ef-hide {
+  opacity: 0;
+}
+
+@media (max-width: 820px), (max-aspect-ratio: 1 / 1) {
+  .ef-root {
+    --u: calc(100vw / 430);
+  }
+
+  .ef-links {
+    display: none;
+  }
+
+  .ef-nav {
+    height: 64px;
+    padding: 0 18px;
+  }
+
+  .ef-logo {
+    font-size: 16px;
+  }
+
+  .ef-nav .ef-logo svg {
+    width: 26px;
+    height: 17px;
+  }
+
+  .ef-navcta {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 10.5px;
+  }
+
+  .ef-hero {
+    left: 22px;
+    right: 22px;
+    top: auto;
+    bottom: 12vh;
+  }
+
+  .ef-hero .ef-h {
+    font-size: clamp(30px, 8.6vw, 46px);
+    margin-top: 16px;
+  }
+
+  .ef-hero .ef-p {
+    font-size: 14px;
+    margin-top: 16px;
+  }
+
+  .ef-btns {
+    margin-top: 26px;
+    gap: 10px;
+  }
+
+  .ef-root .ef-btn {
+    font-size: 10.5px;
+  }
+
+  .ef-root .ef-btn.pri {
+    padding: 0 6px 0 18px;
+    gap: 12px;
+  }
+
+  .ef-root .ef-btn.sec {
+    padding: 0 18px;
+  }
+
+  .ef-secB {
+    left: 22px;
+    right: 22px;
+    top: auto;
+    bottom: 11vh;
+  }
+
+  .ef-secB .ef-h {
+    font-size: clamp(24px, 6.8vw, 36px);
+    margin-top: 14px;
+  }
+
+  .ef-secB .ef-p {
+    font-size: 14px;
+  }
+
+  .ef-secB .ef-p br {
+    display: none;
+  }
+
+  .ef-secC {
+    top: auto;
+    bottom: 12vh;
+    padding: 0 22px;
+  }
+
+  .ef-secC .ef-h {
+    font-size: clamp(23px, 6.4vw, 34px);
+    margin-top: 14px;
+  }
+
+  .ef-eyebrow {
+    font-size: 10.5px;
+  }
+
+  .ef-dashWrap {
+    top: 30vh;
+  }
+
+  .ef-dash {
+    --u: min(calc((100vw - 28px) / 440), 1.25px);
+    width: calc(100vw - 28px);
+    grid-template-columns: 1fr;
+    padding: calc(14 * var(--u));
+  }
+
+  .ef-side,
+  .ef-tools {
+    display: none;
+  }
+
+  .ef-kpis {
+    grid-template-columns: 1fr 1fr;
+    row-gap: calc(14 * var(--u));
+    padding: calc(6 * var(--u)) 0 0;
+  }
+
+  .ef-kpi:nth-child(3) {
+    border-left: 0;
+    padding-left: calc(6 * var(--u));
+  }
+
+  .ef-pay .amt {
+    margin-left: auto;
+  }
+
+  .ef-pay .rq {
+    display: none;
+  }
+
+  .ef-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ef-opp {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ef-chart {
+    height: calc(130 * var(--u));
+  }
+}
+
+@media (max-width: 820px) and (min-width: 600px), (max-aspect-ratio: 1 / 1) and (min-width: 600px) {
+  .ef-dash {
+    --u: calc((100vw - 28px) / 720);
+  }
+
+  .ef-kpis {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ef-kpi:nth-child(3) {
+    border-left: 1px solid rgba(255, 240, 215, 0.08);
+    padding-left: calc(20 * var(--u));
+  }
+
+  .ef-row {
+    grid-template-columns: 1.6fr 1fr;
+  }
+
+  .ef-opp {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ef-pay .rq {
+    display: flex;
+  }
+
+  .ef-pay .amt {
+    margin-left: calc(40 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-blk {
+    transition: none;
+  }
+}

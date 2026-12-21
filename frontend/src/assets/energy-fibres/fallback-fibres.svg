@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <rect width="1440" height="900" fill="#0e0904"/>
+  <defs>
+    <radialGradient id="fb-glow" cx="76%" cy="54%" r="58%">
+      <stop offset="0%" stop-color="#f7e6c4" stop-opacity="0.28"/>
+      <stop offset="32%" stop-color="#e7bd64" stop-opacity="0.14"/>
+      <stop offset="70%" stop-color="#a56e36" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0e0904" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fb-str" x1="1" y1="0.5" x2="0.1" y2="0.5">
+      <stop offset="0%" stop-color="#f7e6c4" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#e7bd64" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#a56e36" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#fb-glow)"/>
+  <g stroke="url(#fb-str)" stroke-linecap="round">
+    <path d="M1440 495 C1180 470 980 280 560 150" stroke-width="2"/>
+    <path d="M1440 495 C1180 478 960 350 520 265" stroke-width="1.6"/>
+    <path d="M1440 495 C1170 486 940 430 490 385" stroke-width="2.2"/>
+    <path d="M1440 495 C1160 495 920 500 470 495" stroke-width="2.6"/>
+    <path d="M1440 495 C1170 508 940 580 500 615" stroke-width="1.8"/>
+    <path d="M1440 495 C1185 520 960 660 540 735" stroke-width="1.5"/>
+    <path d="M1440 495 C1200 535 1010 730 620 825" stroke-width="1.2"/>
+  </g>
+</svg>

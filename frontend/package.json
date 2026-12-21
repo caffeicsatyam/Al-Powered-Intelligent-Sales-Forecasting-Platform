@@ -12,6 +12,7 @@
     "@astryxdesign/cli": "^0.7.28",
     "@astryxdesign/core": "^0.7.28",
     "@astryxdesign/theme-neutral": "^0.7.28",
+    "@fontsource/geist": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.2.5",
     "@fontsource/public-sans": "^5.2.5",
     "@stylexjs/stylex": "^0.19.2",
