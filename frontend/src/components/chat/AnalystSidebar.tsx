@@ -340,7 +340,6 @@ export function AnalystSidebar({
 
           {askMutation.isPending && (
             <div className="analyst-thinking-pill" role="status" aria-live="polite">
-              <span className="analyst-thinking-dot" aria-hidden="true" />
               <span>Genie is analyzing account records &amp; call transcripts...</span>
             </div>
           )}

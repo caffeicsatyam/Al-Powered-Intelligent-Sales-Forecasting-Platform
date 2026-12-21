@@ -58,7 +58,6 @@ export function TopFilterBar({
         <HStack gap={2} vAlign="center" wrap="wrap">
           {typeof matchingCount === "number" && (
             <span className="forecast-scope-summary" aria-live="polite">
-              <span className="forecast-live-dot" aria-hidden="true" />
               <span className="tabular">
                 {matchingCount} accounts matching
                 {typeof totalCount === "number" && matchingCount !== totalCount

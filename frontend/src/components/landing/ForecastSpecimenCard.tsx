@@ -106,7 +106,6 @@ export function ForecastSpecimenCard() {
       <div className="landing-specimen-top">
         <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
           <HStack gap={1} vAlign="center">
-            <span className="forecast-status-dot" aria-hidden="true" />
             <Text type="label" weight="semibold" color="primary">
               Revenue trajectory outlook
             </Text>

@@ -214,8 +214,10 @@ uniform vec2 uRes;
 uniform float uDpr, uAlpha;
 uniform vec4 uCut;
 out float vA;
+out float vSpark;
 void main() {
   float u = aBd.x;
+  vSpark = step(0.68, fract(aS1.w * 7.13 + aBd.y * 2.9));
   if (uMode == 0 && uCut.w > 0.001 && aBd.y < 0.45) {
     float wx0 = uCut.x - (fract(aS2.w * 3.71 + aS1.w * 1.3) - 0.3) * 0.035 - 0.008;
     float up = 0., xp = 2., uc = -1.;
@@ -274,12 +276,14 @@ void main() {
 export const FS_BEAD = /* glsl */ `#version 300 es
 precision highp float;
 in float vA;
+in float vSpark;
 out vec4 o;
-uniform vec3 uHi;
+uniform vec3 uHi, uAcc;
 void main() {
   vec2 d = gl_PointCoord - 0.5;
   float a = smoothstep(0.5, 0.0, length(d)) * vA;
-  o = vec4(uHi * a * 1.8, a);
+  vec3 col = mix(uHi, uAcc, vSpark);
+  o = vec4(col * a * 1.8, a);
 }
 `;
 

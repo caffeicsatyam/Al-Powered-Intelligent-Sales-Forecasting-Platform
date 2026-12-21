@@ -96,7 +96,6 @@ export function KpiSummaryStrip({
       <VStack gap={4}>
         <HStack className="forecast-decision-header" hAlign="between" vAlign="center" wrap="wrap" gap={2}>
           <HStack gap={1} vAlign="center" className="forecast-status-line">
-            <span className={`forecast-status-dot ${forecast ? "is-ready" : "is-pending"}`} aria-hidden="true" />
             <span>{forecast ? "System forecast" : "Forecast data is still forming"}</span>
           </HStack>
           <span className="forecast-history-note">

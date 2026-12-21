@@ -231,7 +231,6 @@ export function DashboardView({
           </Text>
         </VStack>
         <span className="forecast-page-freshness">
-          <span className="forecast-live-dot" aria-hidden="true" />
           Current CRM view · {stats.total} accounts
         </span>
       </HStack>

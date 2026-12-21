@@ -705,16 +705,16 @@ export function App() {
 
         <div className="rail-footer">
           <div className="api-status-row rail-collapse-hide" title="FastAPI health endpoint status">
-            <span>
-              <span
-                className={`api-status-dot ${
+            <span
+              style={{
+                color:
                   apiStatus === "online"
-                    ? "is-online"
+                    ? "var(--signal-positive)"
                     : apiStatus === "degraded"
-                      ? "is-degraded"
-                      : "is-checking"
-                }`}
-              />
+                      ? "var(--signal-caution)"
+                      : "var(--ink-muted)",
+              }}
+            >
               {apiStatus === "online"
                 ? "API connected"
                 : apiStatus === "degraded"

@@ -6,10 +6,10 @@ import type { WorkspaceView } from "../../types/sales";
 import opsAvatarUrl from "../../assets/energy-fibres/ops-avatar.svg";
 import signalSparkUrl from "../../assets/energy-fibres/signal-spark.svg";
 import fallbackFibresUrl from "../../assets/energy-fibres/fallback-fibres.svg";
-import moduleScoringUrl from "../../assets/energy-fibres/module-scoring.jpg";
-import moduleCallsUrl from "../../assets/energy-fibres/module-calls.jpg";
-import moduleCrmUrl from "../../assets/energy-fibres/module-crm.jpg";
-import moduleCopilotUrl from "../../assets/energy-fibres/module-copilot.jpg";
+import scoring3dUrl from "../../assets/unified/scoring-3d.jpg";
+import calls3dUrl from "../../assets/unified/calls-3d.jpg";
+import crm3dUrl from "../../assets/unified/crm-3d.jpg";
+import copilot3dUrl from "../../assets/unified/copilot-3d.jpg";
 import {
   EnergyFibresEngine,
   checkIsPortrait,
@@ -54,10 +54,10 @@ const MODULE_TILES: ReadonlyArray<{
   img: string;
   view: WorkspaceView;
 }> = [
-  { title: "Lead Scoring", metric: "ML Ranked", img: moduleScoringUrl, view: "workbench" },
-  { title: "Call Analysis", metric: "AI Transcripts", img: moduleCallsUrl, view: "conversations" },
-  { title: "CRM Sync", metric: "Live Ledger", img: moduleCrmUrl, view: "crm" },
-  { title: "Genie Copilot", metric: "LangGraph AI", img: moduleCopilotUrl, view: "dashboard" },
+  { title: "Lead Scoring", metric: "ML Ranked", img: scoring3dUrl, view: "workbench" },
+  { title: "Call Analysis", metric: "AI Transcripts", img: calls3dUrl, view: "conversations" },
+  { title: "CRM Sync", metric: "Live Ledger", img: crm3dUrl, view: "crm" },
+  { title: "Genie Copilot", metric: "LangGraph AI", img: copilot3dUrl, view: "dashboard" },
 ];
 
 function BrandMark({ gradId }: { gradId: string }) {
@@ -65,8 +65,9 @@ function BrandMark({ gradId }: { gradId: string }) {
     <svg viewBox="0 0 28 18" aria-hidden="true">
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#f4d898" />
-          <stop offset="1" stopColor="#c8913f" />
+          <stop offset="0" stopColor="#e6fffb" />
+          <stop offset="0.58" stopColor="#2dd4bf" />
+          <stop offset="1" stopColor="#0e7490" />
         </linearGradient>
       </defs>
       <path
@@ -120,7 +121,7 @@ export function EnergyFibresSalesGenie({
     document.body.classList.add("ef-active");
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const prevThemeColor = meta?.getAttribute("content") ?? null;
-    meta?.setAttribute("content", "#0e0904");
+    meta?.setAttribute("content", "#050c10");
 
     return () => {
       document.body.classList.remove("ef-active");
@@ -538,10 +539,7 @@ export function EnergyFibresSalesGenie({
                   <strong>78.4%</strong>
                 </div>
                 <div className="ef-tools">
-                  <span className="ef-chip">
-                    <span className="ef-dot" aria-hidden="true" />
-                    97%
-                  </span>
+                  <span className="ef-chip">97%</span>
                   <span className="ef-chip">
                     <img className="ef-av" src={opsAvatarUrl} alt="" />
                     RevOps
@@ -601,7 +599,6 @@ export function EnergyFibresSalesGenie({
                   </h5>
                   <div className="ef-news">
                     <div>
-                      <b aria-hidden="true" />
                       <p>
                         Enterprise Deal Scored
                         <small>
@@ -612,7 +609,6 @@ export function EnergyFibresSalesGenie({
                       <span>2h ago</span>
                     </div>
                     <div>
-                      <b aria-hidden="true" />
                       <p>
                         Forecast Model Updated
                         <small>

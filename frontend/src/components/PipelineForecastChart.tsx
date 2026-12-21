@@ -640,7 +640,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
           >
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="inline-block h-2.5 w-2.5 rounded-full"
+                className="inline-block h-2.5 w-2.5 rounded-[2px]"
                 style={{ backgroundColor: "var(--chart-forecast)" }}
                 aria-hidden="true"
               />
@@ -648,7 +648,7 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="inline-block h-2.5 w-2.5 rounded-full border-2"
+                className="inline-block h-2.5 w-2.5 rounded-[2px] border-2"
                 style={{
                   backgroundColor: "var(--bg-surface)",
                   borderColor: "var(--ink-muted)",
@@ -727,14 +727,6 @@ export const PipelineForecastChart = memo(function PipelineForecastChart({
               className="talmo-legend-chip"
               onClick={() => onOpenLead(pt.lead.id)}
             >
-              <span
-                className="talmo-legend-dot"
-                style={{
-                  backgroundColor:
-                    STAGE_DOT_TONE[pt.stageKey] ?? "var(--signal-neutral)",
-                }}
-                aria-hidden="true"
-              />
               <span className="font-semibold" style={{ color: "var(--ink-primary)" }}>
                 {pt.lead.company_name}
               </span>

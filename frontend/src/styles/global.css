@@ -358,26 +358,6 @@ html.dark [data-astryx-theme="neutral"] .astryx-segmented-control-item[data-sele
   color: var(--ink-secondary);
 }
 
-.api-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-  margin-right: 7px;
-}
-
-.api-status-dot.is-online {
-  background-color: var(--signal-positive);
-}
-
-.api-status-dot.is-degraded {
-  background-color: var(--signal-caution);
-}
-
-.api-status-dot.is-checking {
-  background-color: var(--ink-muted);
-}
-
 /* Main Content Area */
 .app-main {
   display: flex;
@@ -1599,25 +1579,6 @@ html:not(.dark) [data-chart] .evilcharts-tooltip-glass {
   font-weight: 500;
 }
 
-.forecast-live-dot,
-.forecast-status-dot {
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--signal-positive);
-}
-
-html.dark .forecast-live-dot,
-html.dark .forecast-status-dot.is-ready {
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16), 0 0 12px rgba(45, 212, 191, 0.55);
-}
-
-.forecast-status-dot.is-pending {
-  background: var(--signal-caution);
-}
-
 .forecast-toolbar {
   padding: var(--spacing-3) var(--spacing-4);
   border: 1px solid var(--border-hairline);
@@ -2771,27 +2732,6 @@ html.dark .forecast-decision-value:not(.is-pending) {
   gap: 8px;
   color: var(--ink-muted);
   font-size: var(--text-xs);
-}
-
-.landing-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-  background-color: var(--ink-muted);
-}
-
-.landing-status-dot.is-online {
-  background-color: var(--signal-positive);
-}
-
-.landing-status-dot.is-checking {
-  background-color: var(--signal-caution);
-}
-
-.landing-status-dot.is-degraded {
-  background-color: var(--accent);
 }
 
 .landing-text-action {
@@ -4952,26 +4892,6 @@ html.dark .analyst-launcher {
   font-weight: 500;
 }
 
-.analyst-thinking-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: var(--accent);
-  animation: analystPulse 1.2s ease-in-out infinite;
-}
-
-@keyframes analystPulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-
 .analyst-sidebar-footer {
   padding: 12px 18px 14px 22px;
   border-top: 1px solid var(--border-hairline);
@@ -5072,8 +4992,7 @@ html.dark .analyst-launcher {
 
 @media (prefers-reduced-motion: reduce) {
   .analyst-launcher,
-  .analyst-sidebar,
-  .analyst-thinking-dot {
+  .analyst-sidebar {
     transition: none;
     animation: none;
   }
@@ -5140,14 +5059,6 @@ html.dark .analyst-launcher {
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink-secondary);
-}
-
-.talmo-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--signal-positive);
-  animation: talmoPulseSoft 2.4s ease-in-out infinite;
 }
 
 .talmo-scope-divider {
@@ -5570,9 +5481,9 @@ html.dark .analyst-launcher {
 }
 
 .talmo-legend-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
   flex-shrink: 0;
 }
 
@@ -5945,7 +5856,6 @@ html.dark .analyst-launcher {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .talmo-live-dot,
   .talmo-custom-dates,
   .talmo-spotlight-body.is-slide-next,
   .talmo-spotlight-body.is-slide-prev,

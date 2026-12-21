@@ -35,15 +35,6 @@ interface DirectoryViewProps {
 
 type SortKey = "company" | "stage" | "analysis" | "score" | "probability";
 
-const STAGE_DOT_COLOR: Record<string, string> = {
-  New: "var(--stage-new-dot)",
-  Contacted: "var(--stage-contacted-dot)",
-  Qualified: "var(--stage-qualified-dot)",
-  Proposal: "var(--stage-proposal-dot)",
-  Won: "var(--stage-won-dot)",
-  Lost: "var(--stage-lost-dot)",
-};
-
 function escapeCsv(value: string | number | null | undefined): string {
   const str = String(value ?? "");
   if (/[",\n]/.test(str)) {
@@ -54,43 +45,37 @@ function escapeCsv(value: string | number | null | undefined): string {
 
 const STAGE_TONE: Record<
   string,
-  { bg: string; color: string; border: string; dot: string }
+  { bg: string; color: string; border: string }
 > = {
   New: {
     bg: "var(--signal-neutral-bg)",
     color: "var(--signal-neutral)",
     border: "var(--signal-neutral-border)",
-    dot: "var(--stage-new-dot)",
   },
   Contacted: {
     bg: "var(--signal-neutral-bg)",
     color: "var(--ink-primary)",
     border: "var(--border-strong)",
-    dot: "var(--stage-contacted-dot)",
   },
   Qualified: {
     bg: "var(--signal-info-bg)",
     color: "var(--signal-info)",
     border: "var(--signal-info-border)",
-    dot: "var(--stage-qualified-dot)",
   },
   Proposal: {
     bg: "var(--accent-tint)",
     color: "var(--accent-ink)",
     border: "var(--accent-tint-border)",
-    dot: "var(--stage-proposal-dot)",
   },
   Won: {
     bg: "var(--signal-positive-bg)",
     color: "var(--signal-positive)",
     border: "var(--signal-positive-border)",
-    dot: "var(--stage-won-dot)",
   },
   Lost: {
     bg: "var(--signal-critical-bg)",
     color: "var(--signal-critical)",
     border: "var(--signal-critical-border)",
-    dot: "var(--stage-lost-dot)",
   },
 };
 
@@ -467,18 +452,7 @@ export function DirectoryView({
                   onDrop={(e) => void handleDropOnColumn(e, stage)}
                 >
                   <header className="pipeline-col-header">
-                    <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                      <span
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          background: STAGE_DOT_COLOR[stage] ?? "var(--ink-muted)",
-                          flexShrink: 0,
-                        }}
-                      />
-                      <span className="pipeline-col-title">{stage}</span>
-                    </div>
+                    <span className="pipeline-col-title">{stage}</span>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       {avgProb !== null && (
                         <span
@@ -755,24 +729,13 @@ export function DirectoryView({
                               style={{
                                 display: "inline-flex",
                                 alignItems: "center",
-                                gap: 6,
-                                paddingLeft: 9,
+                                paddingLeft: 10,
                                 borderRadius: "var(--radius-pill)",
                                 border: `1px solid ${tone.border}`,
                                 backgroundColor: tone.bg,
                                 color: tone.color,
                               }}
                             >
-                              <span
-                                aria-hidden="true"
-                                style={{
-                                  width: 6,
-                                  height: 6,
-                                  borderRadius: "50%",
-                                  backgroundColor: tone.dot,
-                                  flexShrink: 0,
-                                }}
-                              />
                               <select
                                 aria-label={`Pipeline stage for ${lead.company_name}`}
                                 className="stage-select"

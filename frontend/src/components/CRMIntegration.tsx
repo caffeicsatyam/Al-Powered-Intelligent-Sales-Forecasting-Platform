@@ -414,16 +414,6 @@ export function CRMIntegration({
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: "50%",
-                    background: isConnected
-                      ? "var(--signal-positive)"
-                      : "var(--ink-muted)",
-                  }}
-                />
                 <div>
                   <div
                     style={{

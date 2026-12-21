@@ -147,10 +147,12 @@ function sqLinear(c: Vec3): Vec3 {
   return [c[0] * c[0], c[1] * c[1], c[2] * c[2]];
 }
 
-const C_HI = sqLinear(hexToRgb("#f7e6c4"));
-const C_MID = sqLinear(hexToRgb("#e7bd64"));
-const C_DEEP = sqLinear(hexToRgb("#a56e36"));
-const C_BG = hexToRgb("#0e0904");
+// Unified SalesGenie AI Obsidian-Teal & CRISPR Orange palette (linear space via squaring)
+const C_HI = sqLinear(hexToRgb("#e6fffb"));   // ice-teal hot core
+const C_MID = sqLinear(hexToRgb("#2dd4bf"));  // luminous dashboard teal
+const C_DEEP = sqLinear(hexToRgb("#0e7490")); // deep petrol cyan
+const C_ACC = sqLinear(hexToRgb("#ff7b29"));  // surgical orange spark accent
+const C_BG = hexToRgb("#050c10");             // exact --bg-canvas dark
 
 function mulberry32(seed: number): () => number {
   let a = seed;
@@ -779,6 +781,7 @@ export class EnergyFibresEngine {
       this.setCommon(gl, this.pB, o);
       gl.uniform1f(this.pB.u.uAlpha, o.beads * o.alpha);
       gl.uniform3fv(this.pB.u.uHi, C_HI);
+      gl.uniform3fv(this.pB.u.uAcc, C_ACC);
       gl.bindVertexArray(o.set.vaoB);
       gl.drawArraysInstanced(gl.POINTS, 0, 1, o.set.nb);
     }

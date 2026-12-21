@@ -70,43 +70,37 @@ const columnHelper = createColumnHelper<
 
 const STAGE_TONE: Record<
   string,
-  { bg: string; color: string; border: string; dot: string }
+  { bg: string; color: string; border: string }
 > = {
   New: {
     bg: "var(--signal-neutral-bg)",
     color: "var(--signal-neutral)",
     border: "var(--signal-neutral-border)",
-    dot: "var(--stage-new-dot)",
   },
   Contacted: {
     bg: "var(--signal-neutral-bg)",
     color: "var(--ink-primary)",
     border: "var(--border-strong)",
-    dot: "var(--stage-contacted-dot)",
   },
   Qualified: {
     bg: "var(--signal-info-bg)",
     color: "var(--signal-info)",
     border: "var(--signal-info-border)",
-    dot: "var(--stage-qualified-dot)",
   },
   Proposal: {
     bg: "var(--accent-tint)",
     color: "var(--accent-ink)",
     border: "var(--accent-tint-border)",
-    dot: "var(--stage-proposal-dot)",
   },
   Won: {
     bg: "var(--signal-positive-bg)",
     color: "var(--signal-positive)",
     border: "var(--signal-positive-border)",
-    dot: "var(--stage-won-dot)",
   },
   Lost: {
     bg: "var(--signal-critical-bg)",
     color: "var(--signal-critical)",
     border: "var(--signal-critical-border)",
-    dot: "var(--stage-lost-dot)",
   },
 };
 
@@ -257,24 +251,13 @@ export function PaginatedLeadsTable({
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: 6,
-                paddingLeft: 9,
+                paddingLeft: 10,
                 borderRadius: "var(--radius-pill)",
                 border: `1px solid ${tone.border}`,
                 backgroundColor: tone.bg,
                 color: tone.color,
               }}
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: "50%",
-                  backgroundColor: tone.dot,
-                  flexShrink: 0,
-                }}
-              />
               <select
                 aria-label={`Pipeline stage for ${lead.company_name}`}
                 className="stage-select"
@@ -316,7 +299,6 @@ export function PaginatedLeadsTable({
           if (isAnalyzing) {
             return (
               <span className="talmo-analyzing-pill">
-                <span className="analyst-thinking-dot" aria-hidden="true" />
                 Running AI brief...
               </span>
             );
