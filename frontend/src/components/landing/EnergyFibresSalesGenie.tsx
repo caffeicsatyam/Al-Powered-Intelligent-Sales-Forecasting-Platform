@@ -10,6 +10,7 @@ import scoring3dUrl from "../../assets/unified/scoring-3d.jpg";
 import calls3dUrl from "../../assets/unified/calls-3d.jpg";
 import crm3dUrl from "../../assets/unified/crm-3d.jpg";
 import copilot3dUrl from "../../assets/unified/copilot-3d.jpg";
+import { BrandEmblem } from "../Icons";
 import {
   EnergyFibresEngine,
   checkIsPortrait,
@@ -60,24 +61,6 @@ const MODULE_TILES: ReadonlyArray<{
   { title: "Genie Copilot", metric: "LangGraph AI", img: copilot3dUrl, view: "dashboard" },
 ];
 
-function BrandMark({ gradId }: { gradId: string }) {
-  return (
-    <svg viewBox="0 0 28 18" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#e6fffb" />
-          <stop offset="0.58" stopColor="#2dd4bf" />
-          <stop offset="1" stopColor="#0e7490" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z"
-        fill={`url(#${gradId})`}
-      />
-    </svg>
-  );
-}
-
 export function EnergyFibresSalesGenie({
   operatorEmail,
   onEnterWorkspace,
@@ -88,6 +71,7 @@ export function EnergyFibresSalesGenie({
   const trackRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const engineRef = useRef<EnergyFibresEngine | null>(null);
 
   const heroRef = useRef<HTMLElement>(null);
   const heroEyeRef = useRef<HTMLDivElement>(null);
@@ -317,6 +301,7 @@ export function EnergyFibresSalesGenie({
     };
 
     const engine = new EnergyFibresEngine({ canvas, onFrame: updateDom });
+    engineRef.current = engine;
     if (!engine.isWebGLAvailable) {
       setWebglFallback(true);
     }
@@ -324,6 +309,7 @@ export function EnergyFibresSalesGenie({
     window.addEventListener("resize", sizeTrack, { passive: true });
     return () => {
       window.removeEventListener("resize", sizeTrack);
+      engineRef.current = null;
       engine.dispose();
     };
   }, []);
@@ -338,10 +324,12 @@ export function EnergyFibresSalesGenie({
 
   const scrollToStory = (storyS: number): void => {
     const k = window.innerHeight * SCROLL_FACTOR;
-    window.scrollTo({
-      top: storyS * k,
-      behavior: "smooth",
-    });
+    const targetY = storyS * k;
+    if (engineRef.current) {
+      engineRef.current.scrollTo(targetY);
+    } else {
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
   };
 
   return (
@@ -454,7 +442,7 @@ export function EnergyFibresSalesGenie({
           >
             <aside className="ef-side">
               <div className="ef-logo">
-                <BrandMark gradId="ef-mark-dash" />
+                <BrandEmblem variant="cosmic" />
                 SalesGenie AI
               </div>
               <button
@@ -662,9 +650,9 @@ export function EnergyFibresSalesGenie({
         <button
           type="button"
           className="ef-logo ef-hide"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          onClick={() => scrollToStory(0)}
         >
-          <BrandMark gradId="ef-mark-nav" />
+          <BrandEmblem variant="cosmic" />
           SalesGenie AI
         </button>
         <div className="ef-links ef-hide">

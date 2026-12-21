@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   size?: number;
@@ -17,59 +17,45 @@ const baseProps = (size: number): SVGProps<SVGSVGElement> => ({
 });
 
 export function BrandEmblem({
-  size = 28,
+  size,
   variant = "default",
 }: {
   size?: number;
   variant?: "default" | "cosmic";
 }) {
+  const gradId = useId().replace(/:/g, "");
   const isCosmic = variant === "cosmic";
+  const height = size !== undefined ? Math.round((size * 18) / 28) : undefined;
   return (
     <svg
       width={size}
-      height={size}
-      viewBox="0 0 32 32"
+      height={height}
+      viewBox="0 0 28 18"
       fill="none"
       aria-label="SalesGenie AI emblem"
+      style={{ display: "block", flexShrink: 0 }}
     >
-      <rect
-        width="32"
-        height="32"
-        rx="8"
-        fill={isCosmic ? "#0B171E" : "#114A63"}
-        stroke={isCosmic ? "rgba(45, 212, 191, 0.34)" : "#1E6B8A"}
-        strokeWidth="1"
-      />
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+          {isCosmic ? (
+            <>
+              <stop offset="0" stopColor="#e6fffb" />
+              <stop offset="0.58" stopColor="#2dd4bf" />
+              <stop offset="1" stopColor="#0e7490" />
+            </>
+          ) : (
+            <>
+              <stop offset="0" stopColor="#1e6b8a" />
+              <stop offset="0.58" stopColor="#0f766e" />
+              <stop offset="1" stopColor="#0a3947" />
+            </>
+          )}
+        </linearGradient>
+      </defs>
       <path
-        d="M7 22.5H25"
-        stroke={isCosmic ? "#5B7687" : "#93B2C4"}
-        strokeWidth="1.2"
-        strokeLinecap="round"
+        d="M3 17 9 1h3L6 17zM10 17 16 1h3l-6 16zM17 17 23 1h3l-6 16z"
+        fill={`url(#${gradId})`}
       />
-      <path
-        d="M7.5 20L13 14.5L17.5 17.5L24 9.5"
-        stroke={isCosmic ? "#2DD4BF" : "#FFFFFF"}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx="13"
-        cy="14.5"
-        r="2"
-        fill={isCosmic ? "#0B171E" : "#114A63"}
-        stroke={isCosmic ? "#2DD4BF" : "#FFFFFF"}
-        strokeWidth="1.6"
-      />
-      <circle
-        cx="17.5"
-        cy="17.5"
-        r="2"
-        fill={isCosmic ? "#0B171E" : "#114A63"}
-        stroke={isCosmic ? "#2DD4BF" : "#FFFFFF"}
-        strokeWidth="1.6"
-      />
-      <circle cx="24" cy="9.5" r="2.6" fill="#F26B1D" />
     </svg>
   );
 }

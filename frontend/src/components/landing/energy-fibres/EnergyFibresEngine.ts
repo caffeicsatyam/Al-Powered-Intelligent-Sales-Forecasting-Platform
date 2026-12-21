@@ -230,6 +230,10 @@ export class EnergyFibresEngine {
   private t0: number | null = null;
   private lastMs: number | null = null;
   private sSm = 0;
+  private targetScrollY = 0;
+  private smoothScrollY = 0;
+  private lastWrittenY = 0;
+  private prevWrittenY = 0;
   private dpr = 1;
   private w = 1;
   private h = 1;
@@ -290,10 +294,65 @@ export class EnergyFibresEngine {
     }
 
     this.resize();
+    this.targetScrollY = window.scrollY;
+    this.smoothScrollY = window.scrollY;
+    this.lastWrittenY = window.scrollY;
+    this.prevWrittenY = window.scrollY;
     this.sSm = scrollYToStory(window.scrollY, window.innerHeight);
     window.addEventListener("resize", this.resize, { passive: true });
+    window.addEventListener("wheel", this.handleWheel, { passive: false });
+    window.addEventListener("scroll", this.handleNativeScroll, { passive: true });
     this.rafId = requestAnimationFrame(this.frame);
   }
+
+  public scrollTo(y: number): void {
+    const maxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const clamped = clamp(y, 0, maxScroll);
+    this.targetScrollY = clamped;
+    if (this.reducedMotion) {
+      this.smoothScrollY = clamped;
+      this.prevWrittenY = clamped;
+      this.lastWrittenY = clamped;
+      window.scrollTo({ top: clamped, behavior: "instant" as ScrollBehavior });
+    }
+  }
+
+  private readonly handleWheel = (e: WheelEvent): void => {
+    if (this.reducedMotion || e.ctrlKey || e.metaKey || e.defaultPrevented) {
+      return;
+    }
+    const maxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    if (maxScroll <= 0) return;
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) {
+      delta *= 32;
+    } else if (e.deltaMode === 2) {
+      delta *= window.innerHeight;
+    }
+    if (delta === 0) return;
+
+    e.preventDefault();
+    this.targetScrollY = clamp(this.targetScrollY + delta, 0, maxScroll);
+  };
+
+  private readonly handleNativeScroll = (): void => {
+    const sy = window.scrollY;
+    const expectedMin = Math.min(this.prevWrittenY, this.lastWrittenY) - 4;
+    const expectedMax = Math.max(this.prevWrittenY, this.lastWrittenY) + 4;
+    if (sy < expectedMin || sy > expectedMax) {
+      this.targetScrollY = sy;
+      this.smoothScrollY = sy;
+      this.prevWrittenY = sy;
+      this.lastWrittenY = sy;
+    }
+  };
 
   private readonly handleMotionChange = (e: MediaQueryListEvent): void => {
     this.reducedMotion = e.matches;
@@ -885,7 +944,37 @@ export class EnergyFibresEngine {
     const dt = this.lastMs === null ? 16.7 : Math.min(64, nowMs - this.lastMs);
     this.lastMs = nowMs;
 
-    const target = scrollYToStory(window.scrollY, window.innerHeight);
+    const maxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    this.targetScrollY = clamp(this.targetScrollY, 0, maxScroll);
+
+    if (this.reducedMotion) {
+      this.smoothScrollY = window.scrollY;
+      this.targetScrollY = window.scrollY;
+      this.prevWrittenY = window.scrollY;
+      this.lastWrittenY = window.scrollY;
+    } else {
+      const wheelTauMs = 135;
+      this.smoothScrollY =
+        this.targetScrollY +
+        (this.smoothScrollY - this.targetScrollY) * Math.exp(-dt / wheelTauMs);
+      if (Math.abs(this.targetScrollY - this.smoothScrollY) < 0.25) {
+        this.smoothScrollY = this.targetScrollY;
+      }
+      const nextY = Math.round(this.smoothScrollY);
+      if (nextY !== this.lastWrittenY) {
+        this.prevWrittenY = this.lastWrittenY;
+        this.lastWrittenY = nextY;
+        window.scrollTo({
+          top: nextY,
+          behavior: "instant" as ScrollBehavior,
+        });
+      }
+    }
+
+    const target = scrollYToStory(this.smoothScrollY, window.innerHeight);
     this.sSm = this.reducedMotion
       ? target
       : target + (this.sSm - target) * Math.exp(-dt / SMOOTH_TAU_MS);
@@ -944,6 +1033,8 @@ export class EnergyFibresEngine {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
     window.removeEventListener("resize", this.resize);
+    window.removeEventListener("wheel", this.handleWheel);
+    window.removeEventListener("scroll", this.handleNativeScroll);
     this.motionQuery?.removeEventListener("change", this.handleMotionChange);
     this.cleanupGL();
   }

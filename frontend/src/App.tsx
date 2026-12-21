@@ -40,6 +40,7 @@ import { ThemeToggle } from "./components/ThemeToggle";
 import { WorkbenchView } from "./components/WorkbenchView";
 import { AnalystSidebar } from "./components/chat/AnalystSidebar";
 import { FloatingAnalystLauncher } from "./components/chat/FloatingAnalystLauncher";
+import { useTheme } from "./context/ThemeContext";
 import { SAMPLE_PROSPECTS } from "./data/sampleProspects";
 import type {
   AuthUser,
@@ -86,6 +87,7 @@ function parseHashState(): { entered: boolean; view: WorkspaceView } {
 }
 
 export function App() {
+  const { resolvedTheme } = useTheme();
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "degraded">("checking");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [intelligence, setIntelligence] = useState<
@@ -679,7 +681,10 @@ export function App() {
             title="Return to SalesGenie AI entry page"
             onClick={exitToLanding}
           >
-            <BrandEmblem size={30} />
+            <BrandEmblem
+              size={30}
+              variant={resolvedTheme === "dark" ? "cosmic" : "default"}
+            />
             <div className="rail-brand-title">
               <span className="rail-brand-name">SalesGenie AI</span>
               <span className="rail-brand-sub">Lead Intelligence Suite</span>

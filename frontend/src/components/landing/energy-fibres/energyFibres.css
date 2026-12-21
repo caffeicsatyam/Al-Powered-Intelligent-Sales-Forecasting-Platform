@@ -5,6 +5,7 @@ html.dark body.ef-active {
   background: #050c10;
   color: #f1f7fa;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 body.ef-active::before,
